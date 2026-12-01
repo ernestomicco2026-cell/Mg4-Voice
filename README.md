@@ -1,6 +1,6 @@
 # MG4 Voice
 
-<p align="center"><img src="immagini/MG4-Voice-1.0-schermata.png" alt="MG4 Voice aperta sopra la home dell'auto · MG4 Voice open over the car's home screen" width="100%"></p>
+<p align="center"><img src="immagini/hero.png" alt="MG4 Voice: la schermata dell'app e l'ascolto (ricostruzione) · MG4 Voice: the app screen and listening (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Assistente vocale offline per l'infotainment MG4</b><br>
