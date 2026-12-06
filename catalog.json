@@ -8,7 +8,7 @@
    "name": "it",
    "version": "3",
    "size": 117150856,
-   "sha256": "4b2e2c8625711434b14bb9c2c4c74e149eb88cceaba7c4adc668f53689c3ac6d",
+   "sha256": "5112c4aebb60d0bba1d03e45043a1ce09cbf7ff5994c2ea8ccf18a8bdba42637",
    "url": "https://github.com/ernestomicco2026-cell/mg4-voice/releases/download/packs-v3/lang-it.zip"
   },
   {
@@ -18,7 +18,7 @@
    "name": "fr",
    "version": "3",
    "size": 122456298,
-   "sha256": "cb8529cbb56eaa172aa2e204c3128a71acf58900b8305f31e8acf96eb71adb0d",
+   "sha256": "fe0b31d26758fac89e3b5bed69ff050637bcbbc707b7871ac1351ead4b1ae38c",
    "url": "https://github.com/ernestomicco2026-cell/mg4-voice/releases/download/packs-v3/lang-fr.zip"
   },
   {
@@ -28,8 +28,19 @@
    "name": "pl",
    "version": "3",
    "size": 120342838,
-   "sha256": "7df77a353f4106dffeb0bd2151e25e5ea38c94eb9550c1988abc730e85466de5",
+   "sha256": "554f1bc79815e7c109ed65084fd6eaecd882d50fc1474304fc0fb93ad6f4c968",
    "url": "https://github.com/ernestomicco2026-cell/mg4-voice/releases/download/packs-v3/lang-pl.zip"
+  },
+  {
+   "id": "lang-en",
+   "type": "lang",
+   "lang": "en",
+   "name": "en",
+   "version": "3",
+   "size": 108603543,
+   "sha256": "3726ba9f347d7f74f54cd9808e605c2c941f326c30a07a5e300488c91f11176a",
+   "url": "https://github.com/ernestomicco2026-cell/mg4-voice/releases/download/packs-v3/lang-en.zip",
+   "note": "beta"
   }
  ]
 }
