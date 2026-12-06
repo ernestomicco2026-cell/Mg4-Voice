@@ -1,6 +1,6 @@
 # MG4 Voice
 
-<p align="center"><img src="immagini/hero.png" alt="MG4 Voice: la schermata dell'app e l'ascolto (ricostruzione) · MG4 Voice: the app screen and listening (mock-up)" width="100%"></p>
+<p align="center"><img src="immagini/hero.png" alt="La sfera di MG4 Voice in ascolto sopra la home dell'auto (simulazione) · The MG4 Voice sphere listening over the car's home screen (mock-up)" width="100%"></p>
 
 <p align="center">
 <b>Assistente vocale offline per l'infotainment MG4</b><br>
@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Voice-1.0.0-beta.14.apk"><img alt="Scarica / Download 1.0.0-beta.14" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.0--beta.14-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Voice-1.0.0-beta.15.apk"><img alt="Scarica / Download 1.0.0-beta.15" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.0--beta.15-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 <img alt="beta" src="https://img.shields.io/badge/beta-orange?style=for-the-badge">
 </p>
@@ -26,6 +26,11 @@
 > 🧪 **BETA VERSION – super-experimental, for testing only.** It is meant to find out whether the app works on real
 > cars and to collect training data: **it still needs a lot of training**. It may misunderstand commands, behave oddly
 > or have unfinished features. It is not the stable version.
+
+> 🇬🇧 **New: English (beta).** Download the English pack from **Appearance and language → Language**: "Hey MG",
+> English commands and answers, voice Jenny. Feedback welcome in [Issues](../../issues).
+
+<sub>⚠️ Per togliere MG4 Voice usa <b>Sistema → Disinstalla MG4 Voice</b> nelle sue impostazioni: rimette prima l'assistente originale · To remove MG4 Voice use <b>System → Uninstall MG4 Voice</b> in its settings: it puts the original assistant back first.</sub>
 
 ---
 
@@ -64,9 +69,12 @@ volante** o dicendo **"Ehi MG"** / **"Ciao MG"**, capisce i comandi e li esegue 
 - **Comandi sull'auto:** clima, temperatura, ventola, sbrinamento, sedili e volante riscaldati, volume, radio,
   musica, autonomia, batteria, telefono, finestrini, navigatore ("portami a…").
 - **Funziona offline:** internet serve solo per scaricare lingua e voce la prima volta, e per gli aggiornamenti.
-- **Lingue:** **italiano**, più **francese** e **polacco** in prova. Le altre lingue (inglese, spagnolo, tedesco,
-  portoghese BR/PT e turco) arriveranno più avanti, sviluppate con l'aiuto di **madrelingua**.
-- **Voce naturale scaricabile:** Serena per l'italiano, Jessica per il francese, Gosia per il polacco.
+- **Lingue:** **italiano**, più **francese**, **polacco** e **inglese** (beta, "Hey MG") in prova. Le altre lingue
+  (spagnolo, tedesco, portoghese BR/PT e turco) arriveranno più avanti, sviluppate con l'aiuto di **madrelingua**.
+- **Voce naturale scaricabile:** Serena per l'italiano, Jessica per il francese, Gosia per il polacco, Jenny per
+  l'inglese.
+- **Impostazioni a sezioni**, come le app MG4: Assistente, Android Auto e CarPlay, Aspetto e lingua, Comandi e
+  allenamento, Sistema.
 - **Capisce anche come si parla davvero:** "fa un freddo cane", "la musica è troppo alta", "il vetro è appannato"…
 - **Musica più bassa mentre parli:** radio e musica scendono durante la conversazione e tornano come prima alla fine.
 - **Android Auto e CarPlay:** con Android Auto attivo "Ehi MG" si mette in pausa e lascia microfono e tasto al
@@ -82,7 +90,7 @@ dalla pagina [Releases](../../releases).
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Voice-1.0.0-beta.14.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Voice-1.0.0-beta.15.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -91,7 +99,7 @@ dalla pagina [Releases](../../releases).
 #### Metodo 2 — Con adb da computer
 
 ```bash
-adb install -r -f MG4Voice-1.0.0-beta.14.apk
+adb install -r -f MG4Voice-1.0.0-beta.15.apk
 ```
 
 Al primo avvio parte la **configurazione** (circa 3 minuti, **ad auto ferma**): lingua, voce, microfono, "Ehi MG" e
@@ -112,9 +120,9 @@ Repository: [ernestomicco2026-cell/store](https://github.com/ernestomicco2026-ce
 
 ### Tornare all'assistente originale
 
-**Prima di disinstallare MG4 Voice** spegni l'interruttore **"Assistente attivo"** nelle sue impostazioni:
-l'assistente originale torna attivo. Poi disinstalla MG4 Voice da MG4 Store (cestino) o dalle impostazioni di Android.
-L'assistente originale non viene mai modificato.
+Usa **Sistema → Disinstalla MG4 Voice** nelle impostazioni: rimette prima l'assistente originale, poi apre la
+disinstallazione. Se disinstalli da MG4 Store (cestino) o dalle impostazioni di Android, **prima** spegni
+**"Assistente attivo"**. L'assistente originale non viene mai modificato.
 
 ### Aiutaci ad allenarla
 
@@ -144,6 +152,17 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 ### Versioni
 
 Le note complete di ogni versione sono nella cartella [`releases/notes/`](releases/notes/).
+
+#### 1.0.0-beta.15
+- Inglese in prova (beta): "Hey MG", comandi e risposte in inglese, voce Jenny, app tradotta.
+- Impostazioni nuove, a sezioni come le app MG4; "Disinstalla" rimette prima l'assistente originale.
+- Radio delle auto più vecchie (R40–R59): MG4 Voice non manda più comandi che potevano far ripartire la radio; se
+  la radio non si può comandare a voce, lo dice.
+- Più frasi capite ("arrendi" per "accendi", "vetro anteriore"…); se dici solo "le finestre" o "il sedile", chiede
+  cosa fare.
+- Microfono occupato da un aggiornamento di sistema: lo dice una volta e riprova da sola.
+- Senza internet, aggiornamenti e avvisi riprovano in silenzio.
+- Direzione dell'aria: risposta chiara quando l'auto non la legge.
 
 #### 1.0.0-beta.14
 - "Ehi MG": l'assistente ascolta sempre il comando dopo la sfera (prima a volte bisognava ripetere).
@@ -213,7 +232,7 @@ Le note complete di ogni versione sono nella cartella [`releases/notes/`](releas
 ### Cosa arriva
 
 - **Passo 1 — prossime beta:** correzioni dai log e dagli allenamenti, più frasi capite.
-- **Passo 2 — altre lingue:** inglese, spagnolo, tedesco, portoghese e turco, con l'aiuto di madrelingua.
+- **Passo 2 — altre lingue:** inglese stabile, poi spagnolo, tedesco, portoghese e turco, con l'aiuto di madrelingua.
 - **Passo 3 — versione stabile**, quando l'allenamento sarà sufficiente.
 
 Molte idee arrivano dalle segnalazioni (issue) e dagli allenamenti degli utenti: grazie!
@@ -226,7 +245,7 @@ guidi.
 ## English
 
 MG4 Voice replaces the original voice assistant, without modifying it. Open it with the **steering-wheel voice
-button** or by saying **"Hey MG"** / **"Ciao MG"**. It understands commands and runs them on the car. It answers by
+button** or by saying **"Hey MG"** (English pack) / **"Ciao MG"** (Italian). It understands commands and runs them on the car. It answers by
 voice.
 
 **Contents:** [Features](#features) · [Installation](#installation) · [Updates](#updates) · [MG4 Store](#mg4-store-1) · [Going back to the original assistant](#going-back-to-the-original-assistant) · [Help us train it](#help-us-train-it) · [Reporting a problem](#reporting-a-problem) · [Support the project](#support-the-project) · [Changelog](#changelog) · [What's coming](#whats-coming)
@@ -236,9 +255,12 @@ voice.
 - **Car commands:** climate, temperature, fan, defrost, heated seats and wheel, volume, radio, music, range, battery,
   phone, windows, navigation ("take me to…").
 - **Works offline:** internet is only needed to download the language and voice the first time, and for updates.
-- **Languages:** **Italian**, plus **French** and **Polish** in testing. The other languages (English, Spanish,
-  German, Portuguese BR/PT and Turkish) will come later, developed with the help of **native speakers**.
-- **Natural downloadable voice:** Serena for Italian, Jessica for French, Gosia for Polish.
+- **Languages:** **Italian**, plus **French**, **Polish** and **English** (beta, "Hey MG") in testing. The other
+  languages (Spanish, German, Portuguese BR/PT and Turkish) will come later, developed with the help of
+  **native speakers**.
+- **Natural downloadable voice:** Serena for Italian, Jessica for French, Gosia for Polish, Jenny for English.
+- **Settings in sections**, like the MG4 apps: Assistant, Android Auto and CarPlay, Appearance and language,
+  Commands and training, System.
 - **It understands how people really talk:** "fa un freddo cane", "la musica è troppo alta"…
 - **Music goes down while you talk:** radio and music lower during the conversation and come back at the end.
 - **Android Auto and CarPlay:** while Android Auto is active, "Hey MG" pauses and leaves the microphone and the
@@ -253,7 +275,7 @@ from the [Releases](../../releases) page.
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Voice-1.0.0-beta.14.apk` to a USB stick formatted **FAT32** or **exFAT**.
+1. Copy `MG4Voice-1.0.0-beta.15.apk` to a USB stick formatted **FAT32** or **exFAT**.
 2. Plug the stick into the car, open the file manager and tap the APK.
 3. If Android says it can't install apps from this source: tap **Settings**, enable **Allow from this source**
    for the file manager and go back.
@@ -262,7 +284,7 @@ from the [Releases](../../releases) page.
 #### Method 2 — With adb from a computer
 
 ```bash
-adb install -r -f MG4Voice-1.0.0-beta.14.apk
+adb install -r -f MG4Voice-1.0.0-beta.15.apk
 ```
 
 On first launch the **setup** starts (about 3 minutes, **while parked**): language, voice, microphone, "Hey MG" and a
@@ -283,8 +305,9 @@ Repository: [ernestomicco2026-cell/store](https://github.com/ernestomicco2026-ce
 
 ### Going back to the original assistant
 
-**Before uninstalling MG4 Voice**, switch off **"Assistant on"** in its settings: the original assistant comes back.
-Then uninstall MG4 Voice from MG4 Store (bin) or from the Android settings. The original assistant is never modified.
+Use **System → Uninstall MG4 Voice** in the settings: it puts the original assistant back first, then opens the
+uninstall. If you uninstall from MG4 Store (bin) or from the Android settings, switch off **"Assistant on"**
+**first**. The original assistant is never modified.
 
 ### Help us train it
 
@@ -313,6 +336,16 @@ Even just **€2** is a great help to keep developing and testing new versions i
 ### Changelog
 
 The full notes of every version are in the [`releases/notes/`](releases/notes/) folder.
+
+#### 1.0.0-beta.15
+- English in testing (beta): "Hey MG", English commands and answers, voice Jenny, translated app.
+- New settings, in sections like the MG4 apps; "Uninstall" puts the original assistant back first.
+- Radio on older cars (R40–R59): MG4 Voice no longer sends commands that could restart the radio; if the radio
+  can't be controlled by voice, it says so.
+- More phrases understood; if you only say "the windows" or "the seat", it asks what to do.
+- Microphone busy with a system update: it says so once and tries again by itself.
+- Without internet, updates and notices retry quietly.
+- Air direction: a clear answer when the car does not report it.
 
 #### 1.0.0-beta.14
 - "Hey MG": the assistant always listens to the command after the sphere opens (before, you sometimes had to repeat).
@@ -382,7 +415,7 @@ The full notes of every version are in the [`releases/notes/`](releases/notes/) 
 ### What's coming
 
 - **Step 1 — next betas:** fixes from the logs and the training data, more phrases understood.
-- **Step 2 — more languages:** English, Spanish, German, Portuguese and Turkish, with the help of native speakers.
+- **Step 2 — more languages:** stable English, then Spanish, German, Portuguese and Turkish, with the help of native speakers.
 - **Step 3 — stable version**, once there is enough training.
 
 Many ideas come from users' reports (issues) and training data: thank you!

@@ -22,7 +22,9 @@ LANGS = {
     "it": ("model-it", "tts-it", []),
     "fr": ("model-fr", "tts-fr", []),
     "pl": ("model-pl", "tts-pl", []),
+    "en": ("model-en", "tts-en", []),   # 1.0.0-beta.15: inglese in prova (issue #2)
 }
+NOTES = {"en": "beta"}
 SAMPLE_KEY = {}
 
 
@@ -63,6 +65,8 @@ def main():
         sha, size = info(z)
         packs.append({"id": f"lang-{lang}", "type": "lang", "lang": lang, "name": lang, "version": a.version,
                       "size": size, "sha256": sha, "url": base + os.path.basename(z)})
+        if lang in NOTES:
+            packs[-1]["note"] = NOTES[lang]   # nella scelta della lingua: "English · beta"
         print(f"lang-{lang}: {size / 1e6:.1f} MB")
         for vid, vname, gender in voices:
             vdir = os.path.join(SRC, "voce", vid)
