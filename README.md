@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Voice-1.0.0-beta.17.apk"><img alt="Scarica / Download 1.0.0-beta.17" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.0--beta.17-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Voice-1.0.0-beta.18.apk"><img alt="Scarica / Download 1.0.0-beta.18" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.0--beta.18-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 <img alt="beta" src="https://img.shields.io/badge/beta-orange?style=for-the-badge">
 </p>
@@ -90,7 +90,7 @@ dalla pagina [Releases](../../releases).
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Voice-1.0.0-beta.17.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Voice-1.0.0-beta.18.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -99,7 +99,7 @@ dalla pagina [Releases](../../releases).
 #### Metodo 2 — Con adb da computer
 
 ```bash
-adb install -r -f MG4Voice-1.0.0-beta.17.apk
+adb install -r -f MG4Voice-1.0.0-beta.18.apk
 ```
 
 Al primo avvio parte la **configurazione** (circa 3 minuti, **ad auto ferma**): lingua, voce, microfono, "Ehi MG" e
@@ -152,6 +152,10 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 ### Versioni
 
 Le note complete di ogni versione sono nella cartella [`releases/notes/`](releases/notes/).
+
+#### 1.0.0-beta.18
+- Avvio più robusto: l'app si apre anche se manca il pacchetto della lingua e dice cosa manca; un pacchetto rovinato si riscarica su Wi-Fi.
+- Inglese capito meglio (temperatura, clima, «climate on», numeri), allenamento che non si blocca, Disinstalla che funziona di nuovo.
 
 #### 1.0.0-beta.17
 - Icona nuova, con la forma comune delle app MG4: riquadro scuro, microfono e riga nel verde di Voice.
@@ -282,7 +286,7 @@ from the [Releases](../../releases) page.
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Voice-1.0.0-beta.17.apk` to a USB stick formatted **FAT32** or **exFAT**.
+1. Copy `MG4Voice-1.0.0-beta.18.apk` to a USB stick formatted **FAT32** or **exFAT**.
 2. Plug the stick into the car, open the file manager and tap the APK.
 3. If Android says it can't install apps from this source: tap **Settings**, enable **Allow from this source**
    for the file manager and go back.
@@ -291,7 +295,7 @@ from the [Releases](../../releases) page.
 #### Method 2 — With adb from a computer
 
 ```bash
-adb install -r -f MG4Voice-1.0.0-beta.17.apk
+adb install -r -f MG4Voice-1.0.0-beta.18.apk
 ```
 
 On first launch the **setup** starts (about 3 minutes, **while parked**): language, voice, microphone, "Hey MG" and a
@@ -343,6 +347,10 @@ Even just **€2** is a great help to keep developing and testing new versions i
 ### Changelog
 
 The full notes of every version are in the [`releases/notes/`](releases/notes/) folder.
+
+#### 1.0.0-beta.18
+- Sturdier start-up: the app opens even without the language pack and says what is missing; a damaged pack is downloaded again on Wi-Fi.
+- English understood better (temperature, climate, "climate on", numbers), training that doesn't get stuck, Uninstall works again.
 
 #### 1.0.0-beta.17
 - New icon, with the common shape of the MG4 apps: dark square, microphone and line in the Voice green.
