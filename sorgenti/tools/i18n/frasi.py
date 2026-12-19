@@ -46,6 +46,11 @@ T = [
 ("È già al massimo.", "C'est déjà au maximum.", "Już jest na maksimum."),
 # 1.0.0-beta.11
 ("Dimmi.", "Je vous écoute.", "Słucham."),
+# 1.0.0-beta.12
+("Pausa con Android Auto", "Pause avec Android Auto", "Przerwa przy Android Auto"),
+("Con Android Auto attivo, «Ehi MG» si ferma e il tasto al volante apre il suo assistente.", "Quand Android Auto est actif, « Hé MG » s'arrête et le bouton du volant ouvre son assistant.", "Gdy działa Android Auto, „Hej MG” się wyłącza, a przycisk na kierownicy otwiera jego asystenta."),
+("Pausa con CarPlay e scatole AI", "Pause avec CarPlay et boîtiers IA", "Przerwa przy CarPlay i boksach AI"),
+("Spenta: MG4 Voice funziona anche con una scatola CarPlay collegata. Accendila se usi un iPhone vero con CarPlay e Siri.", "Désactivée : MG4 Voice fonctionne aussi avec un boîtier CarPlay branché. Activez-la si vous utilisez un vrai iPhone avec CarPlay et Siri.", "Wyłączona: MG4 Voice działa także z podłączonym boksem CarPlay. Włącz ją, jeśli używasz prawdziwego iPhone’a z CarPlay i Siri."),
 ("«MG» da solo", "« MG » tout seul", "Samo „MG”"),
 ("Anche «MG» detto da solo (con una pausa prima e dopo) apre l'assistente.", "« MG » dit tout seul (avec une pause avant et après) ouvre aussi l'assistant.", "Także samo „MG” (z przerwą przed i po) otwiera asystenta."),
 ("È l'una in punto.", "Il est une heure pile.", "Jest pierwsza."),

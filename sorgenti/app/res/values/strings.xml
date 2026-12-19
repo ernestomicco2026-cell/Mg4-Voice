@@ -47,8 +47,10 @@
     <string name="h_wake_desc">Listens in the background only for this phrase, offline.</string>
     <string name="h_single">\"MG\" on its own</string>
     <string name="h_single_desc">Also \"MG\" said on its own (with silence before and after) opens the assistant.</string>
-    <string name="h_proj">Pause with Android Auto and CarPlay</string>
-    <string name="h_proj_desc">While Android Auto or CarPlay is active, \"Hey MG\" stops and the steering wheel button opens their assistant.</string>
+    <string name="h_proj">Pause with Android Auto</string>
+    <string name="h_proj_desc">While Android Auto is active, \"Hey MG\" stops and the steering wheel button opens its assistant.</string>
+    <string name="h_carplay">Pause with CarPlay and AI boxes</string>
+    <string name="h_carplay_desc">Off: MG4 Voice keeps working with a CarPlay box connected. Turn it on if you use a real iPhone with CarPlay and Siri.</string>
     <string name="h_conv">Conversation</string>
     <string name="h_conv_desc">Keeps listening after the answer. Say \"thanks\" to close.</string>
     <string name="h_duck">Lower radio and music while talking</string>

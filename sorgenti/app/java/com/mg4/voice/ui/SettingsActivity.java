@@ -149,9 +149,13 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
                 "Anche «MG» detto da solo (con una pausa prima e dopo) apre l'assistente.",
                 prefs.wakeSingleWord(), on -> { prefs.setWakeSingleWord(on); refreshStatus(); }));
         card.addView(divider());
-        card.addView(makeSwitch("Pausa con Android Auto e CarPlay",
-                "Con Android Auto o CarPlay attivo, «Ehi MG» si ferma e il tasto al volante apre il loro assistente.",
+        card.addView(makeSwitch("Pausa con Android Auto",
+                "Con Android Auto attivo, «Ehi MG» si ferma e il tasto al volante apre il suo assistente.",
                 prefs.pauseForProjection(), on -> { prefs.setPauseForProjection(on); refreshStatus(); }));
+        card.addView(divider());
+        card.addView(makeSwitch("Pausa con CarPlay e scatole AI",
+                "Spenta: MG4 Voice funziona anche con una scatola CarPlay collegata. Accendila se usi un iPhone vero con CarPlay e Siri.",
+                prefs.pauseForCarPlay(), on -> { prefs.setPauseForCarPlay(on); refreshStatus(); }));
         card.addView(divider());
         card.addView(makeSwitch("Guida a destra",
                 "Spento (guida a sinistra): la sfera compare in alto a sinistra. Acceso: in alto a destra.",

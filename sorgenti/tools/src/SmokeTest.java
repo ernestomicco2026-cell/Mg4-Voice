@@ -110,6 +110,10 @@ public class SmokeTest {
         String[][] sm = {{"re magi", "true"}, {"e mg", "true"}, {"meg", "true"}, {"m g", "true"}, {"emmegi", "true"},
             {"impegni", "false"}, {"la magia", "false"}, {"sei mesi", "false"}, {"e nemmeno", "false"}, {"ahimè", "false"}, {"", "false"}};
         for (String[] x : sm) check(String.valueOf(com.mg4.voice.audio.WakeWord.strictMg(x[0])).equals(x[1]), "verifica rigorosa: \"" + x[0] + "\"");
+        // ---- 1.0.0-beta.12: nel log solo che cosa e' il dispositivo CarPlay/Android Auto, mai il nome
+        String[][] dk = {{"AiBox", "scatola AI"}, {"AutoKit-TBox Plus", "scatola AI"}, {"SmartBox_DD85", "scatola AI"},
+            {"TBOX S", "scatola AI"}, {"Redmi 10C", "telefono"}, {"iPhone di Mario", "telefono"}, {"", "senza nome"}};
+        for (String[] x : dk) check(com.mg4.voice.car.MediaApi.deviceKind(x[0]).equals(x[1]), "dispositivo \"" + x[0] + "\" → " + com.mg4.voice.car.MediaApi.deviceKind(x[0]));
         System.out.println("    beta.10: privacy " + (priv.length + same.length) + " righe, volume " + vol.length + " casi, scritte tradotte " + done
                 + (fails == 0 ? ", nessun errore" : ", errori: " + fails));
         return fails;

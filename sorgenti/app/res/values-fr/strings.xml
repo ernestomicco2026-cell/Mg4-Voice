@@ -46,8 +46,10 @@
     <string name="h_wake_desc">Écoute en arrière-plan uniquement cette phrase, hors ligne.</string>
     <string name="h_single">« MG » tout seul</string>
     <string name="h_single_desc">« MG » dit tout seul (avec une pause avant et après) ouvre aussi l\'assistant.</string>
-    <string name="h_proj">Pause avec Android Auto et CarPlay</string>
-    <string name="h_proj_desc">Quand Android Auto ou CarPlay est actif, « Hé MG » s\'arrête et le bouton du volant ouvre leur assistant.</string>
+    <string name="h_proj">Pause avec Android Auto</string>
+    <string name="h_proj_desc">Quand Android Auto est actif, « Hé MG » s\'arrête et le bouton du volant ouvre son assistant.</string>
+    <string name="h_carplay">Pause avec CarPlay et boîtiers IA</string>
+    <string name="h_carplay_desc">Désactivée : MG4 Voice fonctionne aussi avec un boîtier CarPlay branché. Activez-la si vous utilisez un vrai iPhone avec CarPlay et Siri.</string>
     <string name="h_conv">Conversation</string>
     <string name="h_conv_desc">Continue d\'écouter après la réponse. Dites « merci » pour fermer.</string>
     <string name="h_duck">Baisser la radio et la musique pendant que je parle</string>

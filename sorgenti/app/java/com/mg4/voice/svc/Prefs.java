@@ -74,6 +74,13 @@ public final class Prefs {
 
     public boolean pauseForProjection() { return sp.getBoolean("pause_projection", true); }
     public void setPauseForProjection(boolean v) { sp.edit().putBoolean("pause_projection", v).apply(); }
+    /**
+     * 1.0.0-beta.12: la stessa pausa per CarPlay, SPENTA di default. Nei log del 14-18/11 i dispositivi CarPlay erano
+     * tutti scatole AI sempre collegate (AiBox, AutoKit-TBox, SmartBox, TBOX S): con la pausa MG4 Voice restava muto
+     * (0 attivazioni, tasto ignorato fino a 19 volte). Chi ha un iPhone vero in CarPlay la accende.
+     */
+    public boolean pauseForCarPlay() { return sp.getBoolean("pause_carplay", false); }
+    public void setPauseForCarPlay(boolean v) { sp.edit().putBoolean("pause_carplay", v).apply(); }
 
     public boolean suppressOriginal() { return sp.getBoolean(K_SUPPRESS, true); }
     public void setSuppressOriginal(boolean v) { sp.edit().putBoolean(K_SUPPRESS, v).apply(); }

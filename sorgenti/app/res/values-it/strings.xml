@@ -46,8 +46,10 @@
     <string name="h_wake_desc">Ascolta in sottofondo solo questa frase, offline.</string>
     <string name="h_single">«MG» da solo</string>
     <string name="h_single_desc">Anche «MG» detto da solo (con una pausa prima e dopo) apre l\'assistente.</string>
-    <string name="h_proj">Pausa con Android Auto e CarPlay</string>
-    <string name="h_proj_desc">Con Android Auto o CarPlay attivo, «Ehi MG» si ferma e il tasto al volante apre il loro assistente.</string>
+    <string name="h_proj">Pausa con Android Auto</string>
+    <string name="h_proj_desc">Con Android Auto attivo, «Ehi MG» si ferma e il tasto al volante apre il suo assistente.</string>
+    <string name="h_carplay">Pausa con CarPlay e scatole AI</string>
+    <string name="h_carplay_desc">Spenta: MG4 Voice funziona anche con una scatola CarPlay collegata. Accendila se usi un iPhone vero con CarPlay e Siri.</string>
     <string name="h_conv">Conversazione</string>
     <string name="h_conv_desc">Dopo la risposta continua ad ascoltare. Chiudi con «grazie».</string>
     <string name="h_duck">Abbassa radio e musica mentre parlo</string>

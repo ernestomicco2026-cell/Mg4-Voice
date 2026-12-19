@@ -225,6 +225,9 @@ public final class WakeWord {
                             // sono quasi sempre conversazione, radio o navigatore (banco di prova 8/11)
                             // 1.0.0-beta.11: "emmegi" da solo scartato (parole vicino o confidenza bassa): niente audio
                             if (!v.phrase.isEmpty() && !v.single) saveClip(ring, total, hist, "scartata");
+                            // 1.0.0-beta.12: un "emmegi" da solo scartato non si rivaluta ai risultati dopo (log 17/11:
+                            // stessa riga due volte e contatori doppi)
+                            if (v.single) { final double e = v.endSec; hist.removeIf(x -> x.e <= e + 0.01); }
                         }
                         continue;
                     }
@@ -240,6 +243,9 @@ public final class WakeWord {
                     all.addAll(part);
                     v = decide(all, Training.wakeConf, true);
                     if (v == null || !v.ok) continue;
+                    // 1.0.0-beta.12: "emmegi" da solo mai dal risultato parziale: quello che si dice subito dopo non e'
+                    // ancora arrivato e la regola "nessuna parola fino a 0,5 s dopo" non si puo' controllare
+                    if (v.single) continue;
                     v.why += " · dal risultato parziale";
                     v.fromPartial = true;
                 }
@@ -618,7 +624,7 @@ public final class WakeWord {
                 v.startSec = mg.s;
                 v.endSec = mg.e;
                 if (near) { v.why = "\"emmegi\" da solo: altre parole vicino"; return v; }
-                if (mg.c < SINGLE_CONF) { v.why = "\"emmegi\" da solo: confidenza " + f2(mg.c) + " sotto " + f2(SINGLE_CONF); return v; }
+                if (Math.round(mg.c * 100) < Math.round(SINGLE_CONF * 100)) { v.why = "\"emmegi\" da solo: confidenza " + f2(mg.c) + " sotto " + f2(SINGLE_CONF); return v; }
                 v.ok = true;
                 v.why = "\"emmegi\" da solo · confidenza " + f2(mg.c);
                 return v;

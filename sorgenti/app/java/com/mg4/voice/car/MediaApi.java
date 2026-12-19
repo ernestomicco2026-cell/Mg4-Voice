@@ -13,6 +13,16 @@ import java.util.List;
  */
 public abstract class MediaApi {
 
+    /**
+     * 1.0.0-beta.12: nel log non il nome del dispositivo (lo sceglie il proprietario e puo' contenere il suo nome:
+     * "iPhone di …"), ma solo che cosa e': "scatola AI" o "telefono".
+     */
+    public static String deviceKind(String name) {
+        if (name == null || name.trim().isEmpty()) return "senza nome";
+        String n = name.toLowerCase(java.util.Locale.ROOT);
+        return n.matches(".*(box|autokit|carlinkit|ottocast|cplay2air|dongle|adapter).*") ? "scatola AI" : "telefono";
+    }
+
     public interface Listener {
         void onMediaState(State s);
     }

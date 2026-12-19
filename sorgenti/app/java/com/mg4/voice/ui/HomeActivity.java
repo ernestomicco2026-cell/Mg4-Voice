@@ -162,6 +162,7 @@ public final class HomeActivity extends Activity {
         card.addView(toggle(R.string.h_wake, R.string.h_wake_desc, prefs.wakeWord(), v -> { prefs.setWakeWord(v); applyPrefs(); }));
         card.addView(toggle(R.string.h_single, R.string.h_single_desc, prefs.wakeSingleWord(), prefs::setWakeSingleWord));
         card.addView(toggle(R.string.h_proj, R.string.h_proj_desc, prefs.pauseForProjection(), prefs::setPauseForProjection));
+        card.addView(toggle(R.string.h_carplay, R.string.h_carplay_desc, prefs.pauseForCarPlay(), prefs::setPauseForCarPlay));
         card.addView(toggle(R.string.h_conv, R.string.h_conv_desc, Training.conversation, v -> Training.setConversation(this, v)));
         card.addView(toggle(R.string.h_duck, R.string.h_duck_desc, prefs.duckVolume(), prefs::setDuckVolume));
         card.addView(toggle(R.string.h_rhd, R.string.h_rhd_desc, prefs.rightHandDrive(), prefs::setRightHandDrive));

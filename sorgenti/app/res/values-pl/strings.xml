@@ -46,8 +46,10 @@
     <string name="h_wake_desc">Nasłuchuje w tle tylko tej frazy, offline.</string>
     <string name="h_single">Samo „MG”</string>
     <string name="h_single_desc">Także samo „MG” (z przerwą przed i po) otwiera asystenta.</string>
-    <string name="h_proj">Przerwa przy Android Auto i CarPlay</string>
-    <string name="h_proj_desc">Gdy działa Android Auto lub CarPlay, „Hej MG” się wyłącza, a przycisk na kierownicy otwiera ich asystenta.</string>
+    <string name="h_proj">Przerwa przy Android Auto</string>
+    <string name="h_proj_desc">Gdy działa Android Auto, „Hej MG” się wyłącza, a przycisk na kierownicy otwiera jego asystenta.</string>
+    <string name="h_carplay">Przerwa przy CarPlay i boksach AI</string>
+    <string name="h_carplay_desc">Wyłączona: MG4 Voice działa także z podłączonym boksem CarPlay. Włącz ją, jeśli używasz prawdziwego iPhone’a z CarPlay i Siri.</string>
     <string name="h_conv">Rozmowa</string>
     <string name="h_conv_desc">Po odpowiedzi nadal słucha. Powiedz „dziękuję”, aby zakończyć.</string>
     <string name="h_duck">Ściszaj radio i muzykę, gdy mówię</string>

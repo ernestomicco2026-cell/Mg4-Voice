@@ -172,7 +172,10 @@ public final class AssistantService extends Service implements OverlayController
 
     /** Controllo a ogni giro di wakeWatch: entra ed esce dalla pausa per Android Auto / CarPlay. */
     private void checkProjection() {
-        String p = prefs.pauseForProjection() ? projection() : null;
+        String p = projection();
+        // 1.0.0-beta.12: Android Auto con il suo interruttore (acceso), CarPlay e scatole AI con il loro (spento)
+        if ("Android Auto".equals(p) && !prefs.pauseForProjection()) p = null;
+        if ("CarPlay".equals(p) && !prefs.pauseForCarPlay()) p = null;
         String was = projectionPaused;
         if (p == null ? was == null : p.equals(was)) return;
         projectionPaused = p;
@@ -845,7 +848,6 @@ public final class AssistantService extends Service implements OverlayController
 
     // ------------------------------------------------------------ 1.0.0-beta.8: chiamate
 
-    /** Chiamata per nome: contatto piu' somigliante; conferma se non e' sicuro, scelta se ce ne sono due simili. */
     /** 1.0.0-beta.11: senza telefono collegato non si cerca in rubrica e non si chiede il numero. */
     private boolean noPhone(PhraseResult r) {
         if (!Boolean.FALSE.equals(Phone.connected(this))) return false;
@@ -855,8 +857,12 @@ public final class AssistantService extends Service implements OverlayController
         return true;
     }
 
+    /** Chiamata per nome: contatto piu' somigliante; conferma se non e' sicuro, scelta se ce ne sono due simili. */
     private void callByName(String spoken, boolean maybe, PhraseResult r) {
         if (!maybe && noPhone(r)) return;
+        // 1.0.0-beta.12: il nome detto si nasconde nel log solo se era davvero una chiamata ("chiama …"). Con "ciao …"
+        // (forse una chiamata) si nascondevano anche parole comuni ("dai", "come") in tutto il resto del log.
+        if (!maybe) Privacy.hide(spoken);
         java.util.List<Contacts.Match> m = Contacts.find(this, spoken);
         if (m.isEmpty()) {
             if (maybe) {   // "ciao giorgio" senza Giorgio in rubrica: non era una chiamata

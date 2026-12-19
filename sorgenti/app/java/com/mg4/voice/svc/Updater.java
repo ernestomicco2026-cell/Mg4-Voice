@@ -34,6 +34,8 @@ public final class Updater {
     public static final class Release {
         public String tag = "", notes = "", apkUrl, apkName = "";
         public long apkSize;
+        /** 1.0.0-beta.12: id dell'allegato su GitHub (cambia se l'APK viene ricaricato con lo stesso tag). */
+        public long apkId;
         public boolean newer;
     }
 
@@ -71,6 +73,7 @@ public final class Updater {
                     r.apkUrl = a.optString("browser_download_url");
                     r.apkName = a.optString("name");
                     r.apkSize = a.optLong("size");
+                    r.apkId = a.optLong("id");
                     break;
                 }
             }
@@ -120,7 +123,9 @@ public final class Updater {
     /** Scarica r in files/update/&lt;tag&gt;.apk, riprendendo un download interrotto. */
     static File download(Context c, Release r, Status st) throws Exception {
         File dir = updateDir(c);
-        String safe = r.tag.replaceAll("[^A-Za-z0-9._-]", "_");
+        // 1.0.0-beta.12: nel nome anche l'id dell'allegato. Se un APK viene ricaricato con lo stesso tag (beta.8: 107 → 108)
+        // il pezzo vecchio non si riprende piu' attaccandolo al file nuovo (APK rotto con la dimensione giusta).
+        String safe = (r.tag + "-" + r.apkId).replaceAll("[^A-Za-z0-9._-]", "_");
         File part = new File(dir, safe + ".apk.part");
         File done = new File(dir, safe + ".apk");
         File[] old = dir.listFiles();
@@ -240,6 +245,9 @@ public final class Updater {
                     try { app.unregisterReceiver(this); } catch (Exception ignored) {}
                     busy = false;
                     if (code != PackageInstaller.STATUS_SUCCESS) {
+                        // 1.0.0-beta.12: un APK che non si installa si butta, cosi' il controllo dopo lo riscarica
+                        // (prima restava "valido" per dimensione e si riprovava a installarlo per sempre)
+                        apk.delete();
                         String m = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
                         Diag.error("aggiornamenti", "installazione: stato " + code + " " + m);
                         st.update("Installazione non riuscita: " + m, false);

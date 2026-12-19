@@ -377,7 +377,7 @@ public final class MediaClientEh32 extends MediaApi {
                     return new int[]{type, session};
                 }));
                 s.deviceType = dev == null ? 0 : dev[0];
-                Diag.put("carplay.dispositivo", dev == null ? "nessuno" : ("tipo " + dev[0] + ", sessione " + dev[1] + ", " + s.deviceName));
+                Diag.put("carplay.dispositivo", dev == null ? "nessuno" : ("tipo " + dev[0] + ", sessione " + dev[1] + ", " + MediaApi.deviceKind(s.deviceName)));
             } catch (Exception e) {
                 Diag.error("carplay", e.toString());
             }
