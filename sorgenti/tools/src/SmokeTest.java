@@ -142,6 +142,34 @@ public class SmokeTest {
         check(com.mg4.voice.audio.ListenTiming.END_SILENCE_MS == 1200 && com.mg4.voice.audio.ListenTiming.END_SILENCE_NUMBER_MS == 2500,
                 "tempi di fine frase");
         check(!com.mg4.voice.audio.Mic.busyRecently(60_000), "microfono: occupato senza motivo");
+        // ---- 1.0.0-beta.16: tabelle del servizio radio SWI68 (verificate sugli APK)
+        int f16 = fails;
+        String[][] rt = {
+                {"RadioService.3A111 (1)", "-1,21,26,51", "3A111 (codici da 21 spostati di uno)"},
+                {"RadioService.35301 (1)", "-1,21,26,-1", "35301 (codici da 21 spostati di uno, senza logo DAB)"},
+                {"RadioService.44231 (1)", "21,22,27,52", "standard (verificata)"},
+                {"RadioService.4C051 (1)", "21,22,27,52", "standard (verificata)"},
+                {"RadioService.48071 (1)", "21,22,27,52", "standard (verificata)"},
+                {"1.0.0_EH32_SOP_TUR_20241128_2501131436 (1)", "21,22,27,52", "standard (verificata)"},
+                {"1.0.0_EH32_SOP_2502201114-radiofix2 (1)", "21,22,27,52", "standard (verificata)"},
+                {"1.0.1_2401301922 (1)", "21,22,27,52", "MY24 (standard + 53-57, come SWI133)"},
+                {"RadioService.9Z999 (1)", "-1,-1,-1,-1", "sconosciuta: elenco, play e logo DAB disattivati"},
+                {"", "-1,-1,-1,-1", "sconosciuta: elenco, play e logo DAB disattivati"}};
+        for (String[] x : rt) {
+            int[] c = com.mg4.voice.car.MediaClient.radioCodes(x[0]);
+            String got = c[0] + "," + c[1] + "," + c[2] + "," + c[3];
+            check(x[1].equals(got), "radio " + x[0] + ": codici " + got + " (attesi " + x[1] + ")");
+            check(x[2].equals(com.mg4.voice.car.MediaClient.radioTableName(x[0])), "radio " + x[0] + ": nome tabella");
+            boolean old = x[0].startsWith("RadioService.");
+            check(com.mg4.voice.car.MediaClient.radioCheck(x[0], c, old).startsWith("✓"), "radio " + x[0] + ": verifica");
+            if (x[0].startsWith("RadioService.3A111") || x[0].startsWith("RadioService.35301"))
+                for (int v : c) check(v != 22 && v != 23, "radio " + x[0] + ": usa 22/23 (orderProgram)");
+        }
+        check(com.mg4.voice.car.MediaClient.radioCheck("RadioService.35301", new int[]{21, 22, 27, 52}, true).startsWith("✗"), "verifica 35301 con i codici nuovi non segnalata");
+        check(com.mg4.voice.car.MediaClient.radioCheck("RadioService.35301", new int[]{-1, 21, 26, 51}, true).startsWith("✗"), "verifica 35301 con il logo DAB non segnalata");
+        check(com.mg4.voice.car.MediaClient.radioCheck("RadioService.9Z999", new int[]{21, 22, 27, 52}, true).startsWith("✗"), "verifica radio sconosciuta con codici non segnalata");
+        System.out.println("    beta.16: " + (rt.length * 3 + 3) + " prove (tabelle radio 3A111, 35301, 48071, MY24, standard, sconosciuta)"
+                + (fails == f16 ? "" : ", errori: " + (fails - f16)));
         // ---- 1.0.0-beta.15
         int f15 = fails;
         int[] t3 = com.mg4.voice.car.MediaClient.radioCodes("RadioService.3A111 (1)");

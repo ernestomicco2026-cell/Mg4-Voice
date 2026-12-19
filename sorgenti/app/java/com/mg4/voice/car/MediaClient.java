@@ -158,6 +158,8 @@ public final class MediaClient extends MediaApi {
                 + OLD_RADIO_SETTLE_MS / 1000 + " s, nessuna scrittura" : ""));
         // controllo automatico: sulla radio 3A111 il 22 non si deve usare mai
         Diag.put("verifica.radio", radioCheck(ver, t, oldRadio));
+        Diag.put("verifica.radio.lettura", radList < 0 ? "non disponibile: tabella sconosciuta, nessuna lettura"
+                : "in attesa: la lettura parte quando la radio è la sorgente attiva");
         logos = new StationLogos(ctx);
         logos.setOnUpdate(this::refreshLogosSoon);
         rui = new ServiceLink(ctx, "carplay", ServiceLink.byComponent("com.allgo.rui", "com.allgo.rui.RemoteUIService", null));
@@ -170,24 +172,68 @@ public final class MediaClient extends MediaApi {
      * build. Versione non analizzata: -1 (non usare), perche' dal 21 in su potrebbero esserci altri metodi.
      */
     public static int[] radioCodes(String ver) {
+        switch (radioTableKey(ver)) {
+            case "3A111": return new int[]{-1, 21, 26, 51};
+            case "35301": return new int[]{-1, 21, 26, -1};   // 1.0.0-beta.16: come 3A111 ma senza logo DAB (50 codici)
+            case "standard": case "my24": return new int[]{21, 22, 27, 52};
+            default: return new int[]{-1, -1, -1, -1};
+        }
+    }
+
+    /**
+     * 1.0.0-beta.16: tabelle verificate sugli APK di mg4-launcher-logs/SWI68/firmware/com.saicmotor.service.radio
+     * (codici AIDL di IRadioAppService; da 1 a 20 uguali in tutte):
+     *  - 3A111, 35301: da 21 spostati di uno (manca getLastRadioInfo; 22 e 23 sono orderProgram e cancelOrderProgram,
+     *    mai da chiamare); 35301 non ha getRadioDabLogo;
+     *  - 44231, 4C051, 48071 (Israele, Australia, Malesia), 1.0.0_EH32_SOP_* (anche TUR e Radio Fix): standard, 52 codici;
+     *  - 1.0.1_2401301922 (RadioService_my24_P): standard + 53-57 (come SWI133), ascolto con 18 eventi.
+     */
+    static String radioTableKey(String ver) {
         String v = ver == null ? "" : ver.contains(" (") ? ver.substring(0, ver.indexOf(" (")) : ver;
-        if ("RadioService.3A111".equals(v)) return new int[]{-1, 21, 26, 51};
-        if ("RadioService.44231".equals(v) || "RadioService.4C051".equals(v) || v.startsWith("1.0.0_EH32_SOP_"))
-            return new int[]{21, 22, 27, 52};
-        return new int[]{-1, -1, -1, -1};
+        if ("RadioService.3A111".equals(v)) return "3A111";
+        if ("RadioService.35301".equals(v)) return "35301";
+        if ("RadioService.44231".equals(v) || "RadioService.4C051".equals(v) || "RadioService.48071".equals(v)
+                || v.startsWith("1.0.0_EH32_SOP_")) return "standard";
+        if (v.startsWith("1.0.1_2401301922")) return "my24";
+        return "";
+    }
+
+    /** Nomi delle tabelle, gli stessi del launcher SWI68 (radTable). */
+    /** 1.0.0-beta.16: la stazione corrente e' stata letta almeno una volta (solo lettura, codice 19). */
+    private volatile boolean currentReadOk;
+    private volatile boolean readChecked;
+
+    /**
+     * 1.0.0-beta.16: verifica automatica della tabella con una lettura vera: stazione corrente (19) ed elenco
+     * (radList), entrambe solo letture, fatte dal giro normale di Voice. Esito una volta sola in verifica.radio.lettura.
+     */
+    private void readCheck(String error, int count) {
+        if (readChecked) return;
+        readChecked = true;
+        Diag.put("verifica.radio.lettura", error != null ? "✗ tabella " + radTable + " · " + error
+                : (currentReadOk ? "✓" : "✗") + " tabella " + radTable + " · stazione " + (currentReadOk ? "letta" : "non letta")
+                + ", elenco " + count + " stazioni");
     }
 
     public static String radioTableName(String ver) {
-        int[] t = radioCodes(ver);
-        if (t[1] == 21) return "3A111 (codici da 21 spostati di uno)";
-        if (t[1] == 22) return "standard (verificata)";
-        return "sconosciuta: elenco, play e logo DAB disattivati";
+        switch (radioTableKey(ver)) {
+            case "3A111": return "3A111 (codici da 21 spostati di uno)";
+            case "35301": return "35301 (codici da 21 spostati di uno, senza logo DAB)";
+            case "standard": return "standard (verificata)";
+            case "my24": return "MY24 (standard + 53-57, come SWI133)";
+            default: return "sconosciuta: elenco, play e logo DAB disattivati";
+        }
     }
 
     /** Esito del controllo automatico sulla tabella dei codici (✓ / ✗). */
     public static String radioCheck(String ver, int[] t, boolean old) {
-        boolean v3a111 = ver != null && ver.startsWith("RadioService.3A111");
-        if (v3a111 && (t[1] == 22 || t[2] == 27 || t[3] == 52 || t[0] == 21)) return "✗ radio 3A111 con i codici delle radio nuove";
+        String k = radioTableKey(ver);
+        boolean shifted = "3A111".equals(k) || "35301".equals(k);
+        // sulle tabelle spostate 22 e 23 sono orderProgram/cancelOrderProgram: nessun codice deve valere 22 o 23
+        if (shifted) for (int c : t) if (c == 22 || c == 23 || c == 27 || c == 52) return "✗ radio " + k + " con i codici delle radio nuove";
+        if (shifted && t[0] >= 0) return "✗ radio " + k + ": getLastRadioInfo non esiste";
+        if ("35301".equals(k) && t[3] >= 0) return "✗ radio 35301: il logo DAB non esiste";
+        if (k.isEmpty() && (t[0] >= 0 || t[1] >= 0 || t[2] >= 0 || t[3] >= 0)) return "✗ radio sconosciuta con codici dal 21 in su";
         if (old && t[1] < 0) return "✓ radio vecchia non analizzata: la radio non si comanda a voce";
         return "✓ tabella " + radioTableName(ver);
     }
@@ -527,6 +573,7 @@ public final class MediaClient extends MediaApi {
                     cur.secId = secId;
                     cur.index = fIndex;
                     current = cur;
+                    currentReadOk = true;   // 1.0.0-beta.16: lettura riuscita (verifica.radio.lettura)
                     radioState = state;
                     Diag.put("radio.stato", state);
                     char[] service = q.createCharArray();
@@ -802,6 +849,7 @@ public final class MediaClient extends MediaApi {
             }
         } catch (Exception e) {
             Diag.error("radio.elenco", e.toString());
+            readCheck("elenco: " + e.getClass().getSimpleName(), -1);
         }
         if (band == BAND_DAB) {
             java.util.Collections.sort(out, (x, y) -> x.label().compareToIgnoreCase(y.label()));
@@ -809,6 +857,7 @@ public final class MediaClient extends MediaApi {
             java.util.Collections.sort(out, (x, y) -> Integer.compare(x.khz, y.khz));
         }
         Diag.put("radio.elenco", (band == BAND_DAB ? "DAB " : "FM ") + out.size() + " stazioni");
+        readCheck(null, out.size());
         stations = out;
     }
 
