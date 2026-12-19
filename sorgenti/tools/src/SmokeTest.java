@@ -215,6 +215,37 @@ public class SmokeTest {
         } catch (Throwable e) { if (!isStub(e)) throw e; }
         System.out.println("    beta.18: " + (en18.length + enAct.length + 2 + ch.length + 8 + 2 + 2 + 6 + 6) + " prove (inglese, guidato, avvio protetto, pacchetto lingua, testi)"
                 + (fails == f18 ? "" : ", errori: " + (fails - f18)));
+        // ---- 1.0.0-beta.19: segni d'avvio senza falsi allarmi (auto 740844a3 del 08/12, auto spenta durante il caricamento)
+        int f19 = fails;
+        {
+            String A = "8d1c2f3a-aaaa-bbbb-cccc-000000000001", B = "8d1c2f3a-aaaa-bbbb-cccc-000000000002";
+            String mk = com.mg4.voice.svc.Avvio.markLine(1796738461000L, 15_000L, A, 100);
+            check(com.mg4.voice.svc.Avvio.judge("1796738461617", A, 20_000L, 200) != null, "segni: segno della beta.18 (solo l'ora) contato come crash");
+            check(com.mg4.voice.svc.Avvio.judge(mk, B, 20_000L, 200) != null, "segni: auto riavviata (boot diverso) contata come crash");
+            check(com.mg4.voice.svc.Avvio.judge(mk, A, 20_000L, 200) == null, "segni: crash vero (stesso avvio, altro processo) non contato");
+            check(com.mg4.voice.svc.Avvio.STILL_LOADING.equals(com.mg4.voice.svc.Avvio.judge(mk, A, 20_000L, 100)), "segni: caricamento in corso nello stesso processo contato come crash");
+            String mk0 = com.mg4.voice.svc.Avvio.markLine(1L, 500_000L, "", 100);
+            check(com.mg4.voice.svc.Avvio.judge(mk0, "", 40_000L, 200) != null, "segni senza boot_id: auto riaccesa (tempo dall'accensione piu' basso) contata come crash");
+            check(com.mg4.voice.svc.Avvio.judge(mk0, "", 520_000L, 200) == null, "segni senza boot_id: crash vero non contato");
+            check(com.mg4.voice.svc.Avvio.judge(mk0, "", 500_000L + 31 * 60_000L, 200) != null, "segni senza boot_id: segno di 31 minuti prima contato come crash");
+            check(com.mg4.voice.svc.Avvio.judge("", A, 1L, 1) != null && com.mg4.voice.svc.Avvio.judge("v19 x y z w", A, 1L, 1) != null, "segni: segno vuoto o rotto contato come crash");
+            check(com.mg4.voice.svc.Avvio.nextCount("", A, 5_000L) == 1, "segni: primo crash non vale 1");
+            check(com.mg4.voice.svc.Avvio.nextCount("1 1000 " + A, A, 5_000L) == 2, "segni: secondo crash dello stesso avvio non vale 2");
+            check(com.mg4.voice.svc.Avvio.nextCount("1 1000 " + A, B, 5_000L) == 1, "segni: crash di un avvio precedente sommato");
+            check(com.mg4.voice.svc.Avvio.nextCount("1", A, 5_000L) == 1, "segni: conteggio della beta.18 sommato");
+            // il pacchetto della lingua non si cancella piu' per i soli segni
+            String svc = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/svc/AssistantService.java")), StandardCharsets.UTF_8);
+            check(!svc.contains("rovinato: crash nel modello"), "segni: il pacchetto della lingua si cancella ancora per i soli segni");
+            check(svc.contains("Packs.uninstall(this, \"lang-\" + lang)") && svc.contains("p.startsWith(\"rovinato\") || p.equals(\"a metà\")"),
+                    "segni: sparita la cancellazione del pacchetto davvero rovinato (Packs.check)");
+            // privacy: la frase iniziata dopo "Ehi MG" passa dal filtro delle frasi
+            String vosk = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/audio/VoskStt.java")), StandardCharsets.UTF_8);
+            check(!vosk.contains("iniziato: \\\"\" + p +") && !vosk.contains("già una frase: \\\"\" + finalText +"),
+                    "privacy: frase dopo \"Ehi MG\" scritta nel log senza Privacy.utterance");
+            check("<frase di 10 parole>".equals(com.mg4.voice.svc.Privacy.utterance("che cosa vedi della batteria no però jasper perché preferire")),
+                    "privacy: frase lunga non nascosta");
+        }
+        System.out.println("    beta.19: 16 prove (segni d'avvio, privacy)" + (fails == f19 ? "" : ", errori: " + (fails - f19)));
         int f16 = fails;
         String[][] rt = {
                 {"RadioService.3A111 (1)", "-1,21,26,51", "3A111 (codici da 21 spostati di uno)"},

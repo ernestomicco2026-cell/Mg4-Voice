@@ -204,8 +204,10 @@ public final class VoskStt implements SttEngine {
                     final String pp = p;
                     post(() -> { if (l != null) { l.onBeginningOfSpeech(); l.onPartial(pp); } });
                 }
+                // 1.0.0-beta.19: anche qui la frase passa da Privacy.utterance (log 08/12: conversazione di 10 parole in chiaro)
                 com.mg4.voice.svc.Diag.event("stt", "audio dopo \"Ehi MG\": " + (pre.length * 1000 / RATE) + " ms"
-                        + (finalText != null ? " · già una frase: \"" + finalText + "\"" : p.isEmpty() ? "" : " · iniziato: \"" + p + "\""));
+                        + (finalText != null ? " · già una frase: \"" + com.mg4.voice.svc.Privacy.utterance(finalText) + "\""
+                        : p.isEmpty() ? "" : " · iniziato: \"" + com.mg4.voice.svc.Privacy.utterance(p) + "\""));
                 if (finalText != null) {
                     // la frase detta di fila puo' continuare: si ascolta ancora, a meno che non sia gia' un comando completo
                     speechStarted = true;

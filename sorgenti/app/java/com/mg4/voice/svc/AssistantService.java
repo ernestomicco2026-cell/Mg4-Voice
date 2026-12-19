@@ -501,7 +501,9 @@ public final class AssistantService extends Service implements OverlayController
         skipPiper = Avvio.deaths(this, "voce") >= 2;
         if (skipPiper) Diag.event("avvio.errore", "voce · saltata dopo due crash di fila: uso il TTS di sistema");
         String p = Packs.check(this, lang);
-        if (p == null && sttDeaths >= 2 && !"it".equals(lang)) p = "rovinato: crash nel modello";
+        // 1.0.0-beta.19: il pacchetto si cancella SOLO se Packs.check trova davvero file mancanti o rovinati, mai per i
+        // soli segni d'avvio (auto 740844a3 del 08/12: falso allarme dopo un'auto spenta durante il caricamento)
+        if (p == null && sttDeaths >= 2) Diag.event("avvio.errore", "riconoscimento · " + sttDeaths + " crash di fila nel caricamento, pacchetto " + lang + " integro: non lo cancello");
         if (p != null && (p.startsWith("rovinato") || p.equals("a metà"))) {
             Diag.event("avvio.errore", "pacchetto lingua · " + lang + " " + p + ": lo cancello");
             Packs.uninstall(this, "lang-" + lang);
