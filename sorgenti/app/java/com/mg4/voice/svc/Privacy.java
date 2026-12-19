@@ -91,6 +91,20 @@ public final class Privacy {
         return "<frase di " + n + (n == 1 ? " parola>" : " parole>");
     }
 
+    /**
+     * 1.0.0-beta.20 (scelta di Ernesto del 14/12, auto b3ca8306: 43 "non capito" in inglese tutti nascosti): nelle
+     * lingue in beta (en, fr, pl) una frase NON capita resta in chiaro se ha al massimo 5 parole, per poter correggere
+     * le regole. Più lunga, o in italiano, segue {@link #utterance}. Nomi e numeri li toglie comunque {@link #clean}.
+     */
+    public static String unknownUtterance(String t, String lang) {
+        if (t == null) return null;
+        String x = t.trim();
+        if (x.isEmpty()) return t;
+        boolean beta = "en".equals(lang) || "fr".equals(lang) || "pl".equals(lang);
+        if (beta && x.split("\\s+").length <= 5) return t;
+        return utterance(t);
+    }
+
     /** Parole (o loro inizio) tipiche dei comandi: se una frase non ne ha, nel log non si scrive. */
     private static final Pattern COMMAND_WORD = Pattern.compile(NL + "("
             // italiano

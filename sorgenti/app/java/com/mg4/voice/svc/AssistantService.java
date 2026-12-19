@@ -1333,7 +1333,7 @@ public final class AssistantService extends Service implements OverlayController
             convCtx.ms = System.currentTimeMillis();
         }
         String concept = com.mg4.voice.nlu.Nlu.lastConcept;
-        Diag.event("nlu", "\"" + (cmd.kind == VoiceCommand.Kind.UNKNOWN ? Privacy.utterance(text) : text) + "\" → "
+        Diag.event("nlu", "\"" + (cmd.kind == VoiceCommand.Kind.UNKNOWN ? Privacy.unknownUtterance(text, com.mg4.voice.i18n.Tr.lang()) : text) + "\" → "
                 + (question ? "domanda di chiarimento" : describe(cmd))   // 1.0.0-beta.15: non conta come "non capito"
                 + (concept != null ? " (capito come \"" + concept + "\")" : "")
                 + (cmd.reply != null ? " · risposta \"" + cmd.reply + "\"" : ""));

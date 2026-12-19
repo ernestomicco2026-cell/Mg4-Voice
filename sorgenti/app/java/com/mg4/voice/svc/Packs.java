@@ -199,6 +199,15 @@ public final class Packs {
         return null;
     }
 
+    /**
+     * 1.0.0-beta.20 (scelta di Ernesto del 14/12): in italiano senza pacchetto e senza modello nell'APK il
+     * riconoscimento è quello di sistema (auto 060319f0, de0912ab, e605f04e). Si propone il pacchetto italiano,
+     * una volta per avvio dell'app, mai scaricato da solo. Funzione pura (provata nello SmokeTest); la usa HomeActivity.
+     */
+    public static boolean offerItalianPack(String lang, boolean packInstalled, boolean modelAvailable) {
+        return "it".equals(lang) && !packInstalled && !modelAvailable;
+    }
+
     /** verifica.lingua: pacchetto presente e integro. */
     public static String verify(Context c, String lang) {
         try {

@@ -246,6 +246,24 @@ public class SmokeTest {
                     "privacy: frase lunga non nascosta");
         }
         System.out.println("    beta.19: 16 prove (segni d'avvio, privacy)" + (fails == f19 ? "" : ", errori: " + (fails - f19)));
+
+        // ---- 1.0.0-beta.20: frasi corte non capite in chiaro nelle lingue beta; proposta del pacchetto italiano
+        int f20 = fails;
+        {
+            check("the situation open".equals(com.mg4.voice.svc.Privacy.unknownUtterance("the situation open", "en")), "privacy b20: frase inglese corta non capita nascosta");
+            check("allume la lumière du coffre".equals(com.mg4.voice.svc.Privacy.unknownUtterance("allume la lumière du coffre", "fr")), "privacy b20: frase francese di 5 parole nascosta");
+            check("<frase di 6 parole>".equals(com.mg4.voice.svc.Privacy.unknownUtterance("so what are we doing tonight", "en")), "privacy b20: frase inglese di 6 parole in chiaro");
+            check("<frase di 3 parole>".equals(com.mg4.voice.svc.Privacy.unknownUtterance("andiamo da mario", "it")), "privacy b20: in italiano la frase corta senza comando resta in chiaro");
+            check("<frase di 2 parole>".equals(com.mg4.voice.svc.Privacy.unknownUtterance("hello jasper", "de")), "privacy b20: lingua non beta in chiaro");
+            check(com.mg4.voice.svc.Privacy.clean("[nlu] \"call 3 4 7 1 2 3 4\" → non capito").contains("<numero>"), "privacy b20: numero non coperto da clean");
+            String svc = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/svc/AssistantService.java")), StandardCharsets.UTF_8);
+            check(svc.contains("Privacy.unknownUtterance(text, com.mg4.voice.i18n.Tr.lang())"), "privacy b20: riga [nlu] dei non capiti senza unknownUtterance");
+            check(com.mg4.voice.svc.Packs.offerItalianPack("it", false, false), "pacchetto it b20: non proposto a chi usa il riconoscimento di sistema");
+            check(!com.mg4.voice.svc.Packs.offerItalianPack("it", true, false) && !com.mg4.voice.svc.Packs.offerItalianPack("it", false, true),
+                    "pacchetto it b20: proposto a chi ha gia' il modello");
+            check(!com.mg4.voice.svc.Packs.offerItalianPack("en", false, false), "pacchetto it b20: proposto in un'altra lingua");
+        }
+        System.out.println("    beta.20: 10 prove (frasi non capite in chiaro, pacchetto italiano)" + (fails == f20 ? "" : ", errori: " + (fails - f20)));
         int f16 = fails;
         String[][] rt = {
                 {"RadioService.3A111 (1)", "-1,21,26,51", "3A111 (codici da 21 spostati di uno)"},

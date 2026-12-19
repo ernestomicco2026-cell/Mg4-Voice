@@ -173,6 +173,24 @@ public final class HomeActivity extends Activity {
             if (c == null) return;
             String id = "lang-" + prefs.lang();
             com.mg4.voice.svc.Packs.Pack p = c.langPack(prefs.lang());
+            if (p != null && com.mg4.voice.svc.Packs.offerItalianPack(prefs.lang(), com.mg4.voice.svc.Packs.installed(this, id), com.mg4.voice.audio.VoskStt.isBundled(this))) {
+                final long mbIt = Math.max(1, p.size / (1024 * 1024));
+                runOnUiThread(() -> {
+                    if (isFinishing() || updateOffered) return;
+                    updateOffered = true;
+                    com.mg4.voice.svc.Diag.event("pacchetti", "italiano senza pacchetto (riconoscimento di sistema): proposto il download di " + mbIt + " MB");
+                    new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                            .setTitle(R.string.h_itpack_title)
+                            .setMessage(getString(R.string.h_itpack_msg, (int) mbIt))
+                            .setPositiveButton(R.string.h_itpack_yes, (d, w) -> {
+                                com.mg4.voice.svc.Diag.event("pacchetti", "pacchetto italiano: l'utente ha scelto di scaricarlo");
+                                startActivity(new Intent(this, SetupActivity.class).putExtra("only", "update"));
+                            })
+                            .setNegativeButton(R.string.h_itpack_later, (d, w) -> com.mg4.voice.svc.Diag.event("pacchetti", "pacchetto italiano: rimandato"))
+                            .show();
+                });
+                return;
+            }
             if (p == null || !com.mg4.voice.svc.Packs.installed(this, id) || p.version.equals(com.mg4.voice.svc.Packs.installedVersion(this, id))) return;
             final long mb = p.size / (1024 * 1024);
             runOnUiThread(() -> {

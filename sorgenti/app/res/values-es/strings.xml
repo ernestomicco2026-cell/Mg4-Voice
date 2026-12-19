@@ -44,4 +44,9 @@
     <string name="h_pack_redownload">El paquete de idioma (%s) estaba dañado: descargándolo de nuevo…</string>
     <string name="h_mic_busy">Micrófono ocupado: lo está usando otra app del coche</string>
     <string name="h_uninstall_fallback">Android no abrió la solicitud de desinstalación. Toca OK: se abre la página de MG4 Voice en los ajustes de Android. Allí toca «Desinstalar» y luego «OK». El asistente original ya ha vuelto.</string>
+    <!-- 1.0.0-beta.20: proposta del pacchetto italiano a chi usa il riconoscimento di sistema -->
+    <string name="h_itpack_title">Reconocimiento sin conexión en italiano</string>
+    <string name="h_itpack_msg">Ahora el reconocimiento usa el del sistema del coche. Con el paquete de idioma italiano, MG4 Voice te entiende sin conexión. La descarga es de %1$d MB. ¿Descargarlo ahora?</string>
+    <string name="h_itpack_yes">Descargar</string>
+    <string name="h_itpack_later">Más tarde</string>
 </resources>

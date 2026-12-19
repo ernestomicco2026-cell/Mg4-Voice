@@ -106,4 +106,9 @@
     <string name="h_pack_redownload">Le pack de langue (%s) était endommagé : nouveau téléchargement en cours…</string>
     <string name="h_mic_busy">Micro occupé : une autre application de la voiture l\'utilise</string>
     <string name="h_uninstall_fallback">Android n\'a pas ouvert la demande de désinstallation. Touchez OK : la page de MG4 Voice s\'ouvre dans les paramètres d\'Android. Touchez « Désinstaller », puis « OK ». L\'assistant d\'origine est déjà revenu.</string>
+    <!-- 1.0.0-beta.20: proposta del pacchetto italiano a chi usa il riconoscimento di sistema -->
+    <string name="h_itpack_title">Reconnaissance hors ligne en italien</string>
+    <string name="h_itpack_msg">La reconnaissance utilise pour l\'instant celle du système de la voiture. Avec le pack de langue italienne, MG4 Voice vous comprend hors ligne, même sans connexion. Le téléchargement fait %1$d Mo. Le télécharger maintenant ?</string>
+    <string name="h_itpack_yes">Télécharger</string>
+    <string name="h_itpack_later">Plus tard</string>
 </resources>
