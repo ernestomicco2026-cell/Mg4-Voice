@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_welcome_title">Bonjour.</string>
+    <string name="s_welcome_sub">MG4 Voice est votre assistant vocal. Configurons-le ensemble : cela prend environ 3 minutes.</string>
+    <string name="s_start">Commencer</string>
+    <string name="s_continue_">Continuer</string>
+    <string name="s_skip">Passer</string>
+    <string name="s_retry">Réessayer</string>
+    <string name="s_lang_title">Choisissez la langue</string>
+    <string name="s_lang_sub">La langue dans laquelle vous parlerez à l\'assistant.</string>
+    <string name="s_lang_soon">bientôt disponible</string>
+    <string name="s_dl_title">Téléchargement de la langue</string>
+    <string name="s_dl_sub">%1$s · %2$d Mo. Internet n\'est nécessaire que maintenant : ensuite l\'assistant fonctionne hors ligne.</string>
+    <string name="s_dl_offline">La voiture n\'est pas connectée à Internet. Activez le partage de connexion du téléphone, connectez la voiture et touchez Réessayer.</string>
+    <string name="s_dl_error">Échec du téléchargement : %s</string>
+    <string name="s_dl_space">Espace insuffisant : %d Mo libres nécessaires.</string>
+    <string name="s_voice_title">Choisissez la voix</string>
+    <string name="s_voice_sub">Touchez ▶ pour l\'écouter. Seule la voix choisie est téléchargée.</string>
+    <string name="s_voice_basic">Voix simple</string>
+    <string name="s_voice_basic_desc">Incluse avec la langue, moins naturelle</string>
+    <string name="s_share_title">Aidez-nous à progresser</string>
+    <string name="s_share_sub">Avec votre accord, nous envoyons de façon anonyme les entraînements (les phrases et de courts enregistrements des commandes) et les journaux techniques. Ni numéro de châssis ni données personnelles : seulement un code aléatoire. Vous pouvez changer d\'avis dans les réglages.</string>
+    <string name="s_share_yes">Je participe</string>
+    <string name="s_share_no">Pas maintenant</string>
+    <string name="s_mic_title">Le micro</string>
+    <string name="s_mic_sub">Nous l\'adaptons à votre voiture : d\'abord 5 secondes de silence, puis une phrase à lire.</string>
+    <string name="s_wake_title">« Hey MG »</string>
+    <string name="s_wake_sub">L\'assistant s\'ouvre ainsi sans rien toucher. Répétez quand il vous le demande.</string>
+    <string name="s_train_title">Entraînement rapide</string>
+    <string name="s_train_sub">Dix commandes à lire à voix haute, comme en conduisant. Rien n\'est exécuté.</string>
+    <string name="s_progress">%1$d sur %2$d</string>
+    <string name="s_ready_title">Tout est prêt.</string>
+    <string name="s_ready_sub">Appuyez sur la touche vocale du volant ou dites « Hey MG », puis par exemple : « mets vingt et un degrés ».</string>
+    <string name="s_done">Terminer</string>
+    <string name="s_go">Démarrer</string>
+    <string name="s_yes">Oui</string>
+    <string name="s_no">Non</string>
+    <string name="s_whatsnew">Nouveautés de la version %s</string>
+    <string name="s_ok">OK</string>
+    <string name="s_parked">À faire à l\'arrêt, vitres fermées.</string>
+</resources>

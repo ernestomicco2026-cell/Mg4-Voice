@@ -1,0 +1,67 @@
+package com.mg4.voice.svc;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** Impostazioni persistenti. */
+public final class Prefs {
+    private static final String FILE = "mg4voice";
+    public static final String K_ENABLED = "assistant_enabled";   // usa il nostro assistente (focus vocale)
+    public static final String K_FIRST_RUN = "first_run_done";
+    public static final String K_SUPPRESS = "suppress_original";  // richiedi focus per bloccare l'originale
+
+    private final SharedPreferences sp;
+
+    public Prefs(Context c) { sp = c.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE); }
+
+    public boolean enabled() { return sp.getBoolean(K_ENABLED, true); }
+    public void setEnabled(boolean v) { sp.edit().putBoolean(K_ENABLED, v).apply(); }
+
+    public static final String K_RHD = "right_hand_drive";
+    /** Guida a destra: la sfera va in alto a destra (lato guidatore). Predefinito: guida a sinistra. */
+    public boolean rightHandDrive() { return sp.getBoolean(K_RHD, false); }
+    public void setRightHandDrive(boolean v) { sp.edit().putBoolean(K_RHD, v).apply(); }
+
+    public static final String K_WAKE = "wake_word";
+    /** Parola di attivazione "Ciao MG" / "Ehi MG". */
+    public boolean wakeWord() { return sp.getBoolean(K_WAKE, true); }
+    public void setWakeWord(boolean v) { sp.edit().putBoolean(K_WAKE, v).apply(); }
+
+    public static final String K_EDGE = "edge_glow";
+    /** Bagliore colorato sui bordi dello schermo mentre l'assistente e' aperto (stile Siri). */
+    public boolean edgeGlow() { return sp.getBoolean(K_EDGE, false); }   // 0.8.3: tolto
+    public void setEdgeGlow(boolean v) { sp.edit().putBoolean(K_EDGE, v).apply(); }
+
+    public static final String K_VOICE = "voice";
+    /** Voce: "sara" o "nicola" (Kokoro, pre-registrate) oppure "riccardo" (Piper dal vivo). 0.9.0 */
+    public String voice() {
+        String v = sp.getString(K_VOICE, "voice-it-sara");
+        // fino alla 0.9.0: "sara" / "nicola" / "riccardo" (voci nell'APK)
+        if ("riccardo".equals(v)) return "piper";
+        if (!v.startsWith("voice-") && !"piper".equals(v)) return "voice-" + lang() + "-" + v;
+        return v;
+    }
+
+    /** Lingua dell'assistente (codice del pacchetto: it, en, fr, es, de, pt-BR, pt-PT, tr, pl). 1.0 */
+    public String lang() { return sp.getString("lang", "it"); }
+    public void setLang(String l) { sp.edit().putString("lang", l).apply(); }
+
+    /** Configurazione iniziale completata (1.0). */
+    public boolean setupDone() { return sp.getBoolean("setup_done", false); }
+    public void setSetupDone(boolean v) { sp.edit().putBoolean("setup_done", v).apply(); }
+
+    /** Consenso a inviare allenamenti e registrazioni anonime (1.0, scelto nella configurazione). */
+    public boolean shareTraining() { return sp.getBoolean("share_training", false); }
+    public void setShareTraining(boolean v) { sp.edit().putBoolean("share_training", v).apply(); }
+    public void setVoice(String v) { sp.edit().putString(K_VOICE, v).apply(); }
+
+    public boolean suppressOriginal() { return sp.getBoolean(K_SUPPRESS, true); }
+    public void setSuppressOriginal(boolean v) { sp.edit().putBoolean(K_SUPPRESS, v).apply(); }
+
+    /** true la prima volta in assoluto; segna come fatto. L'assistente parte attivo al primo avvio. */
+    public boolean consumeFirstRun() {
+        boolean done = sp.getBoolean(K_FIRST_RUN, false);
+        if (!done) sp.edit().putBoolean(K_FIRST_RUN, true).apply();
+        return !done;
+    }
+}

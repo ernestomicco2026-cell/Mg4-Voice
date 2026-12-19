@@ -1,0 +1,186 @@
+Abbasso il volume.
+Abbasso la temperatura.
+Abbasso un po' la temperatura.
+Accendo i fendinebbia.
+Accendo il retronebbia.
+Accendo il volante riscaldato.
+Accendo la radio.
+Aggiungo il brano ai preferiti.
+Alzo il volume.
+Alzo la temperatura.
+Alzo un po' la temperatura.
+Apro il tetto.
+Apro le impostazioni.
+Aria ai piedi e al parabrezza.
+Aria ai piedi.
+Aria al parabrezza.
+Aria al viso e ai piedi.
+Aria al viso.
+Attivo il ricircolo.
+Aumento la ventola.
+Avanti.
+Bearer
+Brano precedente.
+Brano salvato?
+Chiamate recenti vuote?
+Chiamo
+Chiamo il numero.
+Chiudo il tetto.
+Ciao! Dimmi pure.
+Clima acceso.
+Clima in automatico.
+Clima spento.
+Comando non ancora supportato.
+Cosa vuoi abbassare?
+Cosa vuoi accendere?
+Cosa vuoi alzare?
+Cosa vuoi aprire?
+Cosa vuoi chiudere?
+Cosa vuoi spegnere?
+Ecco lo stato della batteria.
+Fatto.
+Hai circa
+I fendinebbia sono già accesi.
+I fendinebbia sono già spenti.
+Il clima automatico è già spento.
+Il clima è già in automatico.
+Il numero non è valido.
+Il retronebbia è già acceso.
+Il retronebbia è già spento.
+Il ricircolo è già attivo.
+Il sedile
+Il telefono non è collegato.
+Il volante riscaldato è già spento.
+Il volante è già riscaldato.
+Imposto
+In ascolto...
+In questo momento non è disponibile.
+Indietro.
+L'app necessaria non e' installata.
+La batteria e' al
+La luminosità è in automatico e non si può regolare.
+La sorgente audio non è disponibile.
+La temperatura impostata e'
+Lo sbrinamento è già acceso.
+Lo sbrinamento è già spento.
+Metto
+Metto i brani preferiti.
+Metto in pausa.
+Metto la musica.
+Musica a schermo?
+Muto.
+Muto?
+Non ci sono stazioni preferite.
+Non conosco il comando "
+Non ho capito il livello.
+Non ho capito il numero.
+Non ho capito la temperatura.
+Non ho capito.
+Non ho capito. Puoi ripetere?
+Non ho capito. Riprova quando vuoi.
+Non ho trovato il brano.
+Non ho trovato il contatto.
+Non riesco a eseguire il comando ora.
+Non riesco a leggere il dato ora.
+Non riesco a leggere il ricircolo.
+Non riesco a leggere l'autonomia ora.
+Non riesco a leggere la batteria ora.
+Non riesco a leggere la temperatura del clima.
+Non riesco a leggere la temperatura ora.
+Non trovo
+Passo alla radio AM.
+Posso mettere la musica, andare avanti o indietro.
+Preferite vuote?
+Preferiti vuoti?
+Premo il riscaldamento del sedile
+Prendo aria da fuori.
+Prossimo brano.
+Prova della voce italiana. La temperatura è di ventuno gradi.
+Questa funzione non e' disponibile sull'auto.
+Radio a schermo?
+Radio salvata?
+Radio suona?
+Richiamo l'ultima chiamata ricevuta.
+Richiamo l'ultimo numero.
+Riduco la ventola.
+Salvo la stazione nei preferiti.
+Sbrinamento acceso.
+Sbrinamento spento.
+Scaldo entrambi i sedili.
+Schermo max?
+Schermo min?
+Scusa, ho capito male. Ripeti pure.
+Sedile
+Sintonizzo
+Sorgente prec.
+Spengo entrambi i sedili.
+Spengo i fendinebbia.
+Spengo il retronebbia.
+Spengo il sedile
+Spengo il volante riscaldato.
+Sto già prendendo aria da fuori.
+Su questa auto i sedili riscaldati non si possono comandare dall'assistente.
+Su questa auto il volante riscaldato non si può comandare dall'assistente.
+Su questa radio non posso cercare un brano o un artista.
+Su questa versione della radio questa funzione non è disponibile.
+Temperatura al massimo.
+Temperatura al minimo.
+Ti ascolto...
+Tolgo il brano dai preferiti.
+Tolgo il clima automatico.
+Tolgo il muto.
+Tolgo la stazione dai preferiti.
+Va bene, non faccio niente.
+Ventola al livello
+Ventola al massimo.
+Ventola al minimo.
+Volume max?
+Volume min?
+Vuoi aprire o chiudere il finestrino?
+al livello
+avvio
+cento
+centoventi
+chilometri di autonomia.
+cinque
+dopo cambio a RADIO
+e mezzo
+errore
+gradi
+gradi.
+imposta
+in rubrica. Dimmi il numero.
+intendo
+lettura
+log
+megahertz
+metti
+mg4voce-
+mg4voce-completo-
+mileage.num
+ms (comando forse eseguito comunque)
+ms)
+music.
+nessun risultato (
+nessuna callback entro
+novanta
+ok
+per cento.
+radio.
+ricarica.
+ricarica.corrente →
+ricarica.limite →
+rumore
+salvato in
+sedile al livello
+sedile del passeggero al livello
+stato
+tra le stazioni.
+uno
+ventola a
+ventola al
+È già al massimo.
+È già al minimo.
+È già così.
+È oltre la temperatura massima.
+È sotto la temperatura minima.

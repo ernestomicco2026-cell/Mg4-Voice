@@ -1,0 +1,28 @@
+oddio che caldo qua dentro|ac.temp.down
+mamma mia si soffoca|ac.temp.down
+ho un po' freddo|ac.temp.up
+si gela qua dentro|ac.temp.up
+non accendere il clima|risposta:Va bene, non faccio niente.
+non aprire il finestrino|risposta:Va bene, non faccio niente.
+mi accenda il clima per favore|ac.open
+mi abbassi la musica|audio.volume.down
+la radio è troppo forte|audio.volume.down
+ma non si sente nulla|audio.volume.up
+stai zitta|audio.mute
+basta musica|audio.mute
+sta canzone non mi piace|music.play.next
+metti un'altra canzone|music.play.next
+i vetri sono appannati|defrost.open
+mi si è appannato il parabrezza|defrost.open
+apri il finestrino di mio marito|window.sub.open
+scaldami il sedile|local:seat.left
+ho freddo alla schiena|local:seat.left
+arriviamo a casa con la batteria che abbiamo|get.mileage
+quanto ho di batteria|get.battery.percentage
+devo ricaricare|get.battery.percentage
+lo schermo mi acceca|screen.brightness.down
+non importa|fine
+fa niente|fine
+alza la temperatura che fa freddo|ac.temp.up
+chiudi il finestrino che entra aria|window.main.close
+fa caldo abbassa a venti gradi|-

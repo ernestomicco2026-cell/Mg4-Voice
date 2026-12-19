@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_welcome_title">Hallo.</string>
+    <string name="s_welcome_sub">MG4 Voice ist dein Sprachassistent. Richten wir ihn gemeinsam ein: das dauert etwa 3 Minuten.</string>
+    <string name="s_start">Los geht\'s</string>
+    <string name="s_continue_">Weiter</string>
+    <string name="s_skip">Überspringen</string>
+    <string name="s_retry">Erneut versuchen</string>
+    <string name="s_lang_title">Sprache wählen</string>
+    <string name="s_lang_sub">Die Sprache, in der du mit dem Assistenten sprichst.</string>
+    <string name="s_lang_soon">bald verfügbar</string>
+    <string name="s_dl_title">Sprache wird geladen</string>
+    <string name="s_dl_sub">%1$s · %2$d MB. Internet wird nur jetzt gebraucht: danach funktioniert der Assistent offline.</string>
+    <string name="s_dl_offline">Das Auto ist nicht mit dem Internet verbunden. Schalte den Hotspot am Handy ein, verbinde das Auto und tippe auf Erneut versuchen.</string>
+    <string name="s_dl_error">Download fehlgeschlagen: %s</string>
+    <string name="s_dl_space">Nicht genug Speicher: %d MB frei nötig.</string>
+    <string name="s_voice_title">Stimme wählen</string>
+    <string name="s_voice_sub">Tippe auf ▶ zum Anhören. Nur die gewählte Stimme wird geladen.</string>
+    <string name="s_voice_basic">Einfache Stimme</string>
+    <string name="s_voice_basic_desc">Bei der Sprache dabei, weniger natürlich</string>
+    <string name="s_share_title">Hilf uns besser zu werden</string>
+    <string name="s_share_sub">Mit deiner Erlaubnis senden wir anonym die Trainings (die Sätze und kurze Aufnahmen der Befehle) und technische Protokolle. Keine Fahrgestellnummer, keine persönlichen Daten: nur ein Zufallscode. Du kannst das in den Einstellungen ändern.</string>
+    <string name="s_share_yes">Ich helfe mit</string>
+    <string name="s_share_no">Nicht jetzt</string>
+    <string name="s_mic_title">Das Mikrofon</string>
+    <string name="s_mic_sub">Wir passen es an dein Auto an: erst 5 Sekunden Stille, dann ein Satz zum Vorlesen.</string>
+    <string name="s_wake_title">„Hey MG“</string>
+    <string name="s_wake_sub">So öffnet sich der Assistent, ohne etwas zu berühren. Wiederhole es, wenn du gefragt wirst.</string>
+    <string name="s_train_title">Schnelltraining</string>
+    <string name="s_train_sub">Zehn Befehle zum Vorlesen, so wie du sie beim Fahren sagen würdest. Nichts wird ausgeführt.</string>
+    <string name="s_progress">%1$d von %2$d</string>
+    <string name="s_ready_title">Alles bereit.</string>
+    <string name="s_ready_sub">Drücke die Sprachtaste am Lenkrad oder sag „Hey MG“, dann zum Beispiel: „stell einundzwanzig Grad ein“.</string>
+    <string name="s_done">Fertig</string>
+    <string name="s_go">Starten</string>
+    <string name="s_yes">Ja</string>
+    <string name="s_no">Nein</string>
+    <string name="s_whatsnew">Neu in Version %s</string>
+    <string name="s_ok">OK</string>
+    <string name="s_parked">Nur im Stand und mit geschlossenen Fenstern.</string>
+</resources>

@@ -149,6 +149,11 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
 
+### Licenza
+MG4 Voice è software libero sotto **GPL-3.0** (perché la voce usa eSpeak NG, che è GPL). I sorgenti di ogni versione
+sono nella cartella [`sorgenti/`](sorgenti/) e nelle etichette `sorgenti-v<versione>`. Componenti, voci e licenze:
+[`LICENZE.md`](LICENZE.md).
+
 ### Versioni
 
 Le note complete di ogni versione sono nella cartella [`releases/notes/`](releases/notes/).
@@ -351,6 +356,11 @@ can give whatever you like. A star on the repository or a bug report help a lot 
 Even just **€2** is a great help to keep developing and testing new versions in the car.
 
 [![Buy me a coffee with PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT)
+
+### License
+MG4 Voice is free software under **GPL-3.0** (because the voice uses eSpeak NG, which is GPL). The source code of
+every version is in the [`sorgenti/`](sorgenti/) folder and in the `sorgenti-v<version>` tags. Components, voices and
+licenses: [`LICENZE.md`](LICENZE.md).
 
 ### Changelog
 

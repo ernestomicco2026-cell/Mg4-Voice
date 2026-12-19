@@ -1,0 +1,87 @@
+A dopo.
+Abbasso il volume.
+Abbasso la temperatura.
+Accendo la radio.
+Aggiungo il brano ai preferiti.
+Alzo il volume.
+Alzo la temperatura.
+Alzo un po' la temperatura.
+Apro il finestrino del passeggero.
+Apro il finestrino.
+Apro le impostazioni.
+Aria ai piedi e al parabrezza.
+Aria ai piedi.
+Aria al parabrezza.
+Aria al viso e ai piedi.
+Aria al viso.
+Aumento la luminosita'.
+Aumento la ventola.
+Brano precedente.
+Chiamo Casa.
+Chiamo Mamma.
+Chiamo Mario Rossi.
+Chiamo il numero.
+Chiudo il finestrino del passeggero.
+Chiudo il finestrino.
+Ciao! Dimmi pure.
+Clima acceso.
+Clima spento.
+Di nulla!
+Ecco le chiamate perse.
+Ecco lo stato della batteria.
+Era una frase lunga: dimmi solo il comando, per esempio: accendi il clima.
+Hai circa %s chilometri di autonomia.
+Imposto 16 gradi.
+Imposto 17 gradi.
+Imposto 18 gradi.
+Imposto 19 gradi.
+Imposto 20 gradi.
+Imposto 21 gradi.
+Imposto 22 gradi.
+Imposto 23 gradi.
+Imposto 24 gradi.
+Imposto 25 gradi.
+Imposto 26 gradi.
+Imposto 27 gradi.
+Imposto 28 gradi.
+Imposto 29 gradi.
+Imposto 30 gradi.
+La batteria e' al %s per cento.
+La temperatura impostata e' %s gradi.
+Luminosita' al massimo.
+Luminosita' al minimo.
+Metto i brani preferiti.
+Metto in pausa.
+Metto la musica.
+Muto.
+Non ho capito. Puoi ripetere?
+Prossimo brano.
+Richiamo l'ultimo numero.
+Riduco la luminosita'.
+Riduco la ventola.
+Ripeto questo brano.
+Ripeto tutti i brani.
+Riproduzione casuale.
+Salvo la stazione nei preferiti.
+Sbrinamento acceso.
+Sbrinamento spento.
+Temperatura al massimo.
+Temperatura al minimo.
+Tolgo il muto.
+Va bene, non faccio niente.
+Ventola al livello 1.
+Ventola al livello 10.
+Ventola al livello 11.
+Ventola al livello 2.
+Ventola al livello 3.
+Ventola al livello 4.
+Ventola al livello 5.
+Ventola al livello 6.
+Ventola al livello 7.
+Ventola al livello 8.
+Ventola al livello 9.
+Ventola al massimo.
+Ventola al minimo.
+Volume al massimo.
+Volume al minimo.
+Vuoi aprire o chiudere il finestrino?

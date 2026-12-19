@@ -1,0 +1,60 @@
+mi alzi un po' la temperatura|ac.temp.up
+mettimi un po' più caldo|ac.temp.up
+fa un freddo cane|ac.temp.up
+qui si muore di caldo|ac.temp.down
+sto congelando|ac.temp.up
+che caldo che fa|ac.temp.down
+puoi mettere il riscaldamento|ac.open
+mi accendi l'aria per favore|ac.open
+accendimi il clima|ac.open
+spegnimi l'aria|ac.close
+togli l'aria condizionata|ac.close
+basta aria|ac.close
+abbassa un attimo l'aria|fan.down
+l'aria è troppo forte|fan.down
+c'è troppa aria|fan.down
+metti l'aria più forte|fan.up
+dammi più aria|fan.up
+il vetro è appannato|defrost.open
+non vedo niente dal parabrezza|defrost.open
+mi scaldi il sedile|local:seat.left
+ho il sedere freddo|local:seat.left
+scalda il sedile a mia moglie|local:seat.right
+scalda anche il sedile di fianco|local:seat.right
+mi scaldi il volante|local:wheel(on
+ho le mani fredde|local:wheel(on
+abbassa il volume che non sento niente|audio.volume.down
+alza la musica che non si sente|audio.volume.up
+abbassa un po' che è troppo alta|audio.volume.down
+la musica è troppo alta|audio.volume.down
+non si sente niente|audio.volume.up
+zitto un attimo|audio.mute
+silenzio|audio.mute
+rimetti l'audio|audio.mute.cancel
+cambia canzone che questa non mi piace|music.play.next
+questa canzone fa schifo|music.play.next
+rimetti la canzone di prima|music.play.prev
+metti un po' di musica|music.play
+fammi sentire la radio|radio.open
+cambia radio|local:media.next
+metti un'altra stazione|local:media.next
+metti radio deejay|local:radio.name(deejay
+abbassa il mio finestrino|window.main.open
+apri un po' il finestrino|window.main.open
+chiudi tutto|-
+chiudi il finestrino che entra freddo|window.main.close
+apri il finestrino della mia ragazza|window.sub.open
+quanti chilometri faccio ancora|get.mileage
+ce la faccio ad arrivare|get.mileage
+quanta batteria mi rimane|get.battery.percentage
+sono scarico|get.battery.percentage
+a quanto è la batteria|get.battery.percentage
+quanto è carica la macchina|get.battery.percentage
+chiama casa|local:call.name(Casa
+telefona a mamma|local:call.name(Mamma
+fammi vedere la batteria|turn.battery_view
+lo schermo è troppo luminoso|screen.brightness.down
+lo schermo è troppo scuro|screen.brightness.up
+grazie mille sei stata gentilissima|fine
+niente lascia stare|fine
+lascia perdere|fine

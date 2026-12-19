@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="s_welcome_title">Merhaba.</string>
+    <string name="s_welcome_sub">MG4 Voice sesli asistanınız. Birlikte ayarlayalım: yaklaşık 3 dakika sürer.</string>
+    <string name="s_start">Başla</string>
+    <string name="s_continue_">Devam</string>
+    <string name="s_skip">Atla</string>
+    <string name="s_retry">Tekrar dene</string>
+    <string name="s_lang_title">Dili seçin</string>
+    <string name="s_lang_sub">Asistanla konuşacağınız dil.</string>
+    <string name="s_lang_soon">yakında</string>
+    <string name="s_dl_title">Dil indiriliyor</string>
+    <string name="s_dl_sub">%1$s · %2$d MB. İnternet sadece şimdi gerekli: sonra asistan çevrimdışı çalışır.</string>
+    <string name="s_dl_offline">Araç internete bağlı değil. Telefonun erişim noktasını açın, aracı bağlayın ve Tekrar dene\'ye dokunun.</string>
+    <string name="s_dl_error">İndirme başarısız: %s</string>
+    <string name="s_dl_space">Yetersiz alan: %d MB boş alan gerekli.</string>
+    <string name="s_voice_title">Sesi seçin</string>
+    <string name="s_voice_sub">Dinlemek için ▶ simgesine dokunun. Yalnızca seçtiğiniz ses indirilir.</string>
+    <string name="s_voice_basic">Basit ses</string>
+    <string name="s_voice_basic_desc">Dil ile birlikte gelir, daha az doğal</string>
+    <string name="s_share_title">Gelişmemize yardım edin</string>
+    <string name="s_share_sub">İzninizle eğitimleri (komutların cümleleri ve kısa kayıtları) ve teknik kayıtları anonim olarak göndeririz. Şasi numarası veya kişisel veri yok: yalnızca rastgele bir kod. Ayarlardan fikrinizi değiştirebilirsiniz.</string>
+    <string name="s_share_yes">Katkı sağlarım</string>
+    <string name="s_share_no">Şimdi değil</string>
+    <string name="s_mic_title">Mikrofon</string>
+    <string name="s_mic_sub">Aracınıza uyarlıyoruz: önce 5 saniye sessizlik, sonra okunacak bir cümle.</string>
+    <string name="s_wake_title">\"Hey MG\"</string>
+    <string name="s_wake_sub">Böylece asistan hiçbir şeye dokunmadan açılır. İstendiğinde tekrarlayın.</string>
+    <string name="s_train_title">Hızlı eğitim</string>
+    <string name="s_train_sub">Sürüş sırasında söyleyeceğiniz gibi sesli okunacak on komut. Hiçbir şey çalıştırılmaz.</string>
+    <string name="s_progress">%1$d / %2$d</string>
+    <string name="s_ready_title">Her şey hazır.</string>
+    <string name="s_ready_sub">Direksiyondaki ses düğmesine basın veya \"Hey MG\" deyin, ardından örneğin: \"yirmi bir dereceye ayarla\".</string>
+    <string name="s_done">Bitti</string>
+    <string name="s_go">Başlat</string>
+    <string name="s_yes">Evet</string>
+    <string name="s_no">Hayır</string>
+    <string name="s_whatsnew">%s sürümündeki yenilikler</string>
+    <string name="s_ok">Tamam</string>
+    <string name="s_parked">Bunu araç park halindeyken ve camlar kapalıyken yapın.</string>
+</resources>

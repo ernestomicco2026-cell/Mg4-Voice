@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mg4.voice">
+
+    <!-- 0.7.0: permessi dell'auto come i launcher MG4 (SWI68/69/132/133); concessi dalla firma di sistema -->
+    <uses-permission android:name="android.car.permission.CAR_ENERGY" />
+    <uses-permission android:name="android.car.permission.CAR_ENERGY_PORTS" />
+    <uses-permission android:name="android.car.permission.CAR_ENGINE_DETAILED" />
+    <uses-permission android:name="android.car.permission.CAR_EXTERIOR_ENVIRONMENT" />
+    <uses-permission android:name="android.car.permission.CAR_HVAC" />
+    <uses-permission android:name="android.car.permission.CAR_INFO" />
+    <uses-permission android:name="android.car.permission.CAR_POWER" />
+    <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
+    <uses-permission android:name="android.car.permission.CAR_RADIO" />
+    <uses-permission android:name="android.car.permission.CAR_TIRES" />
+    <uses-permission android:name="android.car.permission.CAR_VENDOR_EXTENSION" />
+    <uses-permission android:name="android.car.permission.CONTROL_CAR_CLIMATE" />
+    <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_LOGS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- foto dello schermo per il vetro smerigliato (concesso alle app con firma di piattaforma) -->
+    <uses-permission android:name="android.permission.READ_FRAME_BUFFER" />
+    <!-- 1.0: aggiornamento automatico senza conferma (app firmata con la chiave di sistema) -->
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_assistant"
+        android:allowBackup="false"
+        android:supportsRtl="false"
+        android:hardwareAccelerated="true">
+
+        <uses-library android:name="android.car" android:required="false" />
+
+        <!-- 1.0: una sola icona, "MG4 Voice" -->
+        <activity
+            android:name=".ui.HomeActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- modalita' tecnica: si apre solo dalla schermata principale con il codice -->
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|uiMode" />
+
+        <activity
+            android:name=".ui.CommandsActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|uiMode" />
+
+        <activity
+            android:name=".ui.DiagActivity"
+            android:label="MG4 Test auto"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.mg4.voice.diag"
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="stateHidden|adjustResize"
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|uiMode">
+</activity>
+
+        <activity
+            android:name=".ui.SetupActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.mg4.voice.setup"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|uiMode" />
+
+        <activity
+            android:name=".ui.WhatsNewActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity="com.mg4.voice.news"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|locale|layoutDirection|uiMode" />
+
+        <service
+            android:name=".svc.AssistantService"
+            android:exported="false" />
+
+        <receiver
+            android:name=".svc.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <!-- 1.0: dopo l'aggiornamento automatico il servizio riparte da solo -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
