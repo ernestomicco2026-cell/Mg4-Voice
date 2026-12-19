@@ -43,6 +43,12 @@ public final class Tr {
     private static final List<Object[]> TEMPLATES = new ArrayList<>();   // {Pattern, String traduzione, Integer n}
     private static final Set<String> OUTPUTS = Collections.synchronizedSet(new HashSet<>());
     private static final Set<String> MISSING = Collections.synchronizedSet(new HashSet<>());
+    /** Scritte delle risorse con parti variabili (%s, %1$s, %d) nella lingua scelta: gia' tradotte. */
+    private static final List<Pattern> OUT_PATTERNS = Collections.synchronizedList(new ArrayList<>());
+    /** Nomi che restano uguali in ogni lingua (lingue, voci, app). */
+    private static final Set<String> NAMES = new HashSet<>(java.util.Arrays.asList(
+            "MG4 Voice", "Serena", "Jessica", "Gosia", "Italiano", "English", "Français", "Español", "Deutsch",
+            "Português (Brasil)", "Português (Portugal)", "Türkçe", "Polski"));
     private static final Map<TextView, String> SHOWN = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<TextView, String> SHOWN_HINT = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -63,12 +69,14 @@ public final class Tr {
         TEMPLATES.clear();
         OUTPUTS.clear();
         MISSING.clear();
+        OUT_PATTERNS.clear();
         if ("it".equals(l)) return;
         try (java.io.Reader in = new InputStreamReader(c.getAssets().open("i18n/" + l + ".tsv"), "UTF-8")) {
             load(l, in);
         } catch (Exception e) {
             com.mg4.voice.svc.Diag.error("traduzione", "tabella " + l + " non caricata: " + e);
         }
+        addResourceOutputs(c, l);
         com.mg4.voice.svc.Diag.put("traduzione", l + " · " + EXACT.size() + " frasi, " + TEMPLATES.size() + " modelli");
     }
 
@@ -79,6 +87,7 @@ public final class Tr {
         TEMPLATES.clear();
         OUTPUTS.clear();
         MISSING.clear();
+        OUT_PATTERNS.clear();
         List<Object[]> tpl = new ArrayList<>();
         try (BufferedReader r = new BufferedReader(in)) {
             String line;
@@ -137,9 +146,64 @@ public final class Tr {
             }
             if (any) { remember(sb.toString()); return sb.toString(); }
         }
-        if (!OUTPUTS.contains(s) && MISSING.add(s) && MISSING.size() < 400)
+        if (!isOutput(s) && MISSING.add(s) && MISSING.size() < 400)
             try { com.mg4.voice.svc.Diag.event("traduzione", "mancante " + lang + ": \"" + s + "\""); } catch (Throwable ignored) {}
         return it;
+    }
+
+    /**
+     * 1.0.0-beta.10 (log 99b9b2f8: 28 righe "mancante fr" che erano gia' in francese): le scritte delle schermate che
+     * vengono dalle risorse values-fr / values-pl sono gia' nella lingua giusta. Si caricano tutte come "uscite":
+     * quelle con %s diventano modelli ("Version %s", "Prêt · %1$s · voix %2$s").
+     */
+    private static void addResourceOutputs(Context c, String l) {
+        try {
+            Configuration cf = new Configuration(c.getResources().getConfiguration());
+            cf.setLocale(new Locale(l));
+            android.content.res.Resources res = c.createConfigurationContext(cf).getResources();
+            int n = 0;
+            for (java.lang.reflect.Field f : com.mg4.voice.R.string.class.getFields()) {
+                try { addOutput(res.getString(f.getInt(null))); n++; } catch (Throwable ignored) {}
+            }
+            com.mg4.voice.svc.Diag.put("traduzione.risorse", l + " · " + n + " scritte");
+        } catch (Throwable e) {
+            com.mg4.voice.svc.Diag.error("traduzione", "risorse " + l + " non lette: " + e);
+        }
+    }
+
+    /** Una scritta gia' nella lingua scelta (anche con %s / %1$s / %d al posto delle parti variabili). */
+    public static void addOutput(String v) {
+        if (v == null) return;
+        String t = v.trim().replace("\\'", "'").replace("\\\"", "\"");
+        if (t.isEmpty()) return;
+        if (!t.contains("%")) { if (OUTPUTS.size() < 5000) OUTPUTS.add(t); return; }
+        Matcher m = Pattern.compile("%(\\d+\\$)?[sd]").matcher(t);
+        StringBuilder re = new StringBuilder("^");
+        int last = 0;
+        while (m.find()) {
+            re.append(Pattern.quote(t.substring(last, m.start()))).append(".+?");
+            last = m.end();
+        }
+        re.append(Pattern.quote(t.substring(last))).append("$");
+        try { OUT_PATTERNS.add(Pattern.compile(re.toString(), Pattern.DOTALL)); } catch (Throwable ignored) {}
+    }
+
+    /** La scritta e' gia' nella lingua scelta: tradotta da qui, presa dalle risorse, oppure fatta di pezzi gia' tradotti e nomi. */
+    public static boolean isOutput(String s) {
+        String t = s.trim();
+        if (OUTPUTS.contains(t) || NAMES.contains(t)) return true;
+        synchronized (OUT_PATTERNS) { for (Pattern p : OUT_PATTERNS) if (p.matcher(t).matches()) return true; }
+        String[] parts = t.split("\\s+·\\s+");
+        if (parts.length < 2) return false;
+        for (String p : parts) {
+            String q = p.trim();
+            if (!(OUTPUTS.contains(q) || NAMES.contains(q))) {
+                boolean any = false;
+                synchronized (OUT_PATTERNS) { for (Pattern pp : OUT_PATTERNS) if (pp.matcher(q).matches()) { any = true; break; } }
+                if (!any) return false;
+            }
+        }
+        return true;
     }
 
     /** Le frasi gia' tradotte non si ritraducono (e non finiscono tra le mancanti). */

@@ -45,6 +45,8 @@
     <string name="h_active_desc">The steering-wheel voice button and \"Hey MG\" open MG4 Voice instead of the original assistant. Turn it off before uninstalling to get the original back.</string>
     <string name="h_wake">\"Hey MG\"</string>
     <string name="h_wake_desc">Listens in the background only for this phrase, offline.</string>
+    <string name="h_proj">Pause with Android Auto and CarPlay</string>
+    <string name="h_proj_desc">While Android Auto or CarPlay is active, \"Hey MG\" stops and the steering wheel button opens their assistant.</string>
     <string name="h_conv">Conversation</string>
     <string name="h_conv_desc">Keeps listening after the answer. Say \"thanks\" to close.</string>
     <string name="h_duck">Lower radio and music while talking</string>

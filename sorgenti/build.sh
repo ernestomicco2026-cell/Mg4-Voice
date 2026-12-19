@@ -11,8 +11,8 @@ KEYSTORE="${KEYSTORE:-$ROOT/keys/platform.p12}"
 KEY_PASS="${KEY_PASS:-android}"
 KEY_ALIAS="${KEY_ALIAS:-platform}"
 
-VERSION_CODE=109
-VERSION_NAME=1.0.0-beta.9
+VERSION_CODE=110
+VERSION_NAME=1.0.0-beta.10
 OUT_NAME="MG4-Voice-$VERSION_NAME.apk"
 
 rm -rf "$OUT"
@@ -26,7 +26,16 @@ LIBS=""
 for j in "$T"/libs/*.jar; do [ -f "$j" ] && LIBS="$LIBS:$j"; done
 LIBS="${LIBS#:}"
 ASSETS_ARG=()
-[ -d "$APP/assets" ] && ASSETS_ARG=(-A "$APP/assets")
+# 1.0.0-beta.10: i modelli di "Ehi MG con sherpa-onnx" (assets/kws, circa 5 MB) restano fuori dall'APK.
+# Nessuna auto usa quel metodo (log: sempre "Vosk (grammatica)") e con loro l'APK passava da 13 a 18,5 MB: le auto
+# con la connessione lenta non riuscivano piu' a scaricare l'aggiornamento. Senza i file l'opzione sparisce da sola
+# (KwsWake.available). Per rimetterli: KWS=1 bash build.sh
+if [ -d "$APP/assets" ]; then
+  rm -rf "$OUT/assets" && mkdir -p "$OUT/assets"
+  cp -r "$APP/assets/." "$OUT/assets/"
+  [ "${KWS:-0}" = "1" ] || rm -rf "$OUT/assets/kws"
+  ASSETS_ARG=(-A "$OUT/assets")
+fi
 
 echo "==> risorse (aapt2)"
 "$T/aapt2" compile --dir "$APP/res" -o "$OUT/res/compiled.zip"
@@ -109,7 +118,7 @@ rows += [("it", "chiama 333 123 4567"), ("it", "naviga verso Parma"), ("fr", "ap
 open(sys.argv[2], "w", encoding="utf-8").write("".join(f"{l}\t{t}\n" for l, t in rows))
 PY
 javac -nowarn -encoding UTF-8 -d "$OUT/tools" -cp "$OUT/classes" "$T/src/SmokeTest.java" 2>&1 | grep -v 'Picked up' || true
-java -cp "$OUT/tools:$OUT/classes:$ANDROID_JAR${LIBS:+:$LIBS}" SmokeTest "$OUT/frasi-prova.tsv" 2>&1 | grep -v 'Picked up'
+java -cp "$OUT/tools:$OUT/classes:$ANDROID_JAR${LIBS:+:$LIBS}" SmokeTest "$OUT/frasi-prova.tsv" "$APP" 2>&1 | grep -v 'Picked up'
 test "${PIPESTATUS[0]}" = 0 || { echo "prova delle frasi fallita"; exit 1; }
 
 echo "==> dex (D8)"

@@ -62,9 +62,12 @@ public final class Contacts {
         out.addAll(best.values());
         Collections.sort(out, (a, b) -> Double.compare(b.score, a.score));
         while (out.size() > 3) out.remove(out.size() - 1);
+        // 1.0.0-beta.10: nel log niente nomi (regola del progetto): solo quanti e quanto simili
+        Privacy.hide(spoken);
+        for (Match m : out) Privacy.hide(m.name);
         StringBuilder d = new StringBuilder();
-        for (Match m : out) d.append(d.length() > 0 ? ", " : "").append(m.name).append(String.format(java.util.Locale.ROOT, " %.2f", m.score));
-        Diag.event("telefono", "rubrica: \"" + spoken + "\" → " + (out.isEmpty() ? "nessuno simile" : d) + " (" + total + " numeri)");
+        for (Match m : out) d.append(d.length() > 0 ? ", " : "").append(String.format(java.util.Locale.ROOT, "%.2f", m.score));
+        Diag.event("telefono", "rubrica: " + (out.isEmpty() ? "nessun contatto simile" : out.size() + " simili (" + d + ")") + " su " + total + " numeri");
         return out;
     }
 

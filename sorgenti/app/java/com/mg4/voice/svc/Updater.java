@@ -12,7 +12,9 @@ import android.content.pm.PackageInstaller;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -80,34 +82,28 @@ public final class Updater {
         return best;
     }
 
-    /** Scarica e installa (bloccante fino all'avvio dell'installazione). */
+    /** Tentativi di download per ogni controllo e attese tra un tentativo e l'altro (ms). */
+    static final int ATTEMPTS = 3;
+    static final long[] WAIT_MS = {15_000, 45_000};
+
+    /**
+     * Scarica e installa (bloccante fino all'avvio dell'installazione).
+     *
+     * 1.0.0-beta.10 (log: 2 auto ferme sulla beta.7 con "download HTTP 504", timeout e connessione interrotta; l'APK
+     * e' passato da 13 a 18,5 MB): il file si scarica su disco (files/update/) e non in memoria; se la connessione
+     * cade si riprende dal punto in cui era arrivato (Range), fino a 3 tentativi con attesa crescente. Se non basta,
+     * il pezzo scaricato resta e il controllo successivo (all'accensione dopo, o tra 6 ore) riparte da li'.
+     */
     public static void install(Context c, Release r, Status st) {
         if (busy || r == null || r.apkUrl == null) return;
         busy = true;
         try {
-            st.update("Scarico " + r.tag + "…", true);
-            HttpURLConnection con = Packs.open(r.apkUrl);
-            int code = con.getResponseCode();
-            if (code != 200) { con.disconnect(); throw new Exception("download HTTP " + code); }
-            long total = con.getContentLengthLong() > 0 ? con.getContentLengthLong() : r.apkSize;
-            ByteArrayOutputStream bo = new ByteArrayOutputStream(total > 0 ? (int) total : 1 << 20);
-            try (InputStream in = con.getInputStream()) {
-                byte[] b = new byte[64 * 1024];
-                long done = 0, shown = 0;
-                int n;
-                while ((n = in.read(b)) > 0) {
-                    bo.write(b, 0, n);
-                    done += n;
-                    if (total > 0 && done - shown > total / 20) { shown = done; st.update("Scarico " + r.tag + "… " + done * 100 / total + "%", true); }
-                }
-            } finally { con.disconnect(); }
-            byte[] apk = bo.toByteArray();
-            if (apk.length < 1024 || apk[0] != 'P' || apk[1] != 'K') throw new Exception("file non valido");
+            File f = download(c, r, st);
             // note della versione: compariranno nel popup "Novità" al primo avvio della nuova versione
             prefs(c).edit().putString("notes_tag", r.tag).putString("notes", r.notes).apply();
             st.update("Installo " + r.tag + "… (l'assistente si riavvia)", true);
-            Diag.event("aggiornamenti", "installo " + r.tag + " (" + apk.length / 1024 + " kB)");
-            installApk(c, apk, st);
+            Diag.event("aggiornamenti", "installo " + r.tag + " (" + f.length() / 1024 + " kB)");
+            installApk(c, f, st);
         } catch (Exception e) {
             busy = false;
             Diag.error("aggiornamenti", e.toString());
@@ -115,11 +111,109 @@ public final class Updater {
         }
     }
 
-    private static void installApk(Context c, byte[] apk, Status st) throws Exception {
+    private static File updateDir(Context c) {
+        File d = new File(c.getFilesDir(), "update");
+        if (!d.isDirectory()) d.mkdirs();
+        return d;
+    }
+
+    /** Scarica r in files/update/&lt;tag&gt;.apk, riprendendo un download interrotto. */
+    static File download(Context c, Release r, Status st) throws Exception {
+        File dir = updateDir(c);
+        String safe = r.tag.replaceAll("[^A-Za-z0-9._-]", "_");
+        File part = new File(dir, safe + ".apk.part");
+        File done = new File(dir, safe + ".apk");
+        File[] old = dir.listFiles();
+        if (old != null) for (File o : old) if (!o.equals(part) && !o.equals(done)) o.delete();   // versioni precedenti
+        if (done.isFile() && validApk(done, r.apkSize)) return done;
+        done.delete();
+        Exception last = null;
+        for (int k = 1; k <= ATTEMPTS; k++) {
+            long have = part.isFile() ? part.length() : 0;
+            Diag.event("aggiornamenti", "download " + r.tag + ": tentativo " + k + "/" + ATTEMPTS
+                    + (have > 0 ? " · riprendo da " + have / 1024 + " kB" : "") + (r.apkSize > 0 ? " su " + r.apkSize / 1024 + " kB" : ""));
+            try {
+                fetch(r, part, st);
+                if (!validApk(part, r.apkSize)) {
+                    long len = part.length();
+                    part.delete();
+                    throw new Exception("file non valido (" + len / 1024 + " kB)");
+                }
+                if (!part.renameTo(done)) throw new Exception("file non salvato");
+                Diag.event("aggiornamenti", "download " + r.tag + " completato al tentativo " + k);
+                return done;
+            } catch (Exception e) {
+                last = e;
+                Diag.error("aggiornamenti", "tentativo " + k + " non riuscito: " + e
+                        + " (scaricati " + (part.isFile() ? part.length() / 1024 : 0) + " kB)");
+                if (k < ATTEMPTS) {
+                    st.update("Download interrotto, riprovo…", true);
+                    try { Thread.sleep(WAIT_MS[Math.min(k - 1, WAIT_MS.length - 1)]); } catch (InterruptedException ie) { break; }
+                }
+            }
+        }
+        Diag.event("aggiornamenti", "download non riuscito dopo " + ATTEMPTS + " tentativi: riprovo al prossimo controllo"
+                + (part.isFile() ? " (tengo " + part.length() / 1024 + " kB)" : ""));
+        throw last != null ? last : new Exception("download non riuscito");
+    }
+
+    /** Un giro di download: aggiunge al file part quello che manca (Range), seguendo a mano i redirect di GitHub. */
+    private static void fetch(Release r, File part, Status st) throws Exception {
+        long have = part.isFile() ? part.length() : 0;
+        if (r.apkSize > 0 && have > r.apkSize) { part.delete(); have = 0; }
+        if (r.apkSize > 0 && have == r.apkSize) return;
+        String url = r.apkUrl;
+        HttpURLConnection con = null;
+        int code = -1;
+        for (int hop = 0; hop < 6; hop++) {
+            con = Packs.open(url);
+            con.setInstanceFollowRedirects(false);   // il Range deve arrivare anche al server dopo il redirect
+            if (have > 0) con.setRequestProperty("Range", "bytes=" + have + "-");
+            code = con.getResponseCode();
+            if (code >= 300 && code < 400 && con.getHeaderField("Location") != null) {
+                url = new java.net.URL(new java.net.URL(url), con.getHeaderField("Location")).toString();
+                con.disconnect();
+                continue;
+            }
+            break;
+        }
+        if (code == 416 && have > 0) {   // gia' tutto scaricato (o pezzo non valido: si ricomincia)
+            con.disconnect();
+            if (r.apkSize <= 0 || have != r.apkSize) { part.delete(); throw new Exception("download HTTP 416"); }
+            return;
+        }
+        if (code != 200 && code != 206) { con.disconnect(); throw new Exception("download HTTP " + code); }
+        boolean append = code == 206 && have > 0;
+        if (!append) have = 0;   // il server ha mandato il file intero: si riparte da zero
+        long total = r.apkSize > 0 ? r.apkSize : (con.getContentLengthLong() > 0 ? have + con.getContentLengthLong() : -1);
+        try (InputStream in = con.getInputStream(); OutputStream out = new FileOutputStream(part, append)) {
+            byte[] b = new byte[64 * 1024];
+            long doneB = have, shown = have;
+            int n;
+            while ((n = in.read(b)) > 0) {
+                out.write(b, 0, n);
+                doneB += n;
+                if (total > 0 && doneB - shown > total / 20) { shown = doneB; st.update("Scarico " + r.tag + "… " + doneB * 100 / total + "%", true); }
+            }
+        } finally { con.disconnect(); }
+        if (r.apkSize > 0 && part.length() < r.apkSize) throw new Exception("connessione chiusa a " + part.length() / 1024 + " kB su " + r.apkSize / 1024);
+    }
+
+    /** APK completo: dimensione giusta (se nota) e intestazione zip. */
+    private static boolean validApk(File f, long size) {
+        if (!f.isFile() || f.length() < 1024 || (size > 0 && f.length() != size)) return false;
+        try (InputStream in = new FileInputStream(f)) {
+            return in.read() == 'P' && in.read() == 'K';
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static void installApk(Context c, File apk, Status st) throws Exception {
         PackageInstaller pi = c.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams p = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
         p.setAppPackageName(c.getPackageName());
-        p.setSize(apk.length);
+        p.setSize(apk.length());
         // memoria interna esplicita, come "adb install -r -f" (il firmware MG blocca la memoria "automatica")
         p.setInstallLocation(PackageInfo.INSTALL_LOCATION_INTERNAL_ONLY);
         try {
@@ -128,7 +222,12 @@ public final class Updater {
         } catch (Throwable ignored) {}
         int id = pi.createSession(p);
         try (PackageInstaller.Session s = pi.openSession(id)) {
-            try (OutputStream os = s.openWrite("base.apk", 0, apk.length)) { os.write(apk); s.fsync(os); }
+            try (OutputStream os = s.openWrite("base.apk", 0, apk.length()); InputStream in = new FileInputStream(apk)) {
+                byte[] b = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(b)) > 0) os.write(b, 0, n);
+                s.fsync(os);
+            }
             Context app = c.getApplicationContext();
             app.registerReceiver(new BroadcastReceiver() {
                 @Override public void onReceive(Context x, Intent i) {
@@ -168,6 +267,10 @@ public final class Updater {
                 sp.edit().putLong("last_check", System.currentTimeMillis()).putString("last_seen", r.tag).apply();
                 Diag.put("aggiornamenti", "ultima " + r.tag + (r.newer ? " (nuova)" : " (installata)"));
                 if (r.newer && idle.get()) install(c, r, (t, b) -> Diag.put("aggiornamenti", t));
+                if (!r.newer) {   // gia' aggiornata: via l'APK scaricato (18 MB)
+                    File[] fs = updateDir(c).listFiles();
+                    if (fs != null) for (File f : fs) f.delete();
+                }
             } catch (Exception e) {
                 Diag.put("aggiornamenti", "controllo non riuscito (" + e.getClass().getSimpleName() + ")");
             }

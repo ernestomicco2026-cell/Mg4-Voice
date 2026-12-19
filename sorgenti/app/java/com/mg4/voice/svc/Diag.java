@@ -77,6 +77,7 @@ public final class Diag {
 
     /** Evento con categoria (es. "tasto", "vr", "stt", "tts", "nlu", "focus", "test"). */
     public static void event(String cat, String msg) {
+        msg = Privacy.clean(msg);   // 1.0.0-beta.10: niente nomi della rubrica ne' numeri di telefono
         String line = time() + "  [" + cat + "] " + msg;
         Log.i(TAG, "[" + cat + "] " + msg);
         synchronized (Diag.class) {
@@ -89,6 +90,7 @@ public final class Diag {
     }
 
     public static void error(String cat, String msg) {
+        msg = Privacy.clean(msg);
         String line = time() + "  [" + cat + "] ERRORE " + msg;
         Log.w(TAG, "[" + cat + "] " + msg);
         synchronized (Diag.class) {
@@ -106,7 +108,7 @@ public final class Diag {
 
     /** Valore "attuale" (ultimo letto); viene registrato come evento solo se cambia. */
     public static void put(String key, Object value) {
-        String v = String.valueOf(value);
+        String v = Privacy.clean(String.valueOf(value));
         String old;
         synchronized (Diag.class) { old = VALUES.put(key, v); }
         if (!v.equals(old)) event("valore", key + " = " + v);
@@ -114,7 +116,7 @@ public final class Diag {
 
     /** Come put, ma senza registrare un evento (valori che cambiano di continuo). */
     public static void putQuiet(String key, Object value) {
-        synchronized (Diag.class) { VALUES.put(key, String.valueOf(value)); }
+        synchronized (Diag.class) { VALUES.put(key, Privacy.clean(String.valueOf(value))); }
     }
 
     private static void append(final String line) {
@@ -210,7 +212,8 @@ public final class Diag {
         sb.append("\n===== LOGCAT SERVIZIO VOCE SAIC =====\n")
           .append(exec(new String[]{"logcat", "-d", "-v", "time", "-t", "400", "-s",
                   "VrSpeechService:*", "VoiceService:*", "SaicVoice:*", "VrReleatedState:*"}));
-        return sb.toString();
+        // 1.0.0-beta.10: anche il logcat e le righe scritte dalle versioni precedenti passano dal filtro
+        return Privacy.clean(sb.toString());
     }
 
     /** Risultato del salvataggio: percorsi scritti e se e' finito anche su chiavetta. */

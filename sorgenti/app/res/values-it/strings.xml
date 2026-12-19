@@ -44,6 +44,8 @@
     <string name="h_active_desc">Il tasto vocale al volante e «Ehi MG» aprono MG4 Voice al posto dell\'assistente originale. Spegnilo prima di disinstallare per riavere l\'originale.</string>
     <string name="h_wake">«Ehi MG»</string>
     <string name="h_wake_desc">Ascolta in sottofondo solo questa frase, offline.</string>
+    <string name="h_proj">Pausa con Android Auto e CarPlay</string>
+    <string name="h_proj_desc">Con Android Auto o CarPlay attivo, «Ehi MG» si ferma e il tasto al volante apre il loro assistente.</string>
     <string name="h_conv">Conversazione</string>
     <string name="h_conv_desc">Dopo la risposta continua ad ascoltare. Chiudi con «grazie».</string>
     <string name="h_duck">Abbassa radio e musica mentre parlo</string>

@@ -13,7 +13,7 @@ import com.mg4.voice.svc.Diag;
  * Due livelli:
  *  1) focus audio "abbassa gli altri" (GAIN_TRANSIENT_MAY_DUCK, uso ASSISTANT) tenuto per tutta la sessione,
  *     non solo mentre parla la voce: le app che lo rispettano si abbassano da sole;
- *  2) riserva (se attiva nelle impostazioni): volume media di Android al 35% del valore attuale, rimesso com'era
+ *  2) se attiva nelle impostazioni: volume dell'auto al 40% del valore attuale, rimesso com'era
  *     a fine conversazione. Se nel frattempo il volume e' stato cambiato a mano, si lascia quello scelto.
  *
  * end() e' idempotente; AssistantService lo richiama anche dal controllo periodico, cosi' il volume
@@ -25,8 +25,12 @@ public final class Ducker {
 
     private static final int STREAM = AudioManager.STREAM_MUSIC;
     private static final float LEVEL = 0.35f;
-    /** Volume dell'auto durante la conversazione: 30% del massimo (se era piu' alto). */
-    private static final float LEVEL_CAR = 0.30f;
+    /**
+     * Volume dell'auto durante la conversazione: 40% del volume ATTUALE e almeno 2 scatti sotto.
+     * 1.0.0-beta.10 (SWI132 R25, log 7-8/11): prima era il 30% del MASSIMO (10 su 32) e con il volume tra 4 e 11
+     * risultava "gia' basso": la musica non si abbassava mai (al massimo 11 → 10).
+     */
+    private static final float LEVEL_CAR = 0.40f;
     private static Context appCtx;
     /** Oltre questo tempo il volume si rimette comunque com'era. */
     public static final long MAX_MS = 3 * 60_000L;
@@ -71,8 +75,9 @@ public final class Ducker {
 
     /**
      * 1.0.0-beta.7 (log 30-31/10: "volume media 15 → 15", cioe' il volume di Android non cambia nulla sull'MG4):
-     * si abbassa il volume vero dell'auto con il servizio audio SAIC, al 30% del massimo se era piu' alto.
-     * Se non e' disponibile, si prova ancora con il volume media di Android.
+     * si abbassa il volume vero dell'auto con il servizio audio SAIC (dalla beta.10: 40% del volume attuale, almeno
+     * 2 scatti sotto; nel log il gruppo usato e, una volta per avvio, i gruppi di tutti gli usi in audio.gruppi).
+     * Se non e' disponibile (SWI68: audio.bind fallito), si prova ancora con il volume media di Android.
      */
     private static String lower(Context c, AudioManager am) {
         StringBuilder why = new StringBuilder();
@@ -83,15 +88,16 @@ public final class Ducker {
                 int ga = ca.groupForUsage(AudioAttributes.USAGE_ASSISTANT);
                 if (g < 0) g = com.mg4.voice.car.CarAudio.GROUP_DEFAULT;
                 int v = ca.volume(g), mn = ca.min(g), mx = ca.max(g);
-                int target = Math.max(mn, Math.round(mx * LEVEL_CAR));
-                String grp = "gruppo media " + g + ", voce " + ga + (g == ga ? " (stesso gruppo: si abbassa anche la voce)" : "");
+                int target = carTarget(v, mn);
+                String grp = "gruppo " + g + " (uso media), voce " + ga + (g == ga ? " (stesso gruppo: si abbassa anche la voce)" : "");
+                logGroups(ca);
                 if (v > target) {
                     ca.setVolume(g, target);
                     int now = ca.volume(g);
                     savedVol = v; setVol = now; carGroup = g;
                     return "volume auto " + v + " → " + now + " (max " + mx + ", " + grp + ")";
                 }
-                return "volume auto gia' basso (" + v + "/" + mx + ", " + grp + ")";
+                return "volume auto al minimo, non si abbassa (" + v + "/" + mx + ", " + grp + ")";
             }
             why.append("servizio audio dell'auto non pronto; ");
         } catch (Throwable e) {
@@ -109,6 +115,36 @@ public final class Ducker {
             return why + "volume media Android gia' basso (" + v + "/" + max + ")";
         } catch (Throwable e) {
             return why + "volume non modificabile: " + e;
+        }
+    }
+
+    /** Volume durante la conversazione: 40% dell'attuale e almeno 2 scatti sotto, mai sotto il minimo (pure Java, provata nella build). */
+    public static int carTarget(int v, int mn) {
+        if (v <= mn) return v;
+        int t = Math.min(Math.round(v * LEVEL_CAR), v - 2);
+        return Math.max(mn, t);
+    }
+
+    private static boolean groupsLogged;
+
+    /** Una volta per avvio: gruppo di volume per ogni uso e volume di ciascuno (per capire il gruppo giusto su ogni firmware). */
+    private static void logGroups(com.mg4.voice.car.CarAudio ca) {
+        if (groupsLogged) return;
+        groupsLogged = true;
+        try {
+            int[] usages = {AudioAttributes.USAGE_MEDIA, AudioAttributes.USAGE_ASSISTANT, AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE,
+                    AudioAttributes.USAGE_VOICE_COMMUNICATION, AudioAttributes.USAGE_NOTIFICATION};
+            String[] names = {"media", "voce", "navigatore", "telefono", "avvisi"};
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < usages.length; i++) {
+                int g = ca.groupForUsage(usages[i]);
+                String vol = "?";
+                try { if (g >= 0) vol = ca.volume(g) + "/" + ca.max(g); } catch (Throwable ignored) {}
+                sb.append(sb.length() > 0 ? ", " : "").append(names[i]).append(" → gruppo ").append(g).append(" (").append(vol).append(')');
+            }
+            Diag.put("audio.gruppi", sb.toString());
+        } catch (Throwable e) {
+            Diag.put("audio.gruppi", "non leggibili: " + e.getClass().getSimpleName());
         }
     }
 

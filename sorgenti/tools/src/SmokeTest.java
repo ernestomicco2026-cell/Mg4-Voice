@@ -32,7 +32,70 @@ public class SmokeTest {
             }
         }
         System.out.println("    frasi provate: " + n + (bad == 0 ? ", nessun errore" : ", errori: " + bad));
+        if (a.length > 1) bad += beta10(a[1]);
         if (bad > 0) System.exit(1);
+    }
+
+    // ------------------------------------------------------------------ 1.0.0-beta.10
+
+    private static int fails;
+
+    private static void check(boolean ok, String what) {
+        if (!ok) { fails++; System.out.println("    ERRORE " + what); }
+    }
+
+    /** Privacy (log senza dati personali), volume durante la conversazione, scritte gia' tradotte. app = cartella app/. */
+    private static int beta10(String app) throws Exception {
+        fails = 0;
+        // ---- Privacy
+        com.mg4.voice.svc.Privacy.hide("Alice Rossi");
+        String[][] priv = {
+            {"[nlu] \"chiama alice\" → local:call.name(Alice) · risposta \"Chiamo Alice.\"", "Alice|alice"},
+            {"[nlu] \"chiama tre due sette tre uno uno due uno due zero\" → phone.call.num {phone_contacts_num=3273112120}", "3273112120|tre due sette"},
+            {"[telefono] numero da confermare: 3496060 (7 cifre)", "3496060"},
+            {"[risposta] \"Il numero è 3 4 7, 1 2 3, 4 5 6 7. Lo chiamo?\"", "3 4 7"},
+            {"[nlu] \"appelle marie\" → local:call.name(Marie)", "marie|Marie"},
+            {"[nlu] \"zadzwoń do anny\" → local:call.name(Anny)", "anny|Anny"},
+            {"[risposta] \"Vuoi chiamare Alice Rossi?\"", "Alice|Rossi"},
+        };
+        for (String[] t : priv) {
+            String c = com.mg4.voice.svc.Privacy.clean(t[0]);
+            check(!java.util.regex.Pattern.compile(t[1]).matcher(c).find(), "privacy: resta un dato personale in \"" + c + "\"");
+        }
+        String[] same = {
+            "[valore] radio.corrente = banda 4, 194064 kHz, M DUE O",
+            "[nlu] \"richiama l'ultimo numero\" → phone.redial · risposta \"Richiamo l'ultimo numero.\"",
+            "[wake] scartata: \"ciao emmegi\": confidenza 0,48 · pausa 0,69 s sotto 0,50",
+            "log.invio = inviato alle 15:16 → MG4Voce/788d9391/2026-11-08/15-16-28.txt",
+            "[app] avvio 1.0.0-beta.10 (110) · Android 9 · AUTUS SAIC · PPR1.181005.003",
+            "java.lang.NumberFormatException: For input string: \"12600,00\"",
+            "[audio] abbasso radio e musica · focus concesso · volume auto 11 → 4 (max 32, gruppo 0 (uso media), voce 2)",
+        };
+        for (String t : same) check(com.mg4.voice.svc.Privacy.clean(t).equals(t), "privacy: riga cambiata per errore \"" + com.mg4.voice.svc.Privacy.clean(t) + "\"");
+        // ---- volume dell'auto durante la conversazione (log SWI132: 11, 8, 6, 5, 4 su 32)
+        int[][] vol = {{11, 0, 4}, {8, 0, 3}, {6, 0, 2}, {5, 0, 2}, {4, 0, 2}, {2, 0, 0}, {1, 0, 0}, {0, 0, 0}, {20, 0, 8}, {32, 0, 13}};
+        for (int[] v : vol) check(com.mg4.voice.audio.Ducker.carTarget(v[0], v[1]) == v[2],
+                "volume " + v[0] + " → " + com.mg4.voice.audio.Ducker.carTarget(v[0], v[1]) + " (atteso " + v[2] + ")");
+        // ---- scritte gia' in francese/polacco dalle risorse: non sono "mancanti" (log 99b9b2f8: 28 righe)
+        String[] fr = {"Écoute en arrière-plan uniquement cette phrase, hors ligne.", "« Hé MG »", "Voix : Jessica", "Version 1.0.0-beta.8",
+            "Türkçe  ·  bientôt disponible", "Refaire la configuration", "Prêt · Français · voix Jessica", "Polski", "Mises à jour automatiques",
+            "MG4 Voice", "Langue : Français", "Français", "Entraînement", "Continuer", "Choisissez la langue", "Aider à l'entraînement",
+            "Le bouton vocal du volant et « Hé MG » ouvrent MG4 Voice à la place de l'assistant d'origine. Désactivez-le avant de désinstaller pour retrouver l'original."};
+        int done = 0;
+        for (String l : new String[]{"fr", "pl"}) {
+            try (java.io.Reader r = new java.io.InputStreamReader(new java.io.FileInputStream(app + "/assets/i18n/" + l + ".tsv"), StandardCharsets.UTF_8)) {
+                com.mg4.voice.i18n.Tr.load(l, r);
+            } catch (Throwable e) { if (isStub(e)) continue; throw e; }
+            String xml = new String(Files.readAllBytes(Paths.get(app + "/res/values-" + l + "/strings.xml")), StandardCharsets.UTF_8);
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("<string name=\"[^\"]+\">(.*?)</string>", java.util.regex.Pattern.DOTALL).matcher(xml);
+            while (m.find()) com.mg4.voice.i18n.Tr.addOutput(m.group(1));
+            if (l.equals("fr")) for (String t : fr) { check(com.mg4.voice.i18n.Tr.isOutput(t), "traduzione: \"" + t + "\" risulterebbe mancante"); done++; }
+            check(!com.mg4.voice.i18n.Tr.isOutput("Accendi il clima"), "traduzione: una frase italiana risulta gia' tradotta (" + l + ")");
+            check(!"È già al massimo.".equals(com.mg4.voice.i18n.Tr.t("È già al massimo.")), "traduzione " + l + ": manca \"È già al massimo.\"");
+        }
+        System.out.println("    beta.10: privacy " + (priv.length + same.length) + " righe, volume " + vol.length + " casi, scritte tradotte " + done
+                + (fails == 0 ? ", nessun errore" : ", errori: " + fails));
+        return fails;
     }
 
     private static boolean isStub(Throwable e) {

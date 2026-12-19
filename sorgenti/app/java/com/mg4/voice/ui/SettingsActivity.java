@@ -145,6 +145,10 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
                 "Ascolta in sottofondo solo queste frasi (offline). Si ferma da sola durante le telefonate.",
                 prefs.wakeWord(), on -> { prefs.setWakeWord(on); refreshStatus(); }));
         card.addView(divider());
+        card.addView(makeSwitch("Pausa con Android Auto e CarPlay",
+                "Con Android Auto o CarPlay attivo, «Ehi MG» si ferma e il tasto al volante apre il loro assistente.",
+                prefs.pauseForProjection(), on -> { prefs.setPauseForProjection(on); refreshStatus(); }));
+        card.addView(divider());
         card.addView(makeSwitch("Guida a destra",
                 "Spento (guida a sinistra): la sfera compare in alto a sinistra. Acceso: in alto a destra.",
                 prefs.rightHandDrive(), on -> prefs.setRightHandDrive(on)));
@@ -154,7 +158,7 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
                 com.mg4.voice.svc.Training.conversation, on -> com.mg4.voice.svc.Training.setConversation(this, on)));
         card.addView(divider());
         card.addView(makeSwitch("Abbassa radio e musica mentre parlo",
-                "Durante la conversazione chiede agli altri audio di abbassarsi e porta il volume media al 35%; a fine conversazione lo rimette com'era.",
+                "Durante la conversazione abbassa il volume dell'auto (circa al 40%); a fine conversazione lo rimette com'era.",
                 prefs.duckVolume(), on -> prefs.setDuckVolume(on)));
         card.addView(divider());
         if (com.mg4.voice.audio.KwsWake.available(this)) {

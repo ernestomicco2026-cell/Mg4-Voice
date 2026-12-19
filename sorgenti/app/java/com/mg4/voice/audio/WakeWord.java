@@ -43,6 +43,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *     oppure una pausa di almeno 0,6 s: non e' piu' "parlato prima";
  *  d) nel log, per ogni frase scartata, la sequenza dei risultati con i tempi delle parole.
  * La verifica con il riconoscimento completo resta uguale.
+ *
+ * 1.0.0-beta.10 (SWI132, 8/11: 0 attivazioni e ~45 scarti "pezzi di frase"): riascoltate 2.422 registrazioni di 6 auto.
+ * I pezzi scartati erano radio, podcast e navigatore, non "Ciao MG" diviso. L'unione dei pezzi (a) c'era gia'; ora
+ * il log dice quante frasi arrivano unite ("unita da 2 risultati", wake.taratura "frasi unite N (accettate M)").
+ * Abbassare la confidenza del primo pezzo (0,35 con "emmegi" >= 0,70) non dava nessuna attivazione vera in piu':
+ * soglie invariate. L'audio degli scarti si invia solo se c'era la frase intera (mai i pezzi di conversazione).
  */
 public final class WakeWord {
 
@@ -172,6 +178,7 @@ public final class WakeWord {
             long total = 0;              // campioni dati al riconoscitore dall'inizio
             Agc agc = new Agc();
             List<W> hist = new ArrayList<>();   // parole dei risultati finali degli ultimi secondi
+            int seq = 0;                         // numero del risultato finale (per contare le frasi unite)
             String lastPartial = "";
             while (!stop.get()) {
                 int n = rec.read(buf, 0, buf.length);
@@ -194,7 +201,7 @@ public final class WakeWord {
                 Verdict v;
                 if (rz.acceptWaveForm(buf, n)) {
                     // risultato finale: si aggiunge alla storia e si decide sulla storia intera
-                    List<W> fin = words(rz.getResult(), "result");
+                    List<W> fin = words(rz.getResult(), "result", ++seq);
                     lastPartial = "";
                     if (fin.isEmpty()) continue;
                     trim(hist, nowSec);
@@ -204,8 +211,11 @@ public final class WakeWord {
                     if (!v.ok) {
                         if (hasPiece(fin)) {
                             count(v.why);
+                            if (v.joined) countJoined(false);
                             Diag.event("wake", "scartata: " + v.why + " · risultati: " + describe(hist));
-                            saveClip(ring, total, hist, "scartata");
+                            // 1.0.0-beta.10: l'audio solo se c'era la frase intera ("ciao" + "emmegi"); i pezzi da soli
+                            // sono quasi sempre conversazione, radio o navigatore (banco di prova 8/11)
+                            if (!v.phrase.isEmpty()) saveClip(ring, total, hist, "scartata");
                         }
                         continue;
                     }
@@ -214,7 +224,7 @@ public final class WakeWord {
                     String pj = rz.getPartialResult();
                     if (pj == null || pj.equals(lastPartial) || !partialHasMg(pj)) continue;
                     lastPartial = pj;
-                    List<W> part = words(pj, "partial_result");
+                    List<W> part = words(pj, "partial_result", -1);
                     if (part.isEmpty()) continue;
                     trim(hist, nowSec);
                     List<W> all = new ArrayList<>(hist);
@@ -236,6 +246,7 @@ public final class WakeWord {
                 if (score < th) {
                     lastRejectMs = System.currentTimeMillis();
                     count("verifica");
+                    if (v.joined) countJoined(false);
                     Diag.event("wake", "scartata dalla verifica: sentito \"" + heard + "\" · somiglianza " + f2(score)
                             + " sotto " + f2(th) + " (" + v.why + ") · risultati: " + describe(hist));
                     saveClip(ring, total, hist, "verifica");
@@ -244,6 +255,7 @@ public final class WakeWord {
                 }
                 lastTriggerMs = System.currentTimeMillis();
                 count(null);
+                if (v.joined) countJoined(true);
                 lastHitConf = v.minConf;
                 lastHitScore = score;
                 Diag.event("wake", "parola di attivazione: \"" + v.phrase + "\" (" + v.why + " · verifica \"" + heard
@@ -324,6 +336,14 @@ public final class WakeWord {
     // ---- 1.0.0-beta.8: diagnostica wake.taratura (metodo, soglie, attivazioni e scarti per motivo, da questo avvio)
     private static final java.util.Map<String, Integer> STATS = new java.util.LinkedHashMap<>();
     private static int hits;
+    /** 1.0.0-beta.10: frasi unite da due risultati di Vosk e quante di queste accettate. */
+    private static int joinedAll, joinedOk;
+
+    static synchronized void countJoined(boolean ok) {
+        joinedAll++;
+        if (ok) joinedOk++;
+        publishStats("Vosk (grammatica)");
+    }
 
     static synchronized void count(String why) {
         if (why == null) { hits++; }
@@ -340,6 +360,7 @@ public final class WakeWord {
         for (java.util.Map.Entry<String, Integer> e : STATS.entrySet()) sb.append(sb.length() > 0 ? ", " : "").append(e.getKey()).append(' ').append(e.getValue());
         Diag.put("wake.taratura", "metodo " + method + " · confidenza " + f2(Training.wakeConf) + " · verifica " + f2(verifyThreshold())
                 + " · pausa max " + String.format(Locale.ROOT, "%.1f", MAX_GAP) + " s · attivazioni " + hits
+                + " · frasi unite " + joinedAll + " (accettate " + joinedOk + ")"
                 + " · scarti " + (sb.length() == 0 ? "0" : sb.toString()));
     }
 
@@ -394,6 +415,8 @@ public final class WakeWord {
         public float minConf;
         /** Trovata in un risultato parziale (i tempi della fine possono ancora cambiare). */
         public boolean fromPartial;
+        /** 1.0.0-beta.10: "ciao"/"ehi" e "emmegi" arrivati in due risultati diversi di Vosk e uniti. */
+        public boolean joined;
         /** Inizio della prima parola e fine dell'ultima parola della frase, in secondi dall'inizio dell'ascolto. */
         public double startSec, endSec;
     }
@@ -401,7 +424,10 @@ public final class WakeWord {
     /** Una parola di Vosk con i suoi tempi (secondi dall'inizio dell'ascolto) e la confidenza. */
     static final class W {
         final String w; final double s, e; final float c;
-        W(String w, double s, double e, float c) { this.w = w; this.s = s; this.e = e; this.c = c; }
+        /** 1.0.0-beta.10: numero del risultato di Vosk da cui viene la parola (-1 = risultato parziale in corso). */
+        final int r;
+        W(String w, double s, double e, float c) { this(w, s, e, c, 0); }
+        W(String w, double s, double e, float c, int r) { this.w = w; this.s = s; this.e = e; this.c = c; this.r = r; }
     }
 
     static String[] PREFIXES = {"ehi", "ciao"};
@@ -424,14 +450,16 @@ public final class WakeWord {
         while (!h.isEmpty() && h.get(0).e < nowSec - 5.0) h.remove(0);
     }
 
-    static List<W> words(String json, String key) {
+    static List<W> words(String json, String key) { return words(json, key, 0); }
+
+    static List<W> words(String json, String key, int seq) {
         List<W> l = new ArrayList<>();
         try {
             JSONArray r = new JSONObject(json).optJSONArray(key);
             if (r == null) return l;
             for (int i = 0; i < r.length(); i++) {
                 JSONObject o = r.getJSONObject(i);
-                l.add(new W(o.optString("word", ""), o.optDouble("start", 0), o.optDouble("end", 0), (float) o.optDouble("conf", 1.0)));
+                l.add(new W(o.optString("word", ""), o.optDouble("start", 0), o.optDouble("end", 0), (float) o.optDouble("conf", 1.0), seq));
             }
         } catch (Exception ignored) {}
         return mergeMg(l);
@@ -452,7 +480,7 @@ public final class WakeWord {
                 if (!ok) continue;
                 float c = 1f;
                 for (int k = 0; k < q.length; k++) c = Math.min(c, l.get(i + k).c);
-                out.add(new W(MG, l.get(i).s, l.get(i + q.length - 1).e, c));
+                out.add(new W(MG, l.get(i).s, l.get(i + q.length - 1).e, c, l.get(i).r));
                 i += q.length - 1;
                 merged = true;
                 break;
@@ -493,10 +521,12 @@ public final class WakeWord {
             if (longUnkBetween(h, a.e, b.s)) continue;   // tra i due pezzi c'e' altro parlato
             Verdict v = new Verdict();
             v.phrase = a.w + " " + MG;
+            v.joined = a.r != b.r;
             v.minConf = Math.min(a.c, b.c);
             v.startSec = a.s;
             v.endSec = b.e;
-            String c = "confidenza " + f2(v.minConf) + (gap >= 0.15 ? String.format(Locale.ROOT, " · pausa %.2f s", gap) : "");
+            String c = "confidenza " + f2(v.minConf) + (gap >= 0.15 ? String.format(Locale.ROOT, " · pausa %.2f s", gap) : "")
+                    + (v.joined ? " · unita da 2 risultati" : "");
             if (v.minConf < threshold) { v.why = "\"" + text + "\": " + c + " sotto " + f2(threshold); best = v; continue; }
             if (spokenBefore(h, a.s)) { v.why = "\"" + text + "\": c'era parlato prima della frase · " + c; best = v; continue; }
             v.ok = true;

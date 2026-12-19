@@ -153,11 +153,45 @@ public final class AssistantService extends Service implements OverlayController
     private final com.mg4.voice.audio.WakeWord wake = new com.mg4.voice.audio.WakeWord();
     private final com.mg4.voice.audio.KwsWake kwsWake = new com.mg4.voice.audio.KwsWake();
     private String wakeBlock = "";
+    /** 1.0.0-beta.10: Android Auto / CarPlay attivo e in pausa per lui ("Android Auto", "CarPlay"), altrimenti null. */
+    private volatile String projectionPaused;
+
+    /** "Android Auto" / "CarPlay" se c'e' una sessione attiva (stato di Allgo letto ogni secondo da MediaClient), altrimenti null. */
+    private String projection() {
+        try {
+            if (car == null || car.media == null) return null;
+            com.mg4.voice.car.MediaApi.State st = car.media.last();
+            if (st == null) return null;
+            return st.deviceType == 2 ? "Android Auto" : st.deviceType == 1 ? "CarPlay" : null;
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** Controllo a ogni giro di wakeWatch: entra ed esce dalla pausa per Android Auto / CarPlay. */
+    private void checkProjection() {
+        String p = prefs.pauseForProjection() ? projection() : null;
+        String was = projectionPaused;
+        if (p == null ? was == null : p.equals(was)) return;
+        projectionPaused = p;
+        boolean saic = com.mg4.voice.car.Firmware.hasVrService();
+        if (p != null) {
+            Diag.event("wake", "in pausa per " + p + ": microfono e tasto al volante lasciati al suo assistente");
+            if (saic && focus != null && prefs.suppressOriginal()) {
+                focus.abandon();
+                Diag.event("focus", "rilascio il focus vocale durante " + p);
+            }
+        } else {
+            Diag.event("wake", "ripreso: " + was + " non e' piu' attivo");
+            if (saic) reassertFocus("fine " + was, true);
+        }
+    }
     private volatile long sessionStartMs;
 
     /** Ogni 1,5 s: la parola di attivazione ascolta solo quando il microfono e' libero e non si telefona. */
     private final Runnable wakeWatch = new Runnable() {
         @Override public void run() {
+            checkProjection();
             String block = wakeBlockReason();
             boolean want = block == null;
             // 1.0.0-beta.8: metodo in prova (sherpa-onnx) scelto nelle impostazioni; si cambia al volo
@@ -193,6 +227,7 @@ public final class AssistantService extends Service implements OverlayController
     private String wakeBlockReason() {
         if (!prefs.enabled()) return "assistente spento";
         if (!prefs.wakeWord()) return "disattivata nelle impostazioni";
+        if (projectionPaused != null) return "in pausa per " + projectionPaused;
         if (!(stt instanceof VoskStt) || ((VoskStt) stt).model() == null) return "modello non pronto";
         if (((VoskStt) stt).isListening()) return "ascolto comandi in corso";
         if (overlay != null && overlay.isShowing()) return "assistente aperto";
@@ -224,6 +259,11 @@ public final class AssistantService extends Service implements OverlayController
             if (!down && !longp && !sessionOpen
                     && System.currentTimeMillis() - com.mg4.voice.audio.WakeWord.lastRejectMs < 8000)
                 Training.nudgeWake(-0.03f, "\"Ehi MG\" scartato e subito dopo tasto al volante");
+            if (projectionPaused != null && !sessionOpen) {
+                // 1.0.0-beta.10: con Android Auto / CarPlay attivo il tasto va al loro assistente
+                if (!down && !longp) Diag.event("tasto", "tasto vocale lasciato a " + projectionPaused);
+                return;
+            }
             if (!down && !longp) {                         // rilascio pressione breve
                 if (sessionOpen) closeSession();           // seconda pressione = chiudi
                 else openSession(true);
@@ -460,6 +500,7 @@ public final class AssistantService extends Service implements OverlayController
     private void reassertFocus(String why, boolean force) {
         if (focus == null || !prefs.enabled() || !prefs.suppressOriginal()) return;
         if (!com.mg4.voice.car.Firmware.hasVrService()) return;
+        if (projectionPaused != null) return;   // 1.0.0-beta.10: il focus resta ad Android Auto / CarPlay
         if (!focus.isConnected()) {   // CarService non ancora pronto: si riprova tra poco
             if (force) main.postDelayed(() -> reassertFocus(why, true), 2000);
             return;
@@ -483,7 +524,9 @@ public final class AssistantService extends Service implements OverlayController
             if (orig != null) Diag.event("originale", orig);
             Diag.put("originale.stato", !OriginalAssistant.installed(this) ? "non presente su questa auto"
                     : OriginalAssistant.enabled(this) ? "attivo" : "disattivato");
-            if (prefs.enabled() && prefs.suppressOriginal()) {
+            if (prefs.enabled() && prefs.suppressOriginal() && projectionPaused != null) {
+                Diag.event("focus", "focus vocale non richiesto: " + projectionPaused + " attivo");
+            } else if (prefs.enabled() && prefs.suppressOriginal()) {
                 if (focus.isConnected()) focus.request();
                 else main.postDelayed(() -> focus.request(), 1500);
             } else {

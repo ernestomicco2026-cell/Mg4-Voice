@@ -1,0 +1,125 @@
+package com.mg4.voice.svc;
+
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 1.0.0-beta.10: niente dati personali nei log (regola del progetto).
+ *
+ * Nei log della beta.9 c'erano nomi della rubrica ("chiama ...", "Chiamo ...", "rubrica: ...") e numeri di telefono
+ * interi (phone_contacts_num=..., "numero da confermare: ..."). Ogni riga passa da qui prima di essere scritta
+ * (Diag.event, Diag.error, Diag.put) e il log completo ci ripassa prima dell'invio (anche il logcat).
+ *
+ *  1) dopo un verbo di chiamata (it, fr, pl) quello che segue diventa "<contatto>" fino alle virgolette;
+ *  2) call.name(...) e i campi numero=... diventano "<contatto>" / "<numero>";
+ *  3) 7 o più cifre di fila (anche "3 4 7, 1 2 3") e 5 o più cifre dette a parole diventano "<numero>";
+ *  4) i nomi trovati in rubrica in questa sessione (hide) diventano "<contatto>" ovunque.
+ *
+ * Solo Java puro (niente Android): si prova sul computer con la prova delle frasi della build.
+ * Attenzione Android: solo i flag 2 (CASE_INSENSITIVE) e 64 (UNICODE_CASE), niente \b o \w (vedi LangRules).
+ */
+public final class Privacy {
+
+    private Privacy() {}
+
+    public static final String CONTACT = "<contatto>";
+    public static final String NUMBER = "<numero>";
+
+    private static final int CI = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
+    private static final String NL = "(?<![\\p{L}\\p{N}_])";   // inizio parola
+    private static final String NR = "(?![\\p{L}\\p{N}_])";    // fine parola
+
+    /** Verbi di chiamata; quello che segue fino alle virgolette (o a "→", "·", parentesi) e' il contatto o il numero. */
+    private static final Pattern CALL = Pattern.compile(NL + "("
+            + "chiama(?:re|mi)?|chiamo|richiama(?:re)?|telefona(?:re)?|componi|fai il numero|"
+            + "vuoi chiamare|"
+            + "appelle(?:r|z)?|j'appelle|t[ée]l[ée]phone(?:r|z)?|compose(?:r|z)?|"
+            + "zadzwo[ńn]|dzwo[ńn]|dzwoni[ęe]|wybierz|po[łl][ąa]cz"
+            + ")" + NR + "(\\s+)([^\"“”«»„→·()\\[\\]\\n]+)", CI);
+    private static final Pattern CALL_ARG = Pattern.compile("(call\\.(?:name|maybe|num) ?\\()[^)]*(\\))", CI);
+    private static final Pattern NUM_FIELD = Pattern.compile(NL + "((?:phone_contacts_num|number|numero|phone_num)=)[^,}\\s)]+", CI);
+    /**
+     * Numero di telefono: da 7 a 15 cifre attaccate, oppure cifre singole separate da uno spazio o da ", " (come le
+     * legge l'assistente: "3 4 7, 1 2 3"). Non: decimali ("12600,00"), "banda 4, 194064 kHz", indirizzi di memoria
+     * dei crash (16 cifre), codici dopo @ o #.
+     */
+    private static final Pattern DIGITS = Pattern.compile("(?<![\\p{L}\\p{N}_.,:/@#=-])\\+?(?:\\d{7,15}|\\d(?:,? \\d){6,14})" + NR);
+    private static final String DW = "(?:zero|uno|due|tre|quattro|cinque|sei|sette|otto|nove|"
+            + "z[ée]ro|un|deux|trois|quatre|cinq|six|sept|huit|neuf|"
+            + "jeden|dwa|trzy|cztery|pi[ęe][ćc]|sze[śs][ćc]|siedem|osiem|dziewi[ęe][ćc])";
+    /** 5+ cifre dette a parole di fila ("tre quattro sette uno due"). */
+    private static final Pattern DIGIT_WORDS = Pattern.compile(NL + DW + "(?:[ ,]+" + DW + "){4,}" + NR, CI);
+
+    /** Parole che non si nascondono anche se fanno parte di un nome in rubrica (servono per leggere i log). */
+    private static final Set<String> KEEP = new HashSet<>(java.util.Arrays.asList(
+            "radio", "clima", "musica", "volume", "sedile", "volante", "aria", "chiama", "numero", "telefono",
+            "casa", "auto", "app", "mg4", "voce", "voice", "ehi", "ciao", "emmegi", "hey"));
+
+    private static final Set<String> HIDDEN = new HashSet<>();
+    private static volatile Pattern hiddenRx;
+
+    /** Nomi da non scrivere mai nei log (nomi della rubrica, nome detto in una chiamata). Solo in memoria. */
+    public static void hide(String name) {
+        if (name == null) return;
+        boolean changed = false;
+        synchronized (HIDDEN) {
+            for (String w : name.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}']+")) {
+                if (w.length() < 3 || KEEP.contains(w) || HIDDEN.size() > 300) continue;
+                if (HIDDEN.add(w)) changed = true;
+            }
+            if (!changed) return;
+            StringBuilder sb = new StringBuilder();
+            for (String w : HIDDEN) sb.append(sb.length() > 0 ? "|" : "").append(Pattern.quote(w));
+            hiddenRx = Pattern.compile(NL + "(?:" + sb + ")" + NR, CI);
+        }
+    }
+
+    /** La riga senza dati personali. */
+    public static String clean(String s) {
+        if (s == null || s.isEmpty()) return s;
+        try {
+            String r = s;
+            r = CALL_ARG.matcher(r).replaceAll("$1" + CONTACT + "$2");
+            r = NUM_FIELD.matcher(r).replaceAll("$1" + NUMBER);
+            r = replaceCall(r);
+            r = DIGITS.matcher(r).replaceAll(NUMBER);
+            r = DIGIT_WORDS.matcher(r).replaceAll(NUMBER);
+            Pattern h = hiddenRx;
+            if (h != null) r = h.matcher(r).replaceAll(CONTACT);
+            return r;
+        } catch (Throwable e) {
+            return s;   // mai bloccare il log per questo
+        }
+    }
+
+    /** "chiama alice" → "chiama <contatto>"; "Chiamo il numero." resta com'e'; un numero gia' coperto resta "<numero>". */
+    private static String replaceCall(String s) {
+        Matcher m = CALL.matcher(s);
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            String rest = m.group(3);
+            String keep = rest.trim();
+            String repl;
+            if (keep.isEmpty() || keep.equals(CONTACT) || keep.equals(NUMBER) || keep.startsWith("<")
+                    || keep.toLowerCase(Locale.ROOT).matches("(il|un|al|le|lo|la)? ?numero\\.?|in rubrica.*|le num[ée]ro\\.?|numer\\.?"
+                        + "|(l'|il |le |la |lo )?(ultim[oa]|dernier|derni[eè]re|ostatni[a-z]*).*")) {
+                repl = m.group(0);
+            } else if (DIGIT_WORDS.matcher(keep).matches() || DIGITS.matcher(keep).matches()) {
+                repl = m.group(1) + m.group(2) + NUMBER;
+            } else {
+                String tail = rest.endsWith(".") || rest.endsWith("?") || rest.endsWith("!") ? rest.substring(rest.length() - 1) : "";
+                // "non trovo X in rubrica" → si tiene "in rubrica"
+                int rub = keep.toLowerCase(Locale.ROOT).indexOf(" in rubrica");
+                if (rub > 0) tail = keep.substring(rub);
+                else if (keep.toLowerCase(Locale.ROOT).endsWith(". quale?")) tail = ". Quale?";
+                repl = m.group(1) + m.group(2) + CONTACT + tail;
+            }
+            m.appendReplacement(sb, Matcher.quoteReplacement(repl));
+        }
+        m.appendTail(sb);
+        return sb.toString();
+    }
+}

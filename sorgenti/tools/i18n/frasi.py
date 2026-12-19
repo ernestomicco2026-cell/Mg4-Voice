@@ -42,6 +42,16 @@ T = [
 # ---------------------------------------------------------------- errori generici
 ("In questo momento non è disponibile.", "Ce n'est pas disponible pour le moment.", "W tej chwili to niedostępne."),
 ("È già così.", "C'est déjà le cas.", "Już tak jest."),
+# 1.0.0-beta.10: frasi senza traduzione trovate controllando il codice
+("È già al massimo.", "C'est déjà au maximum.", "Już jest na maksimum."),
+("È già al minimo.", "C'est déjà au minimum.", "Już jest na minimum."),
+("(riconoscitore vocale non disponibile su questa radio)", "(reconnaissance vocale indisponible sur cette radio)", "(rozpoznawanie mowy niedostępne w tym radiu)"),
+("Prova: ho capito.", "Essai : j'ai compris.", "Próba: zrozumiałam."),
+("Prova: non ho capito.", "Essai : je n'ai pas compris.", "Próba: nie zrozumiałam."),
+("Download interrotto, riprovo…", "Téléchargement interrompu, nouvel essai…", "Pobieranie przerwane, próbuję ponownie…"),
+("Pausa con Android Auto e CarPlay", "Pause avec Android Auto et CarPlay", "Przerwa przy Android Auto i CarPlay"),
+("Con Android Auto o CarPlay attivo, «Ehi MG» si ferma e il tasto al volante apre il loro assistente.", "Quand Android Auto ou CarPlay est actif, « Hé MG » s'arrête et le bouton du volant ouvre leur assistant.", "Gdy działa Android Auto lub CarPlay, „Hej MG” się wyłącza, a przycisk na kierownicy otwiera ich asystenta."),
+("Durante la conversazione abbassa il volume dell'auto (circa al 40%); a fine conversazione lo rimette com'era.", "Pendant la conversation, baisse le volume de la voiture (à environ 40 %) puis le remet comme avant.", "Podczas rozmowy ścisza głośność samochodu (do około 40%), a potem przywraca ją."),
 ("La sorgente audio non è disponibile.", "La source audio n'est pas disponible.", "Źródło dźwięku jest niedostępne."),
 ("L'app necessaria non e' installata.", "L'application nécessaire n'est pas installée.", "Potrzebna aplikacja nie jest zainstalowana."),
 ("La luminosità è in automatico e non si può regolare.", "La luminosité est en automatique et ne peut pas être réglée.", "Jasność jest automatyczna i nie można jej zmienić."),
