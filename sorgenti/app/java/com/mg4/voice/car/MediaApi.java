@@ -79,6 +79,12 @@ public abstract class MediaApi {
         }
     }
 
+    /**
+     * 1.0.0-beta.15: risposta da dire se la radio di questa auto ora non si puo' comandare (radio vecchia, servizio
+     * appena avviato, codici non sicuri); null = si puo'.
+     */
+    public String radioVoiceBlock() { return null; }
+
     public abstract void setListener(Listener l);
     public abstract State last();
     public abstract void start();

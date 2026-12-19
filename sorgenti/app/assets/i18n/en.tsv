@@ -1,0 +1,517 @@
+# MG4 Voice: traduzioni dall'italiano (generato da tools/i18n/frasi.py, non modificare a mano)
+Non ho capito.	I didn't understand.
+Non ho capito. Puoi ripetere?	I didn't understand. Can you say that again?
+Non ho capito, puoi ripetere?	I didn't understand, can you say that again?
+Non ho capito: dimmi sì o no.	I didn't understand: please say yes or no.
+Non ho capito quale. Dimmi il nome, oppure no.	I didn't understand which one. Say the name, or no.
+Non ho capito. Riprova quando vuoi.	I didn't understand. Try again whenever you like.
+A dopo.	See you later.
+Di nulla!	You're welcome!
+Bene! A dopo.	Great! See you later.
+Scusa, ho capito male. Ripeti pure.	Sorry, I got that wrong. Please say it again.
+Va bene, non faccio niente.	OK, I won't do anything.
+Era una frase lunga: dimmi solo il comando, per esempio: accendi il clima.	That was a long sentence: just say the command, for example: turn on the climate.
+Ciao! Dimmi pure.	Hi! Go ahead.
+Tutto bene, pronta a guidare con te.	All good, ready to drive with you.
+Fatto.	Done.
+Va bene.	OK.
+Va bene, non chiamo.	OK, I won't call.
+Va bene, lascio stare.	OK, never mind.
+Cosa vuoi accendere?	What do you want to turn on?
+Cosa vuoi spegnere?	What do you want to turn off?
+Cosa vuoi aprire?	What do you want to open?
+Cosa vuoi chiudere?	What do you want to close?
+Cosa vuoi alzare?	What do you want to turn up?
+Cosa vuoi abbassare?	What do you want to turn down?
+D'accordo: quando dici {0} intendo {1}.	Got it: when you say {0} I'll take it as {1}.
+Non conosco il comando "{0}", quindi non posso collegarlo.	I don't know the command "{0}", so I can't link it.
+Ciao, sono il tuo assistente MG. Mi senti bene?	Hi, I'm your MG assistant. Can you hear me well?
+Prova della voce italiana. La temperatura è di ventuno gradi.	English voice test. The temperature is twenty-one degrees.
+In questo momento non è disponibile.	It's not available right now.
+È già così.	It's already like that.
+È già al massimo.	It's already at the maximum.
+Dimmi.	Tell me.
+La radio di questa auto non si comanda a voce: usa l'app Radio.	The radio in this car can't be controlled by voice: use the Radio app.
+La radio si sta ancora avviando: riprova tra qualche secondo.	The radio is still starting up: try again in a few seconds.
+Il microfono è occupato da un aggiornamento di sistema. Riprovo da solo tra poco.	The microphone is busy with a system update. I'll try again on my own shortly.
+Su questa auto la direzione dell'aria non si cambia a voce adesso: usa i comandi del clima.	On this car the air direction can't be changed by voice right now: use the climate controls.
+Vuoi aprire o chiudere le finestre?	Do you want to open or close the windows?
+Vuoi accendere o spegnere il clima?	Do you want to turn the climate on or off?
+Vuoi accendere o spegnere il sedile riscaldato?	Do you want to turn the heated seat on or off?
+Vuoi accendere o spegnere il sedile riscaldato del passeggero?	Do you want to turn the passenger's heated seat on or off?
+Vuoi accendere o spegnere il volante riscaldato?	Do you want to turn the heated steering wheel on or off?
+Vuoi alzare o abbassare la ventola?	Do you want to turn the fan up or down?
+Vuoi alzare o abbassare la temperatura?	Do you want to raise or lower the temperature?
+Cosa vuoi accendere: clima, sedile o volante riscaldato?	What do you want to turn on: climate, seat or heated steering wheel?
+Cosa vuoi spegnere: clima, sedile o volante riscaldato?	What do you want to turn off: climate, seat or heated steering wheel?
+Cosa vuoi alzare: volume, temperatura o ventola?	What do you want to turn up: volume, temperature or fan?
+Cosa vuoi abbassare: volume, temperatura, ventola o un finestrino?	What do you want to turn down: volume, temperature, fan or a window?
+Cosa vuoi aprire? Per esempio il finestrino.	What do you want to open? For example the window.
+Cosa vuoi chiudere? Per esempio il finestrino.	What do you want to close? For example the window.
+Preparo il riconoscimento vocale…	Getting speech recognition ready…
+Controllo il microfono…	Checking the microphone…
+Microfono occupato	Microphone busy
+Il microfono è tenuto da un altro programma dell'auto (di solito l'assistente originale, nei primi tempi dopo l'installazione di MG4 Voice). Spegni l'auto, aspetta che lo schermo si spenga del tutto, riaccendila e rifai l'allenamento.	The microphone is held by another program in the car (usually the original assistant, in the first minutes after installing MG4 Voice). Turn the car off, wait until the screen goes completely dark, turn it back on and run the training again.
+Vuoi riprovare adesso?	Do you want to try again now?
+Il microfono è usato da un altro programma dell'auto. Aspetto che si liberi…	The microphone is being used by another program in the car. Waiting for it to be free…
+Non ci sono frasi da leggere in questo allenamento. Riavvia l'app; se succede ancora, scrivilo nel gruppo.	There are no sentences to read in this training. Restart the app; if it happens again, let us know in the group.
+Il riconoscimento vocale non è ancora pronto: serve il pacchetto della lingua, che si scarica da internet. Collega l'auto a internet, aspetta qualche minuto e riprova.	Speech recognition isn't ready yet: it needs the language pack, which is downloaded from the internet. Connect the car to the internet, wait a few minutes and try again.
+Vuoi alzare o abbassare il volume?	Do you want to turn the volume up or down?
+La modalità di guida si cambia dal menu dell'auto: io non posso farlo.	The driving mode is changed from the car's menu: I can't do that.
+Pausa con Android Auto	Pause with Android Auto
+Con Android Auto attivo, «Ehi MG» si ferma e il tasto al volante apre il suo assistente.	When Android Auto is active, "Hey MG" stops and the steering-wheel button opens its assistant.
+Pausa con CarPlay e scatole AI	Pause with CarPlay and AI boxes
+Spenta: MG4 Voice funziona anche con una scatola CarPlay collegata. Accendila se usi un iPhone vero con CarPlay e Siri.	Off: MG4 Voice also works with a CarPlay box connected. Turn it on if you use a real iPhone with CarPlay and Siri.
+«MG» da solo	"MG" on its own
+Anche «MG» detto da solo (con una pausa prima e dopo) apre l'assistente.	"MG" said on its own (with a pause before and after) also opens the assistant.
+È l'una in punto.	It's one o'clock.
+È l'una e {0}.	It's {0} past one.
+È mezzanotte.	It's midnight.
+È mezzanotte e {0}.	It's {0} past midnight.
+Sono le {0} in punto.	It's {0} o'clock.
+Sono le {0} e {1}.	It's {1} past {0}.
+Per ora c'è una sola voce, Serena.	For now there's only one voice, Jenny.
+Non c'è nessun telefono collegato in Bluetooth. Collegalo e riprova.	No phone is connected via Bluetooth. Connect it and try again.
+È già al minimo.	It's already at the minimum.
+(riconoscitore vocale non disponibile su questa radio)	(speech recognizer not available on this radio)
+Prova: ho capito.	Test: I understood.
+Prova: non ho capito.	Test: I didn't understand.
+Download interrotto, riprovo…	Download interrupted, retrying…
+Pausa con Android Auto e CarPlay	Pause with Android Auto and CarPlay
+Con Android Auto o CarPlay attivo, «Ehi MG» si ferma e il tasto al volante apre il loro assistente.	When Android Auto or CarPlay is active, "Hey MG" stops and the steering-wheel button opens their assistant.
+Durante la conversazione abbassa il volume dell'auto (circa al 40%); a fine conversazione lo rimette com'era.	During the conversation it lowers the car volume (to about 40%); at the end it puts it back as it was.
+La sorgente audio non è disponibile.	The audio source isn't available.
+L'app necessaria non e' installata.	The required app isn't installed.
+La luminosità è in automatico e non si può regolare.	Brightness is on automatic and can't be adjusted.
+Il numero non è valido.	The number isn't valid.
+Il telefono non è collegato.	The phone isn't connected.
+È oltre la temperatura massima.	That's above the maximum temperature.
+È sotto la temperatura minima.	That's below the minimum temperature.
+Non ho trovato il brano.	I couldn't find the track.
+Non ho trovato il contatto.	I couldn't find the contact.
+Questa funzione non e' disponibile sull'auto.	This feature isn't available in the car.
+Non riesco a leggere il dato ora.	I can't read that right now.
+Non riesco a eseguire il comando ora.	I can't do that right now.
+Comando non ancora supportato.	That command isn't supported yet.
+Su questa versione della radio questa funzione non è disponibile.	This feature isn't available on this version of the radio.
+Clima acceso.	Climate on.
+Clima spento.	Climate off.
+Imposto {0} gradi.	Setting {0} degrees.
+Alzo la temperatura.	Raising the temperature.
+Abbasso la temperatura.	Lowering the temperature.
+Alzo un po' la temperatura.	Raising the temperature a little.
+Abbasso un po' la temperatura.	Lowering the temperature a little.
+Temperatura al massimo.	Temperature at maximum.
+Temperatura al minimo.	Temperature at minimum.
+La temperatura impostata e' {0} gradi.	The temperature is set to {0} degrees.
+Ventola al massimo.	Fan at maximum.
+Ventola al minimo.	Fan at minimum.
+Ventola al livello {0}.	Fan at level {0}.
+Aumento la ventola.	Turning the fan up.
+Riduco la ventola.	Turning the fan down.
+Aria al viso.	Air to the face.
+Aria ai piedi.	Air to the feet.
+Aria al parabrezza.	Air to the windscreen.
+Aria al viso e ai piedi.	Air to the face and feet.
+Aria ai piedi e al parabrezza.	Air to the feet and windscreen.
+Sbrinamento acceso.	Defrost on.
+Sbrinamento spento.	Defrost off.
+Lo sbrinamento è già acceso.	Defrost is already on.
+Lo sbrinamento è già spento.	Defrost is already off.
+Clima in automatico.	Climate on automatic.
+Il clima è già in automatico.	The climate is already on automatic.
+Il clima automatico è già spento.	Automatic climate is already off.
+Tolgo il clima automatico.	Turning off automatic climate.
+Attivo il ricircolo.	Recirculation on.
+Prendo aria da fuori.	Taking air from outside.
+Il ricircolo è già attivo.	Recirculation is already on.
+Sto già prendendo aria da fuori.	I'm already taking air from outside.
+Non riesco a leggere il ricircolo.	I can't read the recirculation.
+Non ho capito la temperatura.	I didn't understand the temperature.
+Non riesco a leggere la temperatura del clima.	I can't read the climate temperature.
+Non ho capito il livello.	I didn't understand the level.
+Non riesco a leggere la temperatura ora.	I can't read the temperature right now.
+Su questa auto i sedili e il volante riscaldati non ci sono.	This car doesn't have heated seats or a heated steering wheel.
+Su questa auto i sedili riscaldati non si possono comandare dall'assistente.	On this car the heated seats can't be controlled by the assistant.
+Premo il riscaldamento del sedile {0}.	Pressing the {0} seat heating.
+Il sedile {0} è già al livello {1}.	The {0} seat is already at level {1}.
+Il sedile {0} è già spento.	The {0} seat is already off.
+Sedile {0} al livello {1}.	{0} seat at level {1}.
+Spengo il sedile {0}.	Turning off the {0} seat.
+guidatore	driver's
+passeggero	passenger's
+Su questa auto il volante riscaldato non si può comandare dall'assistente.	On this car the heated steering wheel can't be controlled by the assistant.
+Accendo il volante riscaldato.	Turning on the heated steering wheel.
+Spengo il volante riscaldato.	Turning off the heated steering wheel.
+Il volante riscaldato è già spento.	The heated steering wheel is already off.
+Il volante è già riscaldato.	The steering wheel is already heated.
+Accendo i fendinebbia.	Turning on the fog lights.
+Spengo i fendinebbia.	Turning off the fog lights.
+I fendinebbia sono già accesi.	The fog lights are already on.
+I fendinebbia sono già spenti.	The fog lights are already off.
+Accendo il retronebbia.	Turning on the rear fog light.
+Spengo il retronebbia.	Turning off the rear fog light.
+Il retronebbia è già acceso.	The rear fog light is already on.
+Il retronebbia è già spento.	The rear fog light is already off.
+Vuoi aprire o chiudere il finestrino?	Do you want to open or close the window?
+Apro il finestrino.	Opening the window.
+Chiudo il finestrino.	Closing the window.
+Apro il finestrino del passeggero.	Opening the passenger window.
+Chiudo il finestrino del passeggero.	Closing the passenger window.
+Vuoi aprire o chiudere il tetto?	Do you want to open or close the sunroof?
+Apro il tetto.	Opening the sunroof.
+Chiudo il tetto.	Closing the sunroof.
+Muto.	Muted.
+Tolgo il muto.	Unmuting.
+Volume al massimo.	Volume at maximum.
+Volume al minimo.	Volume at minimum.
+Alzo il volume.	Turning the volume up.
+Abbasso il volume.	Turning the volume down.
+Luminosita' al massimo.	Brightness at maximum.
+Luminosita' al minimo.	Brightness at minimum.
+Aumento la luminosita'.	Increasing the brightness.
+Riduco la luminosita'.	Reducing the brightness.
+Accendo la radio.	Turning on the radio.
+Passo alla radio AM.	Switching to AM radio.
+Salvo la stazione nei preferiti.	Saving the station to favourites.
+Tolgo la stazione dai preferiti.	Removing the station from favourites.
+Metto {0}.	Playing {0}.
+Sintonizzo {0}.	Tuning to {0}.
+Non trovo {0} tra le stazioni.	I can't find {0} among the stations.
+Non trovo {0}. Intendi {1}?	I can't find {0}. Do you mean {1}?
+Non trovo la stazione.	I can't find the station.
+Non ci sono stazioni preferite.	There are no favourite stations.
+C'è solo una stazione preferita.	There's only one favourite station.
+Metto la musica.	Playing music.
+Metto in pausa.	Pausing.
+Prossimo brano.	Next track.
+Brano precedente.	Previous track.
+Riproduzione casuale.	Shuffle.
+Ripeto tutti i brani.	Repeating all tracks.
+Ripeto questo brano.	Repeating this track.
+Aggiungo il brano ai preferiti.	Adding the track to favourites.
+Tolgo il brano dai preferiti.	Removing the track from favourites.
+Metto i brani preferiti.	Playing your favourite tracks.
+Su questa radio non posso cercare un brano o un artista.	On this radio I can't search for a track or an artist.
+Posso mettere la musica, andare avanti o indietro.	I can play music, skip forward or go back.
+Rispondere e riagganciare a voce non è possibile su questa radio: usa il tasto del telefono al volante.	Answering and hanging up by voice isn't possible on this radio: use the phone button on the steering wheel.
+Ecco le chiamate perse.	Here are the missed calls.
+Richiamo l'ultima chiamata ricevuta.	Calling back the last incoming call.
+Richiamo l'ultimo numero.	Calling the last number.
+Chiamo {0}.	Calling {0}.
+Chiamo il numero.	Calling the number.
+Chiamo.	Calling.
+il numero	the number
+Vuoi chiamare {0}?	Do you want to call {0}?
+Vuoi chiamare questo contatto?	Do you want to call this contact?
+Ho trovato {0}. Quale?	I found {0}. Which one?
+Ho trovato più contatti simili. Quale?	I found several similar contacts. Which one?
+Non trovo {0} in rubrica. Dimmi il numero.	I can't find {0} in your contacts. Tell me the number.
+Non ho trovato il contatto in rubrica. Dimmi il numero.	I couldn't find the contact. Tell me the number.
+Il numero è {0}. Lo chiamo?	The number is {0}. Shall I call it?
+Non ho capito il numero. Ripetilo, cifra per cifra.	I didn't catch the number. Say it again, one digit at a time.
+Non ho capito il numero.	I didn't catch the number.
+Non riesco a chiamare dal sistema dell'auto.	I can't call from the car's system.
+Dimmi il numero	Tell me the number
+Hai circa {0} chilometri di autonomia.	You have about {0} kilometres of range.
+La batteria e' al {0} per cento.	The battery is at {0} percent.
+Ecco lo stato della batteria.	Here's the battery status.
+Non riesco a leggere la batteria ora.	I can't read the battery right now.
+Non riesco a leggere l'autonomia ora.	I can't read the range right now.
+Apro le impostazioni.	Opening the settings.
+Cerco {0} sul navigatore.	Searching for {0} in the navigator.
+La navigazione non è disponibile su questa auto.	Navigation isn't available on this car.
+Prova a dire:	Try saying:
+Prova a dire	Try saying
+di' grazie per chiudere	say thanks to close
+Parla pure · di' "grazie" o "basta" per chiudere	Go ahead · say "thanks" or "that's all" to close
+Clima	Climate
+Sedile	Seat
+Volante	Steering wheel
+Radio	Radio
+Autonomia	Range
+In ascolto...	Listening...
+Ti ascolto...	I'm listening...
+Tocca la sfera per parlare	Tap the sphere to talk
+Tocca un comando rapido	Tap a quick command
+Premi il tasto vocale al volante per parlare	Press the voice button on the steering wheel to talk
+MG4 Voice attivo	MG4 Voice on
+Sto ancora preparando il riconoscimento vocale, riprova tra qualche secondo	Still getting speech recognition ready, try again in a few seconds
+Riconoscimento vocale non disponibile ({0})	Speech recognition not available ({0})
+Il microfono è usato da un'altra app, riprova tra poco	The microphone is being used by another app, try again shortly
+Non ho sentito nulla	I didn't hear anything
+Errore del riconoscimento: {0}	Recognition error: {0}
+Annulla	Cancel
+Chiudi	Close
+Sì	Yes
+No	No
+Cancella	Delete
+Cancella tutte	Delete all
+Aggiungi	Add
+Installa	Install
+Scarica	Download
+Più tardi	Later
+Errore	Error
+Sinonimi	Synonyms
+Frasi imparate	Learned phrases
+Quando non capisce e tu ripeti, l'assistente ricorda come ti ha sentito la prima volta.	When it doesn't understand and you repeat, the assistant remembers how it heard you the first time.
+Tocca una riga per cancellarla.	Tap a row to delete it.
+(nessuna frase imparata)	(no learned phrases)
+Cancellare questa frase?	Delete this phrase?
+“{0}” non verrà più capito come “{1}”.	"{0}" will no longer be understood as "{1}".
+Cancellare tutte le frasi imparate?	Delete all learned phrases?
+I sinonimi scelti da te e la taratura del microfono restano.	The synonyms you chose and the microphone calibration stay.
+Aggiornamenti	Updates
+Versione installata: {0}	Installed version: {0}
+Controllo…	Checking…
+Hai già l'ultima versione ({0}).	You already have the latest version ({0}).
+Nuova versione {0}	New version {0}
+Controllo non riuscito: {0}	Check failed: {0}
+(serve internet)	(internet needed)
+Scarico {0}…	Downloading {0}…
+Scarico {0}… {1}%	Downloading {0}… {1}%
+Installo {0}… (l'assistente si riavvia)	Installing {0}… (the assistant restarts)
+Aggiornamento non riuscito: {0}	Update failed: {0}
+Installazione non riuscita: {0}	Installation failed: {0}
+download non riuscito (HTTP {0})	download failed (HTTP {0})
+file danneggiato (controllo non riuscito), riprova	damaged file (check failed), try again
+impossibile installare il pacchetto	unable to install the package
+nessuna versione pubblicata	no version published
+Esempio: quando dico "freschino" intendo "più freddo". Anche a voce: {0}	Example: when I say "chilly" I mean "warmer". Also by voice: {0}
+quando dico X intendo Y	when I say X I mean Y
+quando dico…	when I say…
+intendo… (un comando, es. accendi il clima)	I mean… (a command, e.g. turn on the climate)
+(nessun sinonimo)	(no synonyms)
+Comando non capito	Command not understood
+"{0}" non è un comando che conosco. Prova con una frase dell'elenco dei comandi.	"{0}" isn't a command I know. Try a phrase from the command list.
+Nuova voce disponibile	New voice available
+C'è una versione nuova della lingua con la voce {0}, più naturale. Il download è di {1} MB. Scaricarla adesso?	There's a new version of the language with the voice {0}, more natural. The download is {1} MB. Download it now?
+Comandi	Commands
+Cosa puoi dire	What you can say
+Sono esempi: capisce anche varianti come "mi puoi accendere il clima" o "accendi l'aria per favore".	These are examples: it also understands variations like "can you turn on the climate" or "turn on the air please".
+Dopo la risposta continua ad ascoltare: di' "grazie" o "basta" per chiudere.	After answering it keeps listening: say "thanks" or "that's all" to close.
+Assistente attivo	Assistant on
+Usa il nostro assistente in italiano al posto dell'originale.	Use our assistant instead of the original one.
+Blocca l'assistente originale	Block the original assistant
+Guida a destra	Right-hand drive
+Conversazione	Conversation
+Abbassa radio e musica mentre parlo	Lower radio and music while I talk
+Impara da ogni sessione	Learn from every session
+Contribuisci all'allenamento	Help with training
+Salva le registrazioni dei comandi	Save command recordings
+Prova l'assistente	Try the assistant
+Lingua e voce: {0}	Language and voice: {0}
+Configurazione iniziale	Initial setup
+Aggiornamenti · {0}	Updates · {0}
+Elenco dei comandi	Command list
+Salva e invia il log	Save and send the log
+Log salvato	Log saved
+"Ehi MG" con sherpa-onnx (in prova)	"Hey MG" with sherpa-onnx (testing)
+Parola di attivazione "Ehi MG" / "Hey MG" / "Ciao MG"	Wake word "Hey MG" / "Ehi MG" / "Ciao MG"
+Dì:	Say:
+Non ho capito bene. Ripeti:	I didn't quite get that. Say again:
+Frase: "{0}"	Phrase: "{0}"
+Dì: "{0}"	Say: "{0}"
+Leggila: se capisce male la riprovi, poi impara la correzione	Read it: if it mishears, try again, then it learns the correction
+Riepilogo	Summary
+Cosa ha imparato	What it learned
+capita	understood
+non ho sentito nulla	didn't hear anything
+Microfono	Microphone
+Parla per 3 secondi	Talk for 3 seconds
+Parla normalmente per 3 secondi…	Talk normally for 3 seconds…
+Rumore di fondo	Background noise
+5 secondi di silenzio	5 seconds of silence
+Livello della tua voce	Your voice level
+5 secondi di parlato	5 seconds of talking
+Impara "Ehi MG" / "Hey MG" / "Ciao MG"	Learn "Hey MG" / "Ehi MG" / "Ciao MG"
+Ognuna {0} volte, quando te lo chiede	Each one {0} times, when asked
+Prova attivazione	Wake test
+Dì "Ehi MG", "Hey MG" e "Ciao MG"	Say "Hey MG", "Ehi MG" and "Ciao MG"
+Dì "Ehi MG" oppure "Ciao MG"	Say "Hey MG" or "Ciao MG"
+Dì ad alta voce: "Ehi MG" (hai 15 secondi)	Say out loud: "Hey MG" (you have 15 seconds)
+Falsi allarmi (60 s)	False alarms (60 s)
+Parla normalmente o tieni la radio accesa, SENZA dire Ehi MG	Talk normally or keep the radio on, WITHOUT saying Hey MG
+Riconoscimento vocale	Speech recognition
+Parola di attivazione	Wake word
+riconosciuta in {0} s	recognised in {0} s
+non riconosciuta	not recognised
+nessuna frase riconosciuta	no phrase recognised
+sentito: "{0}"{1}	heard: "{0}"{1}
+Hai sentito la frase in italiano?	Did you hear the English sentence?
+Ascolta una frase e conferma	Listen to a sentence and confirm
+Voce italiana	English voice
+Tasto vocale al volante	Steering-wheel voice button
+Premi BREVEMENTE il tasto vocale al volante (hai 20 secondi)	Press the voice button on the steering wheel BRIEFLY (you have 20 seconds)
+Quando compare la sfera dì: "che temperatura c'è"	When the sphere appears say: "what's the temperature"
+Dì "che temperatura c'è"	Say "what's the temperature"
+Riconoscimento	Recognition
+Italiano	English
+accendi il clima	turn on the climate
+spegni il clima	turn off the climate
+accendi l'aria condizionata	turn on the air conditioning
+spegni l'aria condizionata	turn off the air conditioning
+più caldo	warmer
+più freddo	cooler
+temperatura al massimo	temperature to maximum
+temperatura al minimo	temperature to minimum
+che temperatura c'è	what's the temperature
+alza la ventola	fan up
+abbassa la ventola	fan down
+ventola al massimo	fan to maximum
+ventola al minimo	fan to minimum
+aria al viso	air to the face
+aria ai piedi	air to the feet
+aria al parabrezza	air to the windscreen
+aria al viso e ai piedi	air to the face and feet
+aria ai piedi e al parabrezza	air to the feet and windscreen
+sbrinamento	defrost
+accendi lo sbrinamento	turn on the defrost
+spegni lo sbrinamento	turn off the defrost
+attiva il ricircolo	turn on recirculation
+aria esterna	outside air
+clima automatico	automatic climate
+scalda il sedile	heat my seat
+scalda il sedile del passeggero	heat the passenger seat
+spegni i sedili	turn off the seats
+spegni il sedile	turn off my seat
+accendi il volante riscaldato	turn on the heated steering wheel
+spegni il volante riscaldato	turn off the heated steering wheel
+accendi i fendinebbia	turn on the fog lights
+spegni i fendinebbia	turn off the fog lights
+alza il volume	volume up
+abbassa il volume	volume down
+volume al massimo	volume to maximum
+volume al minimo	volume to minimum
+muto	mute
+togli il muto	unmute
+aumenta la luminosità	brightness up
+riduci la luminosità	brightness down
+luminosità al massimo	brightness to maximum
+luminosità al minimo	brightness to minimum
+metti la radio	play the radio
+spegni la radio	turn off the radio
+prossima stazione	next station
+stazione precedente	previous station
+stazione preferita	favourite station
+salva questa stazione	save this station
+metti la musica	play music
+pausa	pause
+prossima canzone	next song
+canzone precedente	previous song
+riproduzione casuale	shuffle
+ripeti questa canzone	repeat this song
+ripeti tutte le canzoni	repeat all songs
+metti le canzoni preferite	play my favourite songs
+chiamate perse	missed calls
+richiama l'ultimo numero	call back the last number
+apri il finestrino	open the window
+chiudi il finestrino	close the window
+apri il finestrino del passeggero	open the passenger window
+chiudi il finestrino del passeggero	close the passenger window
+quanta autonomia ho	how much range do I have
+a che percentuale è la batteria	what's the battery level
+mostra lo stato della batteria	show the battery status
+apri le impostazioni	open the settings
+grazie	thanks
+ciao	hello
+metti ventuno gradi	set twenty-one degrees
+metti ventitré gradi	set twenty-three degrees
+imposta diciotto gradi	set eighteen degrees
+metti 21 gradi	set 21 degrees
+ventola al tre	fan to three
+ventola al sei	fan to six
+sedile al livello due	seat to level two
+Attivazione	Wake-up
+Ehi MG · Hey MG · Ciao MG	Hey MG · Ehi MG · Ciao MG
+apre l'assistente (anche il tasto vocale al volante o il tocco sulla sfera)	opens the assistant (also the voice button on the steering wheel or tapping the sphere)
+grazie · basta · niente · chiudi	thanks · that's all · nothing · close
+chiude la conversazione	closes the conversation
+no, hai capito male	no, you got it wrong
+dimentica l'ultima cosa imparata da sola	forgets the last thing it learned on its own
+accendi il clima · spegni il clima	turn on the climate · turn off the climate
+acceso / spento	on / off
+metti ventuno gradi · imposta la temperatura a 22	set twenty-one degrees · set the temperature to 22
+temperatura precisa (16-30)	exact temperature (16-30)
+più caldo · più freddo	warmer · cooler
+un grado su / giù	one degree up / down
+ho freddo · ho caldo	I'm cold · I'm hot
+alza / abbassa di un grado	up / down one degree
+temperatura al massimo · al minimo	temperature to maximum · to minimum
+estremi	limits
+legge la temperatura impostata	reads the set temperature
+ventola al tre · alza la ventola · abbassa la ventola	fan to three · fan up · fan down
+velocità 1-11	speed 1-11
+ventola al massimo · al minimo	fan to maximum · to minimum
+estremi della ventola	fan limits
+aria al viso · ai piedi · al parabrezza · al viso e ai piedi	air to the face · to the feet · to the windscreen · to the face and feet
+direzione dell'aria	air direction
+sbrinamento · spegni lo sbrinamento	defrost · turn off the defrost
+parabrezza	windscreen
+attiva il ricircolo · aria esterna	turn on recirculation · outside air
+ricircolo	recirculation
+modalità AUTO	AUTO mode
+Sedili, volante, luci	Seats, steering wheel, lights
+scalda il sedile · scalda il sedile del passeggero	heat my seat · heat the passenger seat
+riscaldamento al livello 3	heating at level 3
+sedile al livello uno	seat to level one
+livello 1-3	level 1-3
+spegni il sedile · spegni i sedili	turn off my seat · turn off the seats
+spento	off
+accendi il volante riscaldato · spegni il volante	turn on the heated steering wheel · turn off the steering wheel
+volante riscaldato	heated steering wheel
+accendi i fendinebbia · spegni i fendinebbia	turn on the fog lights · turn off the fog lights
+fendinebbia (se l'auto lo permette)	fog lights (if the car allows it)
+Finestrini	Windows
+apri il finestrino · chiudi il finestrino	open the window · close the window
+(serve sempre apri o chiudi)	(always say open or close)
+senza verbo chiede cosa fare, non muove nulla	without a verb it asks what to do, it doesn't move anything
+Audio e schermo	Audio and screen
+alza il volume · abbassa il volume	volume up · volume down
+volume	volume
+volume al massimo · al minimo	volume to maximum · to minimum
+muto · togli il muto	mute · unmute
+silenzia	silences
+aumenta la luminosità · riduci la luminosità	brightness up · brightness down
+schermo	screen
+metti la radio · spegni la radio	play the radio · turn off the radio
+radio	radio
+metti cento uno punto cinque	tune to one hundred and one point five
+sintonizza una frequenza FM	tunes an FM frequency
+metti radio Zeta	play radio Zeta
+stazione per nome (tra quelle trovate dalla radio)	station by name (among those found by the radio)
+prossima stazione · cambia stazione · stazione precedente	next station · change station · previous station
+scorre le stazioni	goes through the stations
+stazione preferita · salva questa stazione	favourite station · save this station
+preferiti	favourites
+passa alla radio AM	switch to AM radio
+onde medie	medium wave
+Musica	Music
+metti la musica · pausa	play music · pause
+riproduzione	playback
+prossima canzone · canzone precedente	next song · previous song
+brani	tracks
+riproduzione casuale · ripeti questa canzone	shuffle · repeat this song
+modalità	mode
+metti le canzoni preferite · aggiungi questa canzone ai preferiti	play my favourite songs · add this song to favourites
+Telefono	Phone
+chiama Mario	call Mario
+cerca in rubrica e chiama	searches your contacts and calls
+chiama il 3 3 3 1 2 3 4 5 6 7	call 3 3 3 1 2 3 4 5 6 7
+chiama un numero	calls a number
+chiamate perse · richiama l'ultimo numero	missed calls · call back the last number
+registro chiamate	call log
+Informazioni	Information
+quanta autonomia ho · quanti chilometri mi restano	how much range do I have · how many kilometres are left
+autonomia	range
+batteria	battery
+apre la pagina batteria	opens the battery page
+impostazioni della radio	radio settings
+Non disponibili su questa radio	Not available on this radio
+rispondi · riaggancia	answer · hang up
+usa il tasto del telefono al volante	use the phone button on the steering wheel
+metti una canzone di …	play a song by …
+la radio non permette la ricerca dei brani	the radio doesn't allow searching for tracks
+Navigazione	Navigation
+naviga verso via Roma 10	navigate to 10 Downing Street
+apre il navigatore con la destinazione	opens the navigator with the destination

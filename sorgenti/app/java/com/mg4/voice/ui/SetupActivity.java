@@ -244,7 +244,10 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         for (String[] l : order) {
             final String code = l[0];
             boolean avail = available(code);
-            TextView t = text(l[1] + (avail ? "" : "  ·  " + getString(R.string.s_lang_soon)), 24, avail ? WHITE : DIM, code.equals(lang));
+            // 1.0.0-beta.15: pacchetto segnato "beta" nel catalogo (inglese)
+            Packs.Pack lp0 = catalog == null ? null : catalog.langPack(code);
+            String tag = lp0 != null && "beta".equals(lp0.note) ? "  ·  beta" : "";
+            TextView t = text(l[1] + (avail ? tag : "  ·  " + getString(R.string.s_lang_soon)), 24, avail ? WHITE : DIM, code.equals(lang));
             t.setPadding(dp(24), dp(14), dp(24), dp(14));
             t.setBackground(code.equals(lang) && avail ? glass(0x40FFFFFF, 0x80FFFFFF) : glass(0x10FFFFFF, 0x20FFFFFF));
             if (avail) t.setOnClickListener(v -> { lang = code; show(Page.LANG); });

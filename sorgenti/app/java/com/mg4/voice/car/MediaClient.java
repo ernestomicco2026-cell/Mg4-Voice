@@ -65,9 +65,23 @@ public final class MediaClient extends MediaApi {
     private static final String RADIO_PKG = "com.saicmotor.service.radio";
     private static final String RADIO_ACTION = "com.saicmotor.service.radio.radioservice";
     private static final String RAD = "com.saicmotor.sdk.radio.IRadioAppService";
-    private static final int RAD_NEXT = 13, RAD_PREV = 14, RAD_CURRENT = 19, RAD_PLAY = 27, RAD_PAUSE = 28;
-    private static final int RAD_FAVORITES = 7, RAD_TUNE = 8, RAD_TUNE_DAB = 9, RAD_SET_MUTED = 18, RAD_DAB_LOGO = 52;
-    private static final int RAD_LAST_INFO = 21, RAD_LIST = 22;
+    // codici fino a 20: uguali in tutte le versioni del servizio radio SWI68 analizzate (launcher SWI68 0.9.1)
+    private static final int RAD_NEXT = 13, RAD_PREV = 14, RAD_CURRENT = 19;
+    private static final int RAD_FAVORITES = 7, RAD_TUNE = 8, RAD_TUNE_DAB = 9, RAD_SET_MUTED = 18;
+    /**
+     * 1.0.0-beta.15: dal codice 21 in poi la tabella dipende dalla versione del servizio radio (-1 = non usare).
+     * In RadioService.3A111 (SWI68 R40) manca getLastRadioInfo (21) e i codici successivi sono spostati di uno: il "22"
+     * che Voice usava per l'elenco stazioni li' e' orderProgram. Voice salvava cosi' un promemoria DAB vuoto a ogni
+     * avvio, e il servizio radio poi crashava su ProgramAlarm.setProgramReminder riavviando l'infotainment
+     * (auto 346c72ca, 05-06/12). Stessa tabella del launcher SWI68 (MediaClient, 0.9.1).
+     */
+    final int radLastInfo, radList, radPlay, radDabLogo;
+    final String radTable, radioVer;
+    /** Servizio radio dei firmware SWI68 vecchi (R40-R59): RadioService_eh32_P / versione "RadioService.*". */
+    final boolean oldRadio;
+    /** Sulle radio vecchie nessuna chiamata nei primi 30 s dopo l'avvio del servizio (come il launcher). */
+    static final long OLD_RADIO_SETTLE_MS = 30_000;
+    private volatile long radioUpAt;
     public static final int BAND_AM = 1, BAND_FM = 2, BAND_DAB = 4;
 
     // --- CarPlay / Android Auto ---------------------------------------------------------------
@@ -123,15 +137,80 @@ public final class MediaClient extends MediaApi {
             radioApk = ctx.getPackageManager().getApplicationInfo(RADIO_PKG, 0).sourceDir;
         } catch (Exception ignored) {
         }
-        boolean oldRadio = radioApk.contains("RadioService_eh32_P");
+        String ver = "";
+        try {
+            android.content.pm.PackageInfo pi = ctx.getPackageManager().getPackageInfo(RADIO_PKG, 0);
+            ver = (pi.versionName == null ? "" : pi.versionName) + " (" + pi.versionCode + ")";
+        } catch (Exception ignored) {
+        }
+        radioVer = ver;
+        oldRadio = radioApk.contains("RadioService_eh32_P") || ver.startsWith("RadioService.");
+        int[] t = radioCodes(ver);
+        radLastInfo = t[0]; radList = t[1]; radPlay = t[2]; radDabLogo = t[3];
+        radTable = radioTableName(ver);
         radio.setAutoCreate(!oldRadio);
+        radio.setOnConnected(() -> radioUpAt = android.os.SystemClock.uptimeMillis());
         Diag.put("radio.servizio", (radioApk.isEmpty() ? "?" : radioApk.substring(radioApk.lastIndexOf('/') + 1))
                 + (oldRadio ? " · firmware vecchio: collegamento senza avvio" : ""));
+        Diag.put("radio.versione", ver.isEmpty() ? "?" : ver);
+        Diag.put("radio.codici", radTable + " · elenco " + radList + ", play " + radPlay + ", logo DAB " + radDabLogo
+                + ", ultima stazione " + radLastInfo + (oldRadio ? " · radio vecchia: niente comandi nei primi "
+                + OLD_RADIO_SETTLE_MS / 1000 + " s, nessuna scrittura" : ""));
+        // controllo automatico: sulla radio 3A111 il 22 non si deve usare mai
+        Diag.put("verifica.radio", radioCheck(ver, t, oldRadio));
         logos = new StationLogos(ctx);
         logos.setOnUpdate(this::refreshLogosSoon);
         rui = new ServiceLink(ctx, "carplay", ServiceLink.byComponent("com.allgo.rui", "com.allgo.rui.RemoteUIService", null));
         usb.setOnConnected(() -> post(this::registerUsbListener));
         bt.setOnConnected(() -> post(this::registerBtListener));
+    }
+
+    /**
+     * Codici {ultima stazione, elenco, play, logo DAB} per versione del servizio radio. Solo Java puro, provata nella
+     * build. Versione non analizzata: -1 (non usare), perche' dal 21 in su potrebbero esserci altri metodi.
+     */
+    public static int[] radioCodes(String ver) {
+        String v = ver == null ? "" : ver.contains(" (") ? ver.substring(0, ver.indexOf(" (")) : ver;
+        if ("RadioService.3A111".equals(v)) return new int[]{-1, 21, 26, 51};
+        if ("RadioService.44231".equals(v) || "RadioService.4C051".equals(v) || v.startsWith("1.0.0_EH32_SOP_"))
+            return new int[]{21, 22, 27, 52};
+        return new int[]{-1, -1, -1, -1};
+    }
+
+    public static String radioTableName(String ver) {
+        int[] t = radioCodes(ver);
+        if (t[1] == 21) return "3A111 (codici da 21 spostati di uno)";
+        if (t[1] == 22) return "standard (verificata)";
+        return "sconosciuta: elenco, play e logo DAB disattivati";
+    }
+
+    /** Esito del controllo automatico sulla tabella dei codici (✓ / ✗). */
+    public static String radioCheck(String ver, int[] t, boolean old) {
+        boolean v3a111 = ver != null && ver.startsWith("RadioService.3A111");
+        if (v3a111 && (t[1] == 22 || t[2] == 27 || t[3] == 52 || t[0] == 21)) return "✗ radio 3A111 con i codici delle radio nuove";
+        if (old && t[1] < 0) return "✓ radio vecchia non analizzata: la radio non si comanda a voce";
+        return "✓ tabella " + radioTableName(ver);
+    }
+
+    /**
+     * 1.0.0-beta.15: perche' la radio non si puo' usare ora (null = si puo'). Radio vecchia: versione non analizzata
+     * (nessuna chiamata) o servizio partito da meno di 30 s.
+     */
+    String radioBlock() {
+        if (!oldRadio) return null;
+        if (radList < 0) return "versione della radio non analizzata";
+        long up = radioUpAt;
+        if (up == 0 || android.os.SystemClock.uptimeMillis() - up < OLD_RADIO_SETTLE_MS) return "servizio radio appena avviato";
+        return null;
+    }
+
+    @Override
+    public String radioVoiceBlock() {
+        String b = radioBlock();
+        if (b == null) return null;
+        Diag.put("radio.bloccata", b);
+        return b.startsWith("versione") ? "La radio di questa auto non si comanda a voce: usa l'app Radio."
+                : "La radio si sta ancora avviando: riprova tra qualche secondo.";
     }
 
     public void setListener(Listener l) {
@@ -418,6 +497,10 @@ public final class MediaClient extends MediaApi {
                     s.subtitle = "Il servizio radio non risponde";
                     return;
                 }
+                if (radioBlock() != null) {   // 1.0.0-beta.15: radio vecchia, nessuna lettura
+                    s.title = "Radio";
+                    return;
+                }
                 if (b == null) return;
                 radio.lastCall = "stazione corrente (19)";
                 Rpc.call(b, RAD, RAD_CURRENT, Rpc.NONE, p -> Rpc.readNullable(p, q -> {
@@ -474,10 +557,10 @@ public final class MediaClient extends MediaApi {
                 // stato reale del servizio radio (1 = in onda); il comando appena dato prevale per 3 s
                 long now = android.os.SystemClock.uptimeMillis();
                 s.playing = now < radioHoldUntil ? radioPlaying : (radioState > 0 ? radioState == 1 : isActive || radioPlaying);
-                if (s.radioBand == BAND_DAB) {
+                if (s.radioBand == BAND_DAB && radDabLogo > 0) {
                     try {
-                        radio.lastCall = "logo DAB (52)";
-                        Bitmap logo = Rpc.call(b, RAD, RAD_DAB_LOGO, Rpc.NONE, p -> Rpc.readNullable(p, Bitmap.CREATOR::createFromParcel));
+                        radio.lastCall = "logo DAB (" + radDabLogo + ")";
+                        Bitmap logo = Rpc.call(b, RAD, radDabLogo, Rpc.NONE, p -> Rpc.readNullable(p, Bitmap.CREATOR::createFromParcel));
                         if (logo != null) logos.put(s.stationKey, logo);
                     } catch (Exception e) {
                         Diag.error("radio.logo", e.toString());
@@ -551,8 +634,14 @@ public final class MediaClient extends MediaApi {
      */
     private void command(String what, Cmd cmd) {
         post(() -> {
-            if (radio.fragile() && (last.source == SRC_RADIO || what.endsWith(sourceName(SRC_RADIO)))) {
+            boolean forRadio = last.source == SRC_RADIO || what.endsWith(sourceName(SRC_RADIO));
+            if (radio.fragile() && forRadio) {
                 Diag.put("media.comando", what + " · radio protetta: comando non inviato (usa l'app Radio)");
+                return;
+            }
+            String block = forRadio ? radioBlock() : null;   // 1.0.0-beta.15: radio vecchia
+            if (block != null) {
+                Diag.put("media.comando", what + " · radio vecchia (" + block + "): comando non inviato");
                 return;
             }
             attempt(what, cmd, 0);
@@ -648,8 +737,8 @@ public final class MediaClient extends MediaApi {
                 p.writeInt(cur.band);
                 p.writeInt(cur.khz);
             });
-        } else {
-            Rpc.call(b, RAD, RAD_PLAY, Rpc.NONE, Parcel::readInt);
+        } else if (radPlay > 0) {
+            Rpc.call(b, RAD, radPlay, Rpc.NONE, Parcel::readInt);
         }
         radioPlaying = true;
         radioHoldUntil = android.os.SystemClock.uptimeMillis() + 3000;
@@ -688,6 +777,7 @@ public final class MediaClient extends MediaApi {
      * FM in ordine di frequenza, DAB in ordine alfabetico; doppioni tolti.
      */
     private void loadStations(IBinder b, int band) {
+        if (radList < 0) return;   // 1.0.0-beta.15: codice dell'elenco non sicuro per questa radio
         long now = android.os.SystemClock.uptimeMillis();
         if (band == stationsBand && now - stationsAt < 30_000) {
             for (Station st : stations) if (st.logo == null) st.logo = logos.get(st.key, st.name);
@@ -697,8 +787,8 @@ public final class MediaClient extends MediaApi {
         stationsBand = band;
         List<Station> out = new ArrayList<>();
         try {
-            radio.lastCall = "elenco stazioni (22)";
-            List<Station> l = Rpc.call(b, RAD, RAD_LIST, p -> p.writeInt(band), MediaClient::readStations);
+            radio.lastCall = "elenco stazioni (" + radList + ")";
+            List<Station> l = Rpc.call(b, RAD, radList, p -> p.writeInt(band), MediaClient::readStations);
             java.util.Set<String> seen = new java.util.HashSet<>();
             if (l != null) {
                 for (Station st : l) {
@@ -783,22 +873,25 @@ public final class MediaClient extends MediaApi {
     public void switchBand(int band) {
         chosen = SRC_RADIO;
         post(() -> {
+            if (radioBlock() != null) { Diag.put("media.comando", "cambio banda · radio vecchia (" + radioBlock() + "): non inviato"); return; }
             try {
                 IBinder b = radio.binder();
                 if (b == null) throw new RemoteException("servizio radio non collegato");
                 Station st = null;
-                try {
-                    st = Rpc.call(b, RAD, RAD_LAST_INFO, p -> p.writeInt(band), p -> Rpc.readNullable(p, MediaClient::readStationHead));
-                } catch (Exception e) {
-                    Diag.error("radio.banda.ultima", e.toString());
+                if (radLastInfo > 0) {
+                    try {
+                        st = Rpc.call(b, RAD, radLastInfo, p -> p.writeInt(band), p -> Rpc.readNullable(p, MediaClient::readStationHead));
+                    } catch (Exception e) {
+                        Diag.error("radio.banda.ultima", e.toString());
+                    }
                 }
                 if (!valid(st, band)) {
                     st = null;
                     for (Station f : favorites) if (f.band == band) { st = f; break; }
                 }
-                if (st == null) {
+                if (st == null && radList > 0) {
                     try {
-                        List<Station> list = Rpc.call(b, RAD, RAD_LIST, p -> p.writeInt(band), MediaClient::readStations);
+                        List<Station> list = Rpc.call(b, RAD, radList, p -> p.writeInt(band), MediaClient::readStations);
                         if (list != null) for (Station f : list) if (valid(f, band)) { st = f; break; }
                     } catch (Exception e) {
                         Diag.error("radio.banda.elenco", e.toString());
@@ -846,6 +939,7 @@ public final class MediaClient extends MediaApi {
     public void tune(Station st) {
         chosen = SRC_RADIO;
         post(() -> {
+            if (radioBlock() != null) { Diag.put("media.comando", "sintonia · radio vecchia (" + radioBlock() + "): non inviata"); return; }
             try {
                 tuneNow(radio.binder(), st);
             } catch (Exception e) {

@@ -83,6 +83,9 @@ public final class Mic {
                     }
                     lastGood = s;
                     busySinceMs = 0;
+                    if (updateHoldLogged) Diag.event(who, "microfono di nuovo libero dopo l'aggiornamento di sistema");
+                    updateHold = false;
+                    updateHoldLogged = false;
                     BusyListener bl = busyListener;
                     if (bl != null) try { bl.onFree(who); } catch (Throwable ignored) {}
                     return r;
@@ -95,10 +98,36 @@ public final class Mic {
             }
         }
         busySinceMs = System.currentTimeMillis();
+        // 1.0.0-beta.15: tenuto da un aggiornamento di sistema (com.yfve.usbupdate): nel log una volta sola
+        String h = holders();
+        updateHold = isSystemUpdate(h);
+        if (updateHold) {
+            if (!updateHoldLogged) { updateHoldLogged = true; Diag.error(who, "microfono occupato da un aggiornamento di sistema: " + h + " · si riprova ogni 30 s, senza altre righe"); }
+            return null;
+        }
         if (!quietLog) logWho(who);
         BusyListener bl = busyListener;
         if (bl != null) try { bl.onBusy(who, holders()); } catch (Throwable ignored) {}
         return null;
+    }
+
+    /** 1.0.0-beta.15: l'ultima apertura fallita era per un aggiornamento di sistema che tiene il microfono. */
+    public static volatile boolean updateHold;
+    private static volatile boolean updateHoldLogged;
+    /** Pacchetti di aggiornamento di sistema che usano il microfono (visto sulla ae42d437, 12/2026). */
+    static final String[] SYSTEM_UPDATE = {"com.yfve.usbupdate"};
+
+    /** Frase per l'utente quando il microfono non si apre (1.0.0-beta.15). */
+    public static String busyText() {
+        return updateHold ? "Il microfono è occupato da un aggiornamento di sistema. Riprovo da solo tra poco."
+                : "Il microfono è usato da un'altra app, riprova tra poco";
+    }
+
+    /** Solo Java puro, provata nella build. */
+    public static boolean isSystemUpdate(String holders) {
+        if (holders == null) return false;
+        for (String p : SYSTEM_UPDATE) if (holders.contains(p)) return true;
+        return false;
     }
 
     /** Scrive nel log chi sta registrando adesso (al massimo una volta ogni 20 s). */

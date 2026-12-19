@@ -91,6 +91,14 @@ public final class WakeWord {
             MG_SEQS = new String[][]{{"angie"}, {"m", "gi"}, {"em", "gi"}};
             SOUNDS = new String[]{"hejangie", "cześćangie", "hejemgi", "angie", "emgi", "nemgie"};
             TOKENS = "(^| )(angie|m gi|em gi|m g|mg|em gie|emgie)( |$)";
+        } else if ("en".equals(lang)) {
+            // 1.0.0-beta.15: inglese (issue #2). Prove con voci sintetiche (6/12): grammatica "hey mg" / "hi mg" /
+            // "hello mg" / "okay mg" riconosciute; il modello libero sente "hey mg", "hey angie" (M.G. scandito), "okay mg".
+            PHRASES = new String[]{"hey mg", "hi mg", "hello mg", "okay mg"};
+            PREFIXES = new String[]{"hey", "hi", "hello", "okay"};
+            MG_SEQS = new String[][]{{"mg"}, {"m", "g"}};
+            SOUNDS = new String[]{"heymg", "himg", "hellomg", "okaymg", "heyangie", "hiangie"};
+            TOKENS = "(^| )(mg|m g|angie|em gee)( |$)";
         } else {
             PHRASES = new String[]{"ehi emmegi", "ciao emmegi"};
             PREFIXES = new String[]{"ehi", "ciao"};
@@ -465,9 +473,17 @@ public final class WakeWord {
         return best;
     }
 
+    static final long UPDATE_RETRY_MS = 30_000;
+
     /** Microfono occupato: nel log solo la prima volta e poi ogni 20 tentativi (prima riempiva il log). */
     private void busy(String what) {
         busyStreak++;
+        // 1.0.0-beta.15: aggiornamento di sistema (com.yfve.usbupdate): si riprova ogni 30 s, in silenzio (Mic scrive
+        // una riga sola). Prima si riprovava ogni 3 s con righe nel log e richieste di focus inutili.
+        if (Mic.updateHold) {
+            try { Thread.sleep(UPDATE_RETRY_MS); } catch (InterruptedException ignored) {}
+            return;
+        }
         if (busyStreak == 1 || busyStreak % 20 == 0) Diag.error("wake", what + " (tentativo " + busyStreak + ", riprovo)");
         // 1.0.0-beta.3: dopo qualche tentativo, pausa crescente (fino a 3 s) invece di riprovare a raffica
         if (busyStreak > 10) {

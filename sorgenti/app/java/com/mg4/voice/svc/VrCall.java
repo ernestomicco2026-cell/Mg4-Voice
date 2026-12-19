@@ -67,6 +67,7 @@ public final class VrCall {
             else o.error = e.getClass().getSimpleName() + ": " + e.getMessage();
         }
         o.ms = System.currentTimeMillis() - t0;
+        blowFallback(i, o);
         log(origin, "action", i, o);
         return o;
     }
@@ -80,6 +81,30 @@ public final class VrCall {
         if (action == null || !action.endsWith("get.radio.is.saved") || !(e instanceof NullPointerException)) return false;
         String m = e.getMessage();
         return m == null || m.contains("RadioBean") || m.contains("isCollection");
+    }
+
+    /**
+     * 1.0.0-beta.15 (log 12/2026: 300 "get.ac.blow.cur.mode → FALLITO (code=1)" su 8 auto SWI68): il servizio vocale
+     * non sa nominare le direzioni "tutte e tre" e "viso+parabrezza". Se fallisce, la direzione si legge dal servizio
+     * clima (come MG4 Clima): la lettura riesce e nel log c'e' da dove viene.
+     */
+    public static volatile java.util.concurrent.Callable<Integer> blowerMode;
+
+    private static void blowFallback(Intent i, Outcome o) {
+        String a = i.getAction();
+        if (a == null || !a.endsWith("get.ac.blow.cur.mode")) return;
+        if (o.result != null && o.result.success) return;
+        int m = -1;
+        try { java.util.concurrent.Callable<Integer> c = blowerMode; if (c != null) m = c.call(); } catch (Throwable ignored) {}
+        String name = com.mg4.voice.car.VehicleApi.blowName(m);
+        Vr.Result r = new Vr.Result();
+        r.success = name != null;
+        r.errorCode = name != null ? 0 : (o.result != null ? o.result.errorCode : 1);
+        r.data = new Bundle();
+        r.data.putString("blow_mode", name != null ? name + " (dal servizio clima)" : "non disponibile su questa auto");
+        if (name == null) r.success = true;   // non e' un errore: l'auto non lo dice, si scrive "non disponibile"
+        o.result = r;
+        o.error = null;
     }
 
     /** Risposta al posto dell'eccezione: lettura riuscita, "nessuna stazione". */

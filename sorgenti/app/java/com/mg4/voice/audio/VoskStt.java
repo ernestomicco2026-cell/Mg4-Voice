@@ -131,7 +131,7 @@ public final class VoskStt implements SttEngine {
                 rec = Mic.openStarted(bufSize, "stt", i < 4);
             }
             if (rec == null) {
-                fail(l, "Il microfono è usato da un'altra app, riprova tra poco");
+                fail(l, Mic.busyText());
                 com.mg4.voice.svc.Diag.error("stt", "AudioRecord non registra (microfono occupato)");
                 return;
             }
@@ -224,7 +224,7 @@ public final class VoskStt implements SttEngine {
                     rec.release();
                     try { Thread.sleep(150); } catch (InterruptedException ignored) {}
                     rec = Mic.openStarted(bufSize, "stt", false);
-                    if (rec == null) { fail(l, "Il microfono è usato da un'altra app, riprova tra poco"); return; }
+                    if (rec == null) { fail(l, Mic.busyText()); return; }
                     zeroChunks = 0;
                     continue;
                 }

@@ -7,7 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 1.0.0-beta.8: comandi in francese e in polacco.
+ * 1.0.0-beta.8: comandi in francese e in polacco. 1.0.0-beta.15: anche in inglese (pacchetto inglese, issue #2).
  *
  * L'interprete (Nlu) conosce i comandi italiani; qui la frase francese o polacca si riscrive nel comando italiano
  * equivalente ("allume la clim" → "accendi il clima", "włącz klimę" → "accendi il clima"), poi l'interprete
@@ -54,6 +54,7 @@ public final class LangRules {
 
     private static final List<Rule> FR = new ArrayList<>();
     private static final List<Rule> PL = new ArrayList<>();
+    private static final List<Rule> EN = new ArrayList<>();
 
     /** Ultima riscrittura (per il log): "frase originale → comando italiano", o null. */
     public static volatile String last;
@@ -65,10 +66,10 @@ public final class LangRules {
         last = null;
         lastDestination = null;
         if (raw == null || lang == null) return raw;
-        List<Rule> rules = "fr".equals(lang) ? FR : "pl".equals(lang) ? PL : null;
+        List<Rule> rules = "fr".equals(lang) ? FR : "pl".equals(lang) ? PL : "en".equals(lang) ? EN : null;
         if (rules == null) return raw;
         String t = clean(raw);
-        t = "fr".equals(lang) ? FrNumbers.numerize(t) : PlNumbers.numerize(t);
+        t = "fr".equals(lang) ? FrNumbers.numerize(t) : "en".equals(lang) ? EnNumbers.numerize(t) : PlNumbers.numerize(t);
         t = stripPolite(t, lang);
         if (t.isEmpty()) return raw;
         for (Rule r : rules) {
@@ -101,6 +102,12 @@ public final class LangRules {
                     + "tu peux|tu pourrais|peux tu|pourrais tu|vous pouvez|pouvez vous|je voudrais que tu|je veux que tu|j'aimerais que tu|"
                     + "il faut|faut) ", "");
             s = s.replaceAll(" (s'il te plaît|s'il vous plaît|stp|svp|merci|maintenant|tout de suite|vite)$", "");
+        } else if ("en".equals(lang)) {
+            s = s.replaceAll("^((hey|hi|hello|okay|ok) )?(m g|mg|angie|em gee|m gee)\\b ?", "");
+            s = s.replaceAll("^(please|can you|could you|would you|will you|can you please|could you please|i want you to|"
+                    + "i'd like you to|i would like you to|i need you to|just|now|so|okay so|ok so|right|alright|hey) ", "");
+            s = s.replaceAll("^(please|can you|could you|would you|just) ", "");
+            s = s.replaceAll(" (please|thanks|thank you|now|right now|for me)$", "");
         } else {
             s = s.replaceAll("^((hej|hey|cześć|ok) )?(m g|mg|angie|em gi|m gi)\\b ?", "");
             s = s.replaceAll("^(proszę|prosze|czy możesz|czy mozesz|możesz|mozesz|czy mógłbyś|czy mogłabyś|chcę żebyś|chciałbym żebyś|"
@@ -112,6 +119,7 @@ public final class LangRules {
 
     private static void fr(String re, String it) { FR.add(new Rule(re, it)); }
     private static void pl(String re, String it) { PL.add(new Rule(re, it)); }
+    private static void en(String re, String it) { EN.add(new Rule(re, it)); }
 
     static {
         // ============================== FRANÇAIS ==============================
@@ -227,6 +235,127 @@ public final class LangRules {
         fr("^(ouvre|affiche) (les )?(réglages|paramètres)", "apri le impostazioni");
 
         // ============================== POLSKI ==============================
+        // ---------------------------------------------------------------- inglese (1.0.0-beta.15)
+        en("^(yes|yeah|yep|yup|sure|of course|ok|okay|alright|all right|go ahead|do it|correct|that's right|exactly|call them|call him|call her)$", "sì");
+        en("^(no|nope|no thanks|no thank you|cancel|never mind|nevermind|forget it|don't)$", "no");
+        en("^(the )?(first|first one|number one)$", "il primo");
+        en("^(the )?(second|second one|number two)$", "il secondo");
+        en("^(the )?(third|third one|number three)$", "il terzo");
+        en("^(thanks|thank you|thank you very much|thanks a lot|cheers|great thanks|perfect thanks)$", "grazie");
+        en("^(what time is it|what's the time|what is the time|tell me the time|do you have the time)$", "che ore sono");
+        en("^(goodbye|bye|bye bye|see you|that's all|that is all|nothing|nothing else|stop|that's it|done|i'm done|shut up|be quiet|close)$", "basta");
+
+        en("\\b(missed calls?|who called me|who called)\\b", "chiamate perse");
+        en("^(call back|redial|call the last number|call the last person)( the last number| the last call)?$", "richiama l'ultimo numero");
+        en("^(call|dial|ring|phone|all|cool|col|paul)( the)?( number)? ([\\d ]{3,})$", "chiama $4");   // "all"/"cool": "call" sentito male
+        en("^(call|ring|phone|give a call to|make a call to|get me) (.+)$", "chiama $2");
+
+        en("^(take me|drive me|navigate|go|let's go|bring me|get me) (back )?home$|^(i want to|i'd like to) go home$", "portami a casa");
+        en("^(navigate|navigation|take me|drive me|drive|directions|get me|go|route|guide me|let's go|i want to go|i'd like to go|find a route)"
+                + " (to |towards |home to )?(.{2,80})$", "naviga verso $3");
+
+        en("\\b(passenger'?s? seat|passenger seat heating) (to |at |on )?level (\\d)\\b", "sedile del passeggero al livello $3");
+        en("\\b(seat|seat heating|heated seat) (to |at |on )?level (\\d)\\b", "sedile al livello $3");
+        en("^(turn|switch|shut) off (the |my )?(passenger'?s? )?(seat|seats|seat heating|heated seats?)$|^(turn|switch) (the |my )?(seat|seats|seat heating|heated seats?) off$", "spegni i sedili");
+        en("\\b(heat|warm( up)?|turn on|switch on) (the )?passenger'?s? seat\\b|\\bpassenger seat heating\\b", "scalda il sedile del passeggero");
+        en("\\b(heat|warm( up)?) (up )?(my |the )?seat\\b|\\b(turn|switch) on (the |my )?(seat heating|heated seat|seat)\\b|\\bmy (butt|bum|back) is cold\\b", "scalda il sedile");
+        en("^(turn|switch) off (the )?(heated steering wheel|steering wheel heating|steering wheel)$|^(turn|switch) (the )?(heated )?steering wheel( heating)? off$", "spegni il volante riscaldato");
+        en("\\b(heated steering wheel|steering wheel heating|heat the steering wheel|warm the steering wheel|my hands are cold)\\b", "accendi il volante riscaldato");
+        en("^(turn|switch) off (the )?(front )?fog ?lights?$|^(turn|switch) (the )?fog ?lights? off$", "spegni i fendinebbia");
+        en("\\bfog ?lights?\\b", "accendi i fendinebbia");
+
+        en("\\b(\\d{2})( degrees| degree| °)( and a half)?\\b", "metti $1 gradi");
+        en("^(set|put|change|make it|turn|raise|lower) (the )?(temperature |temp |climate |ac |a c |heating |heat )?(to |at )?(\\d{2})$", "metti $5 gradi");
+        en("^(the )?(temperature|temp|climate|ac|heating) (to |at )(\\d{2})$", "metti $4 gradi");
+        en("\\b(temperature|temp|heating) (to |at )?(the )?(max|maximum|full|highest)\\b|\\bfull heat\\b", "temperatura al massimo");
+        en("\\b(temperature|temp) (to |at )?(the )?(min|minimum|lowest)\\b|\\b(full cold|max cooling|maximum cooling)\\b", "temperatura al minimo");
+        en("^(what's|what is|whats) the (temperature|temp)|^how (warm|hot|cold) is it|^what('s| is) the temperature set to", "che temperatura c'è");
+        en("\\b(i'm cold|i am cold|i'm freezing|i am freezing|it's cold|it is cold|it's freezing|too cold|so cold|warmer|"
+                + "make it warmer|warm it up|warm up|turn up the heat|turn the heat up|more heat|raise the temperature|increase the temperature)\\b", "più caldo");
+        en("\\b(i'm hot|i am hot|i'm boiling|it's hot|it is hot|too hot|so hot|cooler|colder|make it cooler|cool it down|cool down|"
+                + "lower the temperature|decrease the temperature|reduce the temperature)\\b", "più freddo");
+        en("^(turn|switch|shut) off (the )?(ac|a c|air conditioning|air conditioner|aircon|air con|climate|climate control|heating|heater|air)$"
+                + "|^(turn|switch) (the )?(ac|a c|air conditioning|air conditioner|aircon|air con|climate|climate control|heating|heater) off$"
+                + "|^(stop|disable) (the )?(ac|a c|air conditioning|aircon|air con|climate|heating)$", "spegni il clima");
+        en("^(turn|switch|put) on (the )?(ac|a c|air conditioning|air conditioner|aircon|air con|climate|climate control|heating|heater|air)$"
+                + "|^(turn|switch|put) (the )?(ac|a c|air conditioning|air conditioner|aircon|air con|climate|climate control|heating|heater) on$"
+                + "|^(start|enable) (the )?(ac|a c|air conditioning|aircon|air con|climate|heating)$", "accendi il clima");
+        en("\\b(climate|ac|a c|air conditioning) (on |to )?(auto|automatic)\\b|\\bauto (mode|climate)\\b", "clima automatico");
+
+        en("\\b(fan|fan speed|blower|ventilation) (to |at |on |speed |level |to level |at level )*(\\d{1,2})\\b", "ventola al $3");
+        en("^(fans?|than|then|fun|van) (to |2 )?(\\d{1,2})$", "ventola al $3");   // voci sintetiche: "fan to three" → "than two three"
+        en("\\b(fan|blower|ventilation) (to |at |on )?(the )?(max|maximum|full|highest)\\b|\\bfull blast\\b", "ventola al massimo");
+        en("\\b(fan|blower|ventilation) (to |at |on )?(the )?(min|minimum|lowest)\\b", "ventola al minimo");
+        en("^(turn up|increase|raise|more) (the )?(fan|blower|ventilation|air)|^(fan|blower) up$|^more air$|^turn the fan up$", "alza la ventola");
+        en("^(turn down|decrease|reduce|lower|less) (the )?(fan|blower|ventilation|air)|^(fan|blower) down$|^less air$|^turn the fan down$", "abbassa la ventola");
+
+        en("\\bair (to |on |at )?(the |my )?face and (the |my )?feet\\b", "aria al viso e ai piedi");
+        en("\\bair (to |on |at )?(the |my )?feet and (the )?(windscreen|windshield)\\b", "aria ai piedi e al parabrezza");
+        en("\\bair (to |on |at )?(the |my )?(face|head|body)\\b", "aria al viso");
+        en("\\bair (to |on |at )?(the |my )?(feet|floor)\\b", "aria ai piedi");
+        en("\\bair (to |on |at )?(the )?(windscreen|windshield)\\b", "aria al parabrezza");
+
+        en("^(turn|switch) off (the )?(defrost|defroster|demist|demister|defog|defogger)$|^(turn|switch) (the )?(defrost|defroster|demist|demister|defog|defogger) off$", "spegni lo sbrinamento");
+        en("\\b(defrost|de frost|the frost|defroster|demist|demister|defog|defogger|fogged up|misted up|i can't see)\\b", "accendi lo sbrinamento");
+        en("\\b(recirculat\\w*|recirc|inside air|recycle (the )?air)\\b", "attiva il ricircolo");
+        en("\\b(outside air|fresh air|outdoor air)\\b", "aria esterna");
+
+        en("^(open|lower|roll down|wind down|put down) (the |my )?passenger'?s? (side )?window\\b", "apri il finestrino del passeggero");
+        en("^(close|raise|roll up|wind up|put up) (the |my )?passenger'?s? (side )?window\\b", "chiudi il finestrino del passeggero");
+        en("^(open|lower|roll down|wind down|put down) (the |my |a )?(driver'?s? )?(side )?(window|windows)\\b|^(window|windows) down$", "apri il finestrino");
+        en("^(close|raise|roll up|wind up|put up) (the |my |a )?(driver'?s? )?(side )?(window|windows)\\b|^(window|windows) up$", "chiudi il finestrino");
+        en("^(the )?(window|windows)$", "finestrino");
+
+        en("\\b(volume) (to |at )?(the )?(max|maximum|full|highest)\\b|\\bfull volume\\b", "volume al massimo");
+        en("\\b(volume) (to |at )?(the )?(min|minimum|lowest)\\b", "volume al minimo");
+        en("^(mute|mute it|mute the sound|silence|be silent|quiet|sound off)$", "muto");
+        en("^(unmute|unmute it|sound on|turn the sound back on)$", "togli il muto");
+        en("^(turn up|increase|raise) (the )?(volume|sound|music)|^(turn it up|louder|volume up|a bit louder)$|^i can't hear( anything)?$", "alza il volume");
+        en("^(turn down|decrease|lower|reduce) (the )?(volume|sound|music)|^(turn it down|quieter|volume down|a bit quieter|too loud)$", "abbassa il volume");
+        en("\\bvolume$", "volume");
+
+        en("\\bbrightness (to |at )?(the )?(max|maximum|full)\\b", "luminosità al massimo");
+        en("\\bbrightness (to |at )?(the )?(min|minimum)\\b", "luminosità al minimo");
+        en("^(increase|raise|turn up) (the )?(screen )?brightness|^brightness up$|^brighter( screen)?$", "aumenta la luminosità");
+        en("^(decrease|lower|reduce|turn down|dim) (the )?(screen )?(brightness)?|^brightness down$|^darker( screen)?$", "riduci la luminosità");
+
+        en("\\b(\\d{2,3}) point (\\d)\\b", "metti la radio $1.$2");
+        en("^(turn|switch) off (the )?radio$|^(turn|switch) (the )?radio off$|^stop the radio$", "spegni la radio");
+        en("^(another|the next|next) (favourite|favorite)( station)?$|^change (the )?(favourite|favorite)$", "un'altra preferita");
+        en("^(the )?previous (favourite|favorite)( station)?$", "la preferita precedente");
+        en("^(save|store|remember|add) (this |the )?(station|radio)( to (my )?(favourites|favorites))?$", "salva questa stazione");
+        en("\\b(my |the )?(favourite|favorite) (station|radio)s?\\b", "stazione preferita");
+        en("^(next|change( the)?|skip( the)?|another) (station|radio station|channel)$|^change station$", "prossima stazione");
+        en("^(previous|last|go back a) (station|radio station|channel)$", "stazione precedente");
+        en("^(turn on|switch on|play|put on|start) (the )?radio$|^(the )?radio$", "metti la radio");
+        en("\\b(my favourite songs|my favorite songs|my favourites|my favorites|my playlist)\\b", "metti le canzoni preferite");
+        en("^(play|put on|start) (some |the )?music$|^music$|^music please$", "metti la musica");
+        en("^(pause|pause the music|pause it|stop the music|stop music|stop playing)$", "pausa");
+        en("^(resume|continue|play|carry on|keep playing|unpause)( the music| playing)?$", "metti la musica");
+        en("^next (some|son|sung|so)$", "prossima canzone");   // "next song" sentito male
+        en("^(next|skip)( song| track| one)?$|^(play )?(the )?next (song|track)$|^skip (this|the) (song|track)$", "prossima canzone");
+        en("^(previous|last|go back)( song| track)?$|^(play )?(the )?previous (song|track)$", "canzone precedente");
+        en("\\b(shuffle|random order|random play)\\b", "riproduzione casuale");
+        en("^(repeat|loop) (this|the) (song|track)$", "ripeti questa canzone");
+        en("^(repeat|loop) (all|everything|all songs|all tracks)$", "ripeti tutte le canzoni");
+        en("^(play|put on|tune to|tune in to|switch to) (the )?(radio |station |radio station )?(.{2,40})$", "metti $4");
+
+        en("\\b(range|how far can i (go|drive)|how many (kilometres|kilometers|miles|km)( do i have| are left| left| can i do)?)\\b", "quanta autonomia ho");
+        en("^(show|open|display) (me )?(the )?battery( status| page| screen)?$", "mostra lo stato della batteria");
+        en("\\b(battery (level|percentage|charge|status)|how much battery|state of charge|charge level)\\b|^battery$", "a che percentuale è la batteria");
+        en("^(open|show) (the )?settings$", "apri le impostazioni");
+        en("^(the )?(climate|ac|air conditioning)$", "clima");
+        en("^(the |my )?(seat|seats|seat heating)$", "sedile");
+        en("^(the )?(steering wheel|heated steering wheel)$", "volante");
+        en("^(the )?(fan|blower)$", "ventola");
+        en("^(the )?temperature$", "temperatura");
+        en("^(turn|switch) on$|^on$", "accendi");
+        en("^(turn|switch) off$|^off$", "spegni");
+        en("^(turn up|up|raise|increase)$", "alza");
+        en("^(turn down|down|lower|decrease)$", "abbassa");
+        en("^open( it)?$", "apri");
+        en("^close( it)?$", "chiudi");
+
         pl("^(tak|no tak|jasne|oczywiście|dobrze|dobra|ok|okej|zgadza się|zgoda|zadzwoń|dzwoń)$", "sì");
         pl("^(nie|nie dziękuję|anuluj|zostaw|nieważne)$", "no");
         pl("^(pierwszy|pierwsza|pierwszego|pierwszą)$", "il primo");

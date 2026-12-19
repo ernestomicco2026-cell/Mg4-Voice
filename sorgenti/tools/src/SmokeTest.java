@@ -142,6 +142,57 @@ public class SmokeTest {
         check(com.mg4.voice.audio.ListenTiming.END_SILENCE_MS == 1200 && com.mg4.voice.audio.ListenTiming.END_SILENCE_NUMBER_MS == 2500,
                 "tempi di fine frase");
         check(!com.mg4.voice.audio.Mic.busyRecently(60_000), "microfono: occupato senza motivo");
+        // ---- 1.0.0-beta.15
+        int f15 = fails;
+        int[] t3 = com.mg4.voice.car.MediaClient.radioCodes("RadioService.3A111 (1)");
+        check(t3[1] == 21 && t3[2] == 26 && t3[3] == 51 && t3[0] == -1, "radio 3A111: codici sbagliati");
+        int[] t4 = com.mg4.voice.car.MediaClient.radioCodes("RadioService.44231");
+        check(t4[1] == 22 && t4[2] == 27 && t4[3] == 52 && t4[0] == 21, "radio 44231: codici sbagliati");
+        int[] tx = com.mg4.voice.car.MediaClient.radioCodes("RadioService.9Z999");
+        check(tx[0] < 0 && tx[1] < 0 && tx[2] < 0 && tx[3] < 0, "radio sconosciuta: non deve usare codici");
+        check(com.mg4.voice.car.MediaClient.radioCheck("RadioService.3A111", new int[]{21, 22, 27, 52}, true).startsWith("✗"),
+                "controllo radio: 3A111 con i codici nuovi non segnalata");
+        check(com.mg4.voice.car.MediaClient.radioCheck("RadioService.3A111", t3, true).startsWith("✓"), "controllo radio 3A111");
+        check(com.mg4.voice.audio.Mic.isSystemUpdate("com.yfve.usbupdate (uid 1000)"), "microfono: aggiornamento non riconosciuto");
+        check(!com.mg4.voice.audio.Mic.isSystemUpdate("com.saicmotor.voiceservice"), "microfono: voce SAIC scambiata per aggiornamento");
+        check(com.mg4.voice.svc.Diag.isNetwork(new java.io.IOException("x", new java.net.UnknownHostException("Unable to resolve host"))), "rete: nome non risolto");
+        check(com.mg4.voice.svc.Diag.isNetwork(new java.net.SocketTimeoutException("timeout")), "rete: timeout");
+        check(!com.mg4.voice.svc.Diag.isNetwork(new java.io.IOException("HTTP 404")), "rete: 404 scambiato per rete assente");
+        check("blow_mode.blow.face.foot.window".equals(com.mg4.voice.car.VehicleApi.blowName(5)) && com.mg4.voice.car.VehicleApi.blowName(9) == null, "direzione aria: nomi");
+        String[][] num = {{"twenty one", "21"}, {"set it to twenty two degrees", "set it to 22 degrees"}, {"one hundred and one", "101"},
+                {"three four seven", "3 4 7"}, {"turn on one window", "turn on one window"}, {"ninety eight point five", "98 point 5"},
+                {"fan to one", "fan to 1"}, {"three oh seven", "3 0 7"}, {"three four seven one too", "3 4 7 1 2"}, {"me too", "me too"}};
+        for (String[] x : num) check(x[1].equals(com.mg4.voice.nlu.EnNumbers.numerize(x[0])), "numeri inglesi: \"" + x[0] + "\" → " + com.mg4.voice.nlu.EnNumbers.numerize(x[0]));
+        String[][] en = {{"hey mg set the temperature to twenty one", "metti 21 gradi"}, {"i'm cold", "più caldo"}, {"turn off the ac", "spegni il clima"},
+                {"turn on the air conditioning", "accendi il clima"}, {"fan to three", "ventola al 3"}, {"heat my seat", "scalda il sedile"},
+                {"open the window", "apri il finestrino"}, {"close the passenger window", "chiudi il finestrino del passeggero"},
+                {"turn up the volume", "alza il volume"}, {"ninety eight point five", "metti la radio 98.5"}, {"next song", "prossima canzone"},
+                {"call three four seven", "chiama 3 4 7"}, {"take me home", "portami a casa"}, {"navigate to london", "naviga verso london"},
+                {"what time is it", "che ore sono"}, {"could you open the window please", "apri il finestrino"}, {"thank you", "grazie"},
+                {"defrost the windscreen", "accendi lo sbrinamento"}, {"what's the range", "quanta autonomia ho"}};
+        for (String[] x : en) {
+            String it = com.mg4.voice.nlu.LangRules.toItalian(x[0], "en");
+            check(x[1].equals(it), "inglese: \"" + x[0] + "\" → \"" + it + "\" (atteso \"" + x[1] + "\")");
+        }
+        try {
+            java.lang.reflect.Method cf = com.mg4.voice.audio.WakeWord.class.getDeclaredMethod("configure", String.class);
+            cf.setAccessible(true);
+            cf.invoke(null, "en");
+            check(com.mg4.voice.audio.WakeWord.phrases().contains("hey mg"), "Hey MG: manca nella grammatica");
+            check(com.mg4.voice.audio.WakeWord.soundScore("hey mg") >= 0.99f && com.mg4.voice.audio.WakeWord.soundScore("okay mg") >= 0.99f, "Hey MG: verifica");
+            check(com.mg4.voice.audio.WakeWord.soundScore("hello and she") < 0.7f, "Hey MG: falso positivo");
+            cf.invoke(null, "it");
+            check(com.mg4.voice.audio.WakeWord.phrases().contains("ehi emmegi"), "Ehi MG: italiano non ripristinato");
+        } catch (Throwable e) { if (!isStub(e)) { fails++; System.out.println("    ERRORE Hey MG: " + e); } }
+        String[] newIt = {"arrendi riscaldamento sedile", "sbriga il parabrezza", "di alza il volume", "eh spegni il clima", "sbrina il vetro anteriore"};
+        for (String x : newIt) check(isAction(nlu, x, null), "frase nuova non capita: " + x);
+        String[] newQ = {"le finestre", "sedile guidatore", "volante", "ventola"};
+        for (String x : newQ) {
+            try { nlu.parse(x); } catch (Throwable e) { if (!isStub(e)) throw e; }
+            check(com.mg4.voice.nlu.Nlu.lastWasQuestion, "domanda di chiarimento mancante: " + x);
+        }
+        System.out.println("    beta.15: " + (12 + num.length + en.length + 4 + newIt.length + newQ.length) + " prove (radio, rete, microfono, aria, inglese, frasi nuove)"
+                + (fails == f15 ? "" : ", errori: " + (fails - f15)));
         // ---- 1.0.0-beta.14
         check(com.mg4.voice.svc.VrCall.isNoStation("com.saicmotor.voiceservice.action.get.radio.is.saved",
                 new NullPointerException("Attempt to invoke virtual method 'boolean com.saicmotor.sdk.radio.bean.RadioBean.isCollection()' on a null object reference")),

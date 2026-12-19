@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Traduzioni di MG4 Voice (1.0.0-beta.8): italiano -> francese, polacco.
+"""Traduzioni di MG4 Voice (1.0.0-beta.8): italiano -> francese, polacco (inglese in frasi_en.py, 1.0.0-beta.15).
 
-    python3 tools/i18n/frasi.py      → app/assets/i18n/fr.tsv e pl.tsv
+    python3 tools/i18n/frasi.py      → app/assets/i18n/fr.tsv, pl.tsv ed en.tsv
 
 Ogni riga: (italiano, francese, polacco). {0}, {1}: parti che cambiano (nomi, numeri), rimesse uguali.
 Le frasi tra virgolette ("accendi il clima") si traducono anche dentro le virgolette.
@@ -46,6 +46,24 @@ T = [
 ("È già al massimo.", "C'est déjà au maximum.", "Już jest na maksimum."),
 # 1.0.0-beta.11
 ("Dimmi.", "Je vous écoute.", "Słucham."),
+# 1.0.0-beta.15
+("La radio di questa auto non si comanda a voce: usa l'app Radio.", "La radio de cette voiture ne se commande pas à la voix : utilisez l'appli Radio.", 'Radia w tym samochodzie nie da się sterować głosem: użyj aplikacji Radio.'),
+('La radio si sta ancora avviando: riprova tra qualche secondo.', 'La radio est encore en train de démarrer : réessayez dans quelques secondes.', 'Radio jeszcze się uruchamia: spróbuj ponownie za kilka sekund.'),
+('Il microfono è occupato da un aggiornamento di sistema. Riprovo da solo tra poco.', 'Le micro est occupé par une mise à jour du système. Je réessaie tout seul dans un instant.', 'Mikrofon jest zajęty przez aktualizację systemu. Spróbuję ponownie sama za chwilę.'),
+("Su questa auto la direzione dell'aria non si cambia a voce adesso: usa i comandi del clima.", "Sur cette voiture, la direction de l'air ne se change pas à la voix pour l'instant : utilisez les commandes de la clim.", 'W tym samochodzie kierunku nawiewu nie da się teraz zmienić głosem: użyj przycisków klimatyzacji.'),
+('Vuoi aprire o chiudere le finestre?', 'Vous voulez ouvrir ou fermer les fenêtres ?', 'Chcesz otworzyć czy zamknąć okna?'),
+('Vuoi accendere o spegnere il clima?', 'Vous voulez allumer ou éteindre la clim ?', 'Chcesz włączyć czy wyłączyć klimatyzację?'),
+('Vuoi accendere o spegnere il sedile riscaldato?', 'Vous voulez allumer ou éteindre le siège chauffant ?', 'Chcesz włączyć czy wyłączyć podgrzewanie fotela?'),
+('Vuoi accendere o spegnere il sedile riscaldato del passeggero?', 'Vous voulez allumer ou éteindre le siège chauffant du passager ?', 'Chcesz włączyć czy wyłączyć podgrzewanie fotela pasażera?'),
+('Vuoi accendere o spegnere il volante riscaldato?', 'Vous voulez allumer ou éteindre le volant chauffant ?', 'Chcesz włączyć czy wyłączyć podgrzewaną kierownicę?'),
+('Vuoi alzare o abbassare la ventola?', 'Vous voulez augmenter ou baisser la ventilation ?', 'Chcesz zwiększyć czy zmniejszyć nawiew?'),
+('Vuoi alzare o abbassare la temperatura?', 'Vous voulez monter ou baisser la température ?', 'Chcesz podnieść czy obniżyć temperaturę?'),
+('Cosa vuoi accendere: clima, sedile o volante riscaldato?', "Qu'est-ce que vous voulez allumer : la clim, le siège ou le volant chauffant ?", 'Co chcesz włączyć: klimatyzację, fotel czy podgrzewaną kierownicę?'),
+('Cosa vuoi spegnere: clima, sedile o volante riscaldato?', "Qu'est-ce que vous voulez éteindre : la clim, le siège ou le volant chauffant ?", 'Co chcesz wyłączyć: klimatyzację, fotel czy podgrzewaną kierownicę?'),
+('Cosa vuoi alzare: volume, temperatura o ventola?', "Qu'est-ce que vous voulez monter : le volume, la température ou la ventilation ?", 'Co chcesz zwiększyć: głośność, temperaturę czy nawiew?'),
+('Cosa vuoi abbassare: volume, temperatura, ventola o un finestrino?', "Qu'est-ce que vous voulez baisser : le volume, la température, la ventilation ou une vitre ?", 'Co chcesz zmniejszyć: głośność, temperaturę, nawiew czy opuścić szybę?'),
+('Cosa vuoi aprire? Per esempio il finestrino.', "Qu'est-ce que vous voulez ouvrir ? Par exemple la fenêtre.", 'Co chcesz otworzyć? Na przykład okno.'),
+('Cosa vuoi chiudere? Per esempio il finestrino.', "Qu'est-ce que vous voulez fermer ? Par exemple la fenêtre.", 'Co chcesz zamknąć? Na przykład okno.'),
 # 1.0.0-beta.14
 ("Preparo il riconoscimento vocale…", "Je prépare la reconnaissance vocale…", "Przygotowuję rozpoznawanie mowy…"),
 ("Controllo il microfono…", "Je vérifie le micro…", "Sprawdzam mikrofon…"),
@@ -563,4 +581,14 @@ if __name__ == "__main__":
     rows = T + C + G
     write(rows, os.path.join(out, "fr.tsv"), 1)
     write(rows, os.path.join(out, "pl.tsv"), 2)
+    # 1.0.0-beta.15: inglese (tabella a parte, frasi_en.py)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("frasi_en", os.path.join(os.path.dirname(os.path.abspath(__file__)), "frasi_en.py"))
+    fe = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fe)
+    en = dict(fe.EN)
+    missing = [r[0] for r in rows if r[0] not in en]
+    if missing:
+        raise SystemExit("frasi senza inglese in frasi_en.py: " + repr(missing[:5]))
+    write([(r[0], en[r[0]]) for r in rows], os.path.join(out, "en.tsv"), 1)
     print(len(rows), "frasi")

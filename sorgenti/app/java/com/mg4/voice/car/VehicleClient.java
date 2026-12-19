@@ -53,6 +53,7 @@ public final class VehicleClient extends VehicleApi {
     private static final int AC_SET_DRV_TEMP = 41;
     private static final int AC_GET_POWER = 53;
     private static final int AC_GET_AIR_VOLUME = 59;
+    private static final int AC_GET_BLOWER_MODE = 58;   // 1.0.0-beta.15: come MG4 Clima (SaicBackend)
     private static final int AC_GET_MAX_AIR_VOLUME = 60;
     private static final int AC_GET_MIN_AIR_VOLUME = 61;
     private static final int AC_GET_DRV_TEMP = 81;
@@ -265,6 +266,12 @@ public final class VehicleClient extends VehicleApi {
                     s.fanMin = fanMin;
                     s.fanMax = fanMax;
                     s.hvacPower = Rpc.callInt(a, AC, AC_GET_POWER);
+                    try {
+                        s.blowerMode = Rpc.callInt(a, AC, AC_GET_BLOWER_MODE);
+                        Diag.putQuiet("clima.direzione", s.blowerMode + " (" + VehicleApi.blowName(s.blowerMode) + ")");
+                    } catch (Exception e) {
+                        s.blowerMode = -1;
+                    }
                     s.outsideTemp = Rpc.callFloat(a, AC, AC_GET_OUT_TEMP);
                     Diag.put("clima.tempEsterna", s.outsideTemp);
                     Diag.put("clima.tempGuidatore", readTemp + (s.acTemp != readTemp ? " (richiesta " + s.acTemp + ")" : ""));

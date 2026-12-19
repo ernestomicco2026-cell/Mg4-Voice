@@ -31,6 +31,10 @@ import com.mg4.voice.svc.Updater;
 import java.security.MessageDigest;
 
 /**
+ * 1.0.0-beta.15: impostazioni sul modello delle app MG4 (MG4 Clima, Launcher), con i colori di Voice: menu a
+ * sinistra con le sezioni (nome + una riga di spiegazione) e la versione in fondo; a destra le voci in riquadri,
+ * interruttori a destra, scelte come bottoni affiancati. Le voci sono le stesse di prima, una volta sola.
+ *
  * La schermata dell'app "MG4 Voice" (1.0): l'unica icona. Solo le cose che servono a chi la usa: interruttori,
  * voce e lingua, allenamenti, comandi, sinonimi, aggiornamenti. La parte tecnica (procedure di prova, test di tutte
  * le funzioni auto, stato dei servizi, log) e' nella modalita' tecnica: 7 tocchi sul numero di versione + codice.
@@ -48,9 +52,21 @@ public final class HomeActivity extends Activity {
     private static final String ENG_HASH = "afafb5b1296d7c9d54d6b50401c1f1a8f67c8c3579e05b681e48b68b9a3b049b";
 
     private static final int BG1 = 0xFF05070F, BG2 = 0xFF0E1230, WHITE = 0xFFFFFFFF, SUB = 0xB3FFFFFF;
+    /** Colori della sfera (come la copertina del README) e rosso per "Disinstalla". */
+    private static final int MAGENTA = 0xFFFF5CCD, CYAN = 0xFF40C4FF, RED = 0xFFFF5470;
+
+    /** Sezioni del menu: titolo e riga di spiegazione. */
+    private static final int[][] SECTIONS = {
+            {R.string.h_sec_assistant, R.string.h_sec_assistant_desc},
+            {R.string.h_sec_connect, R.string.h_sec_connect_desc},
+            {R.string.h_sec_look, R.string.h_sec_look_desc},
+            {R.string.h_sec_commands, R.string.h_sec_commands_desc},
+            {R.string.h_sec_system, R.string.h_sec_system_desc}};
+    /** Sezione aperta (resta scelta quando la schermata si ricrea). */
+    private static int section;
 
     private Prefs prefs;
-    private LinearLayout list;
+    private LinearLayout list, menu;
     private TextView status;
     private SphereView sphere;
     private int versionTaps;
@@ -69,32 +85,43 @@ public final class HomeActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         root.addView(row, new FrameLayout.LayoutParams(-1, -1));
 
+        // ---- menu a sinistra: sfera e nome, sezioni, versione in fondo
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
-        left.setGravity(Gravity.CENTER);
+        left.setPadding(dp(28), dp(22), dp(12), dp(10));
+        left.setBackgroundColor(0x33000000);
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
         sphere = new SphereView(this);
         sphere.setOnClickListener(v -> tryAssistant());
-        left.addView(sphere, new LinearLayout.LayoutParams(dp(240), dp(240)));
-        TextView name = text(getString(R.string.app_name), 44, WHITE, true);
-        name.setGravity(Gravity.CENTER);
-        left.addView(name);
-        status = text("", 20, SUB, false);
-        status.setGravity(Gravity.CENTER);
-        status.setPadding(dp(16), dp(6), dp(16), 0);
-        left.addView(status);
-        TextView ver = text(getString(R.string.h_version, Updater.currentVersion(this)), 16, 0x66FFFFFF, false);
-        ver.setGravity(Gravity.CENTER);
-        ver.setPadding(dp(24), dp(24), dp(24), dp(12));
-        ver.setOnClickListener(v -> versionTap());
+        head.addView(sphere, new LinearLayout.LayoutParams(dp(96), dp(96)));
+        LinearLayout hn = new LinearLayout(this);
+        hn.setOrientation(LinearLayout.VERTICAL);
+        hn.setPadding(dp(14), 0, 0, 0);
+        hn.addView(text(getString(R.string.app_name), 32, WHITE, true));
+        status = text("", 16, SUB, false);
+        hn.addView(status);
+        head.addView(hn, new LinearLayout.LayoutParams(0, -2, 1f));
+        left.addView(head);
+        ScrollView ms = new ScrollView(this);
+        menu = new LinearLayout(this);
+        menu.setOrientation(LinearLayout.VERTICAL);
+        menu.setPadding(0, dp(18), 0, dp(8));
+        ms.addView(menu);
+        left.addView(ms, new LinearLayout.LayoutParams(-1, 0, 1f));
+        TextView ver = text(getString(R.string.h_version, Updater.currentVersion(this)), 16, 0x80FFFFFF, false);
+        ver.setPadding(dp(16), dp(10), dp(16), dp(6));
+        ver.setOnClickListener(v -> versionTap());   // 7 tocchi: modalita' tecnica
         left.addView(ver);
-        row.addView(left, new LinearLayout.LayoutParams(0, -1, 0.36f));
+        row.addView(left, new LinearLayout.LayoutParams(0, -1, 0.34f));
 
+        // ---- contenuto della sezione
         ScrollView sc = new ScrollView(this);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        list.setPadding(dp(16), dp(28), dp(48), dp(28));
+        list.setPadding(dp(32), dp(28), dp(48), dp(28));
         sc.addView(list);
-        row.addView(sc, new LinearLayout.LayoutParams(0, -1, 0.64f));
+        row.addView(sc, new LinearLayout.LayoutParams(0, -1, 0.66f));
         setContentView(root);
         com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
 
@@ -147,51 +174,122 @@ public final class HomeActivity extends Activity {
     // ---------------------------------------------------------------- contenuto
 
     private void build() {
-        list.removeAllViews();
         boolean on = prefs.enabled();
         status.setText(on ? getString(R.string.h_status_on, langName(prefs.lang()), voiceName(prefs.voice())) : getString(R.string.h_status_off));
         sphere.setState(on ? SphereView.State.IDLE : SphereView.State.THINKING);
-
-        LinearLayout card = card();
-        card.addView(toggle(R.string.h_active, R.string.h_active_desc, on, v -> {
-            prefs.setEnabled(v);
-            if (v) startSvc(new Intent(this, AssistantService.class)); else stopService(new Intent(this, AssistantService.class));
-            applyPrefs();
-            build();
-        }));
-        card.addView(toggle(R.string.h_wake, R.string.h_wake_desc, prefs.wakeWord(), v -> { prefs.setWakeWord(v); applyPrefs(); }));
-        card.addView(toggle(R.string.h_single, R.string.h_single_desc, prefs.wakeSingleWord(), prefs::setWakeSingleWord));
-        card.addView(toggle(R.string.h_proj, R.string.h_proj_desc, prefs.pauseForProjection(), prefs::setPauseForProjection));
-        card.addView(toggle(R.string.h_carplay, R.string.h_carplay_desc, prefs.pauseForCarPlay(), prefs::setPauseForCarPlay));
-        card.addView(toggle(R.string.h_conv, R.string.h_conv_desc, Training.conversation, v -> Training.setConversation(this, v)));
-        card.addView(toggle(R.string.h_duck, R.string.h_duck_desc, prefs.duckVolume(), prefs::setDuckVolume));
-        card.addView(toggle(R.string.h_rhd, R.string.h_rhd_desc, prefs.rightHandDrive(), prefs::setRightHandDrive));
-        card.addView(toggle(R.string.h_share, R.string.h_share_desc, prefs.shareTraining(), prefs::setShareTraining));
-        card.addView(toggle(R.string.h_autoupd, R.string.h_autoupd_desc, Updater.autoEnabled(this), v -> Updater.setAuto(this, v)));
-        list.addView(card);
-
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        grid.addView(pair(button(getString(R.string.h_try), true, v -> tryAssistant()),
-                button(getString(R.string.h_training), false, v -> trainingMenu())));
-        grid.addView(pair(button(getString(R.string.h_voice, voiceName(prefs.voice())), false,
-                        v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "voice"))),
-                button(getString(R.string.h_lang, langName(prefs.lang())), false,
+        buildMenu();
+        list.removeAllViews();
+        list.addView(sectionTitle(SECTIONS[section][0], SECTIONS[section][1]));
+        switch (section) {
+            case 0: {   // Assistente
+                list.addView(tile(toggle(R.string.h_active, R.string.h_active_desc, on, v -> {
+                    prefs.setEnabled(v);
+                    if (v) startSvc(new Intent(this, AssistantService.class)); else stopService(new Intent(this, AssistantService.class));
+                    applyPrefs();
+                    build();
+                })));
+                list.addView(tile(toggle(R.string.h_wake, R.string.h_wake_desc, prefs.wakeWord(), v -> { prefs.setWakeWord(v); applyPrefs(); })));
+                list.addView(tile(toggle(R.string.h_single, R.string.h_single_desc, prefs.wakeSingleWord(), prefs::setWakeSingleWord)));
+                list.addView(tile(toggle(R.string.h_conv, R.string.h_conv_desc, Training.conversation, v -> Training.setConversation(this, v))));
+                list.addView(tile(toggle(R.string.h_duck, R.string.h_duck_desc, prefs.duckVolume(), prefs::setDuckVolume)));
+                list.addView(button(getString(R.string.h_try), true, v -> tryAssistant()));
+                break;
+            }
+            case 1:   // Android Auto e CarPlay
+                list.addView(tile(toggle(R.string.h_proj, R.string.h_proj_desc, prefs.pauseForProjection(), prefs::setPauseForProjection)));
+                list.addView(tile(toggle(R.string.h_carplay, R.string.h_carplay_desc, prefs.pauseForCarPlay(), prefs::setPauseForCarPlay)));
+                break;
+            case 2:   // Aspetto e lingua
+                list.addView(tile(action(getString(R.string.h_lang, langName(prefs.lang())), null,
                         v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "lang")))));
-        grid.addView(pair(button(getString(R.string.h_commands), false, v -> startActivity(new Intent(this, CommandsActivity.class))),
-                button(getString(R.string.h_synonyms), false, v -> UserDialogs.synonyms(this))));
-        grid.addView(pair(button(getString(R.string.h_updates), false, v -> UserDialogs.update(this)),
-                button(getString(R.string.h_setup), false, v -> startActivity(new Intent(this, SetupActivity.class)))));
-        list.addView(grid);
+                list.addView(tile(action(getString(R.string.h_voice, voiceName(prefs.voice())), null,
+                        v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "voice")))));
+                list.addView(tile(choice(R.string.h_side, R.string.h_side_desc,
+                        new int[]{R.string.h_side_left, R.string.h_side_right}, prefs.rightHandDrive() ? 1 : 0,
+                        i -> prefs.setRightHandDrive(i == 1))));
+                break;
+            case 3: {   // Comandi e allenamento
+                final String[] modes = {"quick", "natural", "essential", "full"};
+                final int[] labels = {R.string.s_train_title, R.string.tr_nat_title, R.string.tr_ess_title, R.string.tr_full_title};
+                LinearLayout tr = new LinearLayout(this);
+                tr.setOrientation(LinearLayout.VERTICAL);
+                tr.addView(text(getString(R.string.h_training), 22, WHITE, true));
+                tr.addView(text(getString(R.string.h_training_desc), 16, SUB, false));
+                LinearLayout g = new LinearLayout(this);
+                g.setOrientation(LinearLayout.VERTICAL);
+                g.setPadding(0, dp(12), 0, 0);
+                for (int i = 0; i < modes.length; i += 2) {
+                    final String m0 = modes[i], m1 = modes[i + 1];
+                    g.addView(pair(button(getString(labels[i]), false, v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", m0))),
+                            button(getString(labels[i + 1]), false, v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", m1)))));
+                }
+                tr.addView(g);
+                list.addView(tile(tr));
+                list.addView(tile(action(getString(R.string.h_commands), getString(R.string.h_commands_desc),
+                        v -> startActivity(new Intent(this, CommandsActivity.class)))));
+                list.addView(tile(action(getString(R.string.h_synonyms), getString(R.string.h_synonyms_desc), v -> UserDialogs.synonyms(this))));
+                break;
+            }
+            default:   // Sistema
+                list.addView(tile(toggle(R.string.h_autoupd, R.string.h_autoupd_desc, Updater.autoEnabled(this), v -> Updater.setAuto(this, v))));
+                list.addView(tile(action(getString(R.string.h_updates), getString(R.string.h_updates_desc), v -> UserDialogs.update(this))));
+                list.addView(tile(toggle(R.string.h_share, R.string.h_share_desc, prefs.shareTraining(), prefs::setShareTraining)));
+                list.addView(tile(action(getString(R.string.h_setup), getString(R.string.h_setup_desc),
+                        v -> startActivity(new Intent(this, SetupActivity.class)))));
+                View un = action(getString(R.string.h_uninstall), getString(R.string.h_uninstall_desc), v -> uninstall());
+                ((TextView) ((LinearLayout) ((LinearLayout) un).getChildAt(0)).getChildAt(0)).setTextColor(RED);
+                LinearLayout ut = tile(un);
+                ut.setBackground(glass(0x14FF5470, 0x66FF5470));
+                list.addView(ut);
+                break;
+        }
     }
 
-    private void trainingMenu() {
-        final String[] modes = {"quick", "natural", "essential", "full"};
-        String[] labels = {getString(R.string.s_train_title), getString(R.string.tr_nat_title),
-                getString(R.string.tr_ess_title), getString(R.string.tr_full_title)};
-        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.h_training)
-                .setItems(labels, (d, w) -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", modes[w])))
-                .show();
+    /** Menu delle sezioni: la sezione aperta ha lo sfondo chiaro e la barretta con i colori della sfera. */
+    private void buildMenu() {
+        menu.removeAllViews();
+        for (int i = 0; i < SECTIONS.length; i++) {
+            final int idx = i;
+            boolean sel = i == section;
+            LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setPadding(dp(14), dp(14), dp(14), dp(14));
+            r.setBackground(sel ? glass(0x22FFFFFF, 0x40FFFFFF) : null);
+            View bar = new View(this);
+            GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{MAGENTA, CYAN});
+            bg.setCornerRadius(dp(3));
+            bar.setBackground(bg);
+            bar.setVisibility(sel ? View.VISIBLE : View.INVISIBLE);
+            r.addView(bar, new LinearLayout.LayoutParams(dp(5), dp(44)));
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            col.setPadding(dp(14), 0, 0, 0);
+            col.addView(text(getString(SECTIONS[i][0]), 22, sel ? WHITE : 0xD9FFFFFF, true));
+            col.addView(text(getString(SECTIONS[i][1]), 15, SUB, false));
+            r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+            r.setOnClickListener(v -> { section = idx; build(); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.bottomMargin = dp(6);
+            menu.addView(r, lp);
+        }
+    }
+
+    /**
+     * Disinstalla: prima rimette l'assistente originale (la sua disattivazione resterebbe anche senza MG4 Voice),
+     * spegne l'assistente, poi apre la disinstallazione di Android.
+     */
+    private void uninstall() {
+        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setMessage(R.string.h_uninstall_q)
+                .setPositiveButton(R.string.h_uninstall, (d, w) -> {
+                    String r = com.mg4.voice.svc.OriginalAssistant.apply(this, true);
+                    com.mg4.voice.svc.Diag.event("configurazione", "disinstallazione chiesta" + (r == null ? "" : " · " + r));
+                    prefs.setEnabled(false);
+                    stopService(new Intent(this, AssistantService.class));
+                    try { startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + getPackageName()))); }
+                    catch (Exception e) { com.mg4.voice.svc.Diag.error("configurazione", "disinstallazione: " + e); }
+                })
+                .setNegativeButton(R.string.s_no, null).show();
     }
 
     private void tryAssistant() {
@@ -270,6 +368,61 @@ public final class HomeActivity extends Activity {
         r.addView(sw);
         r.setOnClickListener(v -> sw.toggle());
         return r;
+    }
+
+    private interface OnChoice { void set(int i); }
+
+    private View sectionTitle(int title, int desc) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(4), 0, 0, dp(16));
+        c.addView(text(getString(title), 34, WHITE, true));
+        c.addView(text(getString(desc), 18, SUB, false));
+        return c;
+    }
+
+    /** Riquadro di una voce. */
+    private LinearLayout tile(View content) {
+        LinearLayout c = card();
+        c.setPadding(dp(24), dp(8), dp(24), dp(8));
+        c.addView(content);
+        return c;
+    }
+
+    /** Voce che apre qualcosa: titolo, riga di spiegazione (facoltativa) e freccia a destra. */
+    private View action(String title, String desc, View.OnClickListener l) {
+        LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(0, dp(12), 0, dp(12));
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(text(title, 22, WHITE, true));
+        if (desc != null) col.addView(text(desc, 16, SUB, false));
+        r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+        r.addView(text("›", 34, SUB, false));
+        r.setOnClickListener(l);
+        return r;
+    }
+
+    /** Scelta tra poche opzioni: bottoni affiancati, quello scelto pieno. */
+    private View choice(int title, int desc, int[] options, int selected, OnChoice cb) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(0, dp(10), 0, dp(10));
+        c.addView(text(getString(title), 22, WHITE, true));
+        c.addView(text(getString(desc), 16, SUB, false));
+        LinearLayout r = new LinearLayout(this);
+        r.setPadding(0, dp(12), 0, 0);
+        for (int i = 0; i < options.length; i++) {
+            final int idx = i;
+            TextView b = button(getString(options[i]), i == selected, v -> { cb.set(idx); build(); });
+            b.setPadding(dp(16), dp(14), dp(16), dp(14));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+            lp.setMargins(i == 0 ? 0 : dp(7), 0, i == options.length - 1 ? 0 : dp(7), 0);
+            r.addView(b, lp);
+        }
+        c.addView(r);
+        return c;
     }
 
     private LinearLayout card() {

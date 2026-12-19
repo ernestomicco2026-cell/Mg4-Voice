@@ -80,4 +80,27 @@
     <string name="tr_full_title">All commands</string>
     <string name="tr_full_sub">About 70 commands to read, one at a time (10 minutes). You can stop whenever you like.</string>
     <string name="s_cat_missing">Languages unavailable: the catalog is not published on the repository yet. Try again later.</string>
+    <!-- 1.0.0-beta.15: impostazioni a sezioni -->
+    <string name="h_sec_assistant">Assistant</string>
+    <string name="h_sec_assistant_desc">How it wakes up and listens</string>
+    <string name="h_sec_connect">Android Auto and CarPlay</string>
+    <string name="h_sec_connect_desc">When to step aside for the phone</string>
+    <string name="h_sec_look">Appearance and language</string>
+    <string name="h_sec_look_desc">Language, voice and side of the sphere</string>
+    <string name="h_sec_commands">Commands and training</string>
+    <string name="h_sec_commands_desc">What it understands and how it learns</string>
+    <string name="h_sec_system">System</string>
+    <string name="h_sec_system_desc">Updates, data sharing, uninstall</string>
+    <string name="h_side">Driver\'s side</string>
+    <string name="h_side_desc">The sphere appears on the driver\'s side.</string>
+    <string name="h_side_left">Left</string>
+    <string name="h_side_right">Right</string>
+    <string name="h_commands_desc">Everything you can say, by topic</string>
+    <string name="h_synonyms_desc">\"When I say X I mean Y\"</string>
+    <string name="h_training_desc">Teach it your voice</string>
+    <string name="h_updates_desc">Check now for a new version</string>
+    <string name="h_setup_desc">Language, voice, permissions and a first test</string>
+    <string name="h_uninstall">Uninstall MG4 Voice</string>
+    <string name="h_uninstall_desc">Puts the original assistant back first, then opens the uninstall.</string>
+    <string name="h_uninstall_q">Uninstall MG4 Voice? The original assistant comes back.</string>
 </resources>

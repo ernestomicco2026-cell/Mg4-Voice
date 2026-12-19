@@ -44,6 +44,11 @@ public final class LocalActions {
         r.reply = okReply;
         r.detail = "locale " + Firmware.model() + ": " + a;
         try {
+            // 1.0.0-beta.15: radio vecchia (SWI68 R40-R59) non sicura: si dice invece di rischiare
+            if (a.startsWith("radio.") || (a.startsWith("music.") && m.last().source == 1 /* SRC_RADIO */)) {
+                String rb = m.radioVoiceBlock();
+                if (rb != null) return fail(r, rb);
+            }
             switch (a) {
                 // ---------------- clima
                 case "ac.open": v.setHvacPower(true); break;

@@ -338,6 +338,39 @@ public final class AssistantService extends Service implements OverlayController
         }
     };
 
+    /**
+     * 1.0.0-beta.15: controlli automatici dei punti della beta.15, con esito nel log (verifica.*): ✓ / ✗ / "non
+     * disponibile". La radio (verifica.radio) la scrive MediaClient; la direzione dell'aria si completa dopo 20 s,
+     * quando il servizio clima ha risposto. Solo Java e servizi gia' usati: nessun comando all'auto.
+     */
+    private void selfCheck15() {
+        try {
+            Diag.put("verifica.rete", Diag.isNetwork(new java.io.IOException(new java.net.UnknownHostException("x")))
+                    && !Diag.isNetwork(new java.io.IOException("HTTP 404")) ? "✓ errori di rete riconosciuti (una riga al giorno)" : "✗ errori di rete non riconosciuti");
+            Diag.put("verifica.microfono", com.mg4.voice.audio.Mic.isSystemUpdate("com.yfve.usbupdate")
+                    ? "✓ aggiornamento di sistema riconosciuto (riprova ogni 30 s)" : "✗ aggiornamento di sistema non riconosciuto");
+            boolean q = false;
+            try { new Nlu().parse("le finestre"); q = Nlu.lastWasQuestion; } catch (Throwable ignored) {}
+            Diag.put("verifica.frasi", q ? "✓ domande di chiarimento attive" : "✗ \"le finestre\" senza domanda");
+            String lang = prefs.lang();
+            if ("en".equals(lang)) {
+                boolean rules = "accendi il clima".equals(com.mg4.voice.nlu.LangRules.toItalian("turn on the air conditioning", "en"));
+                boolean tr = !"Fatto.".equals(com.mg4.voice.i18n.Tr.t("Fatto."));
+                Diag.put("verifica.inglese", rules && tr ? "✓ regole e traduzioni inglesi caricate"
+                        : "✗ inglese: regole " + (rules ? "ok" : "KO") + ", traduzioni " + (tr ? "ok" : "KO"));
+            } else Diag.put("verifica.inglese", "non disponibile (lingua " + lang + ")");
+            Diag.put("verifica.impostazioni", "✓ " + getSharedPreferences("mg4voice", MODE_PRIVATE).getAll().size() + " valori conservati");
+            main.postDelayed(() -> {
+                int m = -1;
+                try { m = car.vehicle.last().blowerMode; } catch (Throwable ignored) {}
+                Diag.put("verifica.aria", m >= 0 ? "✓ direzione dal servizio clima: " + com.mg4.voice.car.VehicleApi.blowName(m)
+                        : "non disponibile (il servizio clima non ha risposto: risposta chiara a voce)");
+            }, 20_000);
+        } catch (Throwable e) {
+            Diag.error("verifica", "controlli beta.15: " + e);
+        }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -376,6 +409,7 @@ public final class AssistantService extends Service implements OverlayController
         // sua parola di attivazione tiene il microfono. Si riafferma il focus dopo l'avvio e quando il microfono e' occupato.
         com.mg4.voice.audio.Mic.busyListener = new com.mg4.voice.audio.Mic.BusyListener() {
             @Override public void onBusy(String who, String holders) {
+                if (com.mg4.voice.audio.Mic.isSystemUpdate(holders)) return;   // 1.0.0-beta.15: il focus non serve
                 main.post(() -> reassertFocus("microfono occupato (" + who + ": " + holders + ")"));
             }
             @Override public void onFree(String who) { reassertStreak = 0; }
@@ -387,6 +421,9 @@ public final class AssistantService extends Service implements OverlayController
         initTts();
         initStt();
         car = com.mg4.voice.car.Car.get(this);   // sedili, volante, fendinebbia, radio (servizi del launcher)
+        // 1.0.0-beta.15: direzione dell'aria dal servizio clima quando il servizio vocale non sa nominarla
+        VrCall.blowerMode = () -> car.vehicle.last().blowerMode;
+        selfCheck15();
 
         IntentFilter f = new IntentFilter(HARDKEY);
         registerReceiver(keyReceiver, f);
@@ -819,7 +856,14 @@ public final class AssistantService extends Service implements OverlayController
                 // callback al massimo 1 s: alcune azioni non la chiamano subito, si conferma comunque
                 VrCall.Outcome o = VrCall.action(vr, cmd.intent, "voce", 1000);
                 r.detail = o.describe();
-                if (o.result != null && !o.result.success) { r.ok = false; r.reply = errorPhrase(o.result.errorCode, cmd.reply); }
+                if (o.result != null && !o.result.success) {
+                    r.ok = false;
+                    r.reply = errorPhrase(o.result.errorCode, cmd.reply);
+                    // 1.0.0-beta.15: direzione dell'aria che il servizio vocale di questa auto non sa cambiare
+                    String blowAct = cmd.intent.getAction();
+                    if (o.result.errorCode == 1 && blowAct != null && blowAct.contains("mode.blow"))
+                        r.reply = "Su questa auto la direzione dell'aria non si cambia a voce adesso: usa i comandi del clima.";
+                }
                 else if (o.result == null && o.error != null && !o.error.startsWith("nessuna callback")) {
                     r.ok = false; r.reply = "Non riesco a eseguire il comando ora.";
                 } else { r.ok = true; r.reply = cmd.reply; }
@@ -1144,7 +1188,8 @@ public final class AssistantService extends Service implements OverlayController
             convCtx.ms = System.currentTimeMillis();
         }
         String concept = com.mg4.voice.nlu.Nlu.lastConcept;
-        Diag.event("nlu", "\"" + (cmd.kind == VoiceCommand.Kind.UNKNOWN ? Privacy.utterance(text) : text) + "\" → " + describe(cmd)
+        Diag.event("nlu", "\"" + (cmd.kind == VoiceCommand.Kind.UNKNOWN ? Privacy.utterance(text) : text) + "\" → "
+                + (question ? "domanda di chiarimento" : describe(cmd))   // 1.0.0-beta.15: non conta come "non capito"
                 + (concept != null ? " (capito come \"" + concept + "\")" : "")
                 + (cmd.reply != null ? " · risposta \"" + cmd.reply + "\"" : ""));
         if (dryRunNext) {

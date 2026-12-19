@@ -280,7 +280,7 @@ public final class Updater {
                     if (fs != null) for (File f : fs) f.delete();
                 }
             } catch (Exception e) {
-                Diag.put("aggiornamenti", "controllo non riuscito (" + e.getClass().getSimpleName() + ")");
+                if (!Diag.netFail("aggiornamenti", e)) Diag.put("aggiornamenti", "controllo non riuscito (" + e.getClass().getSimpleName() + ")");
             }
         }, "aggiornamenti").start();
     }

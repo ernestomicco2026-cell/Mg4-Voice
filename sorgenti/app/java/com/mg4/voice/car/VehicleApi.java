@@ -47,6 +47,29 @@ public abstract class VehicleApi {
         public int fanLevel = -1;         // 0 spenta, 1..max, 15 auto
         public int fanMin = 1, fanMax = 11;
         public float outsideTemp = -10000f;   // °C
+        /**
+         * 1.0.0-beta.15: direzione dell'aria dal servizio clima (come MG4 Clima): 0 viso, 1 viso+piedi, 2 piedi,
+         * 3 piedi+parabrezza, 4 parabrezza, 5 tutte e tre, 6 viso+parabrezza, 7 decisa dall'auto (AUTO); -1 non letta.
+         */
+        public int blowerMode = -1;
+    }
+
+    /**
+     * 1.0.0-beta.15: nome della direzione come la scrive il servizio vocale SAIC (blow_mode.blow.*). Il servizio
+     * vocale non ha un nome per 5 (tutte) e 6 (viso+parabrezza): li' "get.ac.blow.cur.mode" falliva con code=1.
+     */
+    public static String blowName(int m) {
+        switch (m) {
+            case 0: return "blow_mode.blow.face";
+            case 1: return "blow_mode.blow.face.foot";
+            case 2: return "blow_mode.blow.foot";
+            case 3: return "blow_mode.blow.foot.window";
+            case 4: return "blow_mode.blow.window";
+            case 5: return "blow_mode.blow.face.foot.window";
+            case 6: return "blow_mode.blow.face.window";
+            case 7: return "blow_mode.blow.auto";
+            default: return null;
+        }
     }
 
     public abstract void setListener(Listener l);

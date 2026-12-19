@@ -687,7 +687,8 @@ final class Procedures {
             VrCall.Outcome o = VrCall.sync(vr, Vr.action("get.ac.blow.cur.mode"), "procedura");
             Object m = o.result != null && o.result.data != null ? o.result.data.get(Vr.EXTRA + "blow_mode") : null;
             s.detail = r.what + " · " + (r.ok ? "inviato" : "rifiutato: " + r.reply) + " · flusso letto: " + m;
-            return expected.equals(String.valueOf(m)) ? GuidedCheck.Status.OK : GuidedCheck.Status.FAIL;
+            return String.valueOf(m).startsWith(expected) && !String.valueOf(m).startsWith(expected + ".")
+                    ? GuidedCheck.Status.OK : GuidedCheck.Status.FAIL;   // 1.0.0-beta.15: "(dal servizio clima)"
         });
     }
 

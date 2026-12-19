@@ -47,7 +47,7 @@ public final class Notice {
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         .putExtra("title", title).putExtra("notes", text).putExtra("version", cur));
             } catch (Throwable e) {
-                Diag.put("avviso", "controllo non riuscito (" + e.getClass().getSimpleName() + ")");
+                if (!Diag.netFail("avviso", e)) Diag.put("avviso", "controllo non riuscito (" + e.getClass().getSimpleName() + ")");
             }
         }, "avviso").start();
     }

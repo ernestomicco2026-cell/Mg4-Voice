@@ -329,6 +329,28 @@ public final class Nlu {
         t = t.replaceAll("^((mg|emmegi|emme gi) )?avere ((il |i |la |le )?(finestrin|vetr))", "apri $3");
         t = t.replaceAll("\\bpasseggino\\b", "passeggero");                                   // "chiudi finestrino passeggino"
         if (matches(t, "^(il )?volume$")) return question("volume", "Vuoi alzare o abbassare il volume?");
+
+        // ---- 1.0.0-beta.15: dalle statistiche dei "non capito" del 27/11-06/12 (parole chiave, non frasi intere) ----
+        // parole sentite male all'inizio: "arrendi" (accendi), "sbriga" (sbrina); "vetro anteriore" = parabrezza
+        t = t.replaceAll("^arrendi\\b", "accendi").replaceAll("^sbriga\\b", "sbrina");
+        t = t.replaceAll("\\bvetro anteriore\\b", "parabrezza").replaceAll("\\bvetro posteriore\\b", "lunotto");
+        // una parolina in piu' davanti al verbo ("di alza il volume", "a apri il finestrino", "e spegni il clima")
+        t = t.replaceAll("^(di|a|e|eh|ehm|ah|allora|dai) (?=(alza|abbassa|apri|chiudi|accendi|spegni|metti|aumenta|diminuisci)\\b)", "");
+        // la cosa senza l'azione: domanda di chiarimento, la risposta ("apri", "accendi"...) va a quella cosa
+        if (matches(t, "^(le |i )?(finestre|finestrini|tutti i finestrini|tutte le finestre)$"))
+            return question("finestrini", "Vuoi aprire o chiudere le finestre?");
+        if (matches(t, "^(la )?finestra$")) return question("finestrino", "Vuoi aprire o chiudere il finestrino?");
+        if (matches(t, "^(il )?(clima|climatizzatore|condizionatore|aria condizionata)$"))
+            return question("clima", "Vuoi accendere o spegnere il clima?");
+        if (matches(t, "^(il )?(sedile|riscaldamento (del )?sedile|sedile riscaldato)( (del )?guidatore)?$"))
+            return question("sedile", "Vuoi accendere o spegnere il sedile riscaldato?");
+        if (matches(t, "^(il )?(sedile|riscaldamento (del )?sedile|sedile riscaldato) (del )?passeggero$"))
+            return question("sedile del passeggero", "Vuoi accendere o spegnere il sedile riscaldato del passeggero?");
+        if (matches(t, "^(il )?(volante|volante riscaldato|riscaldamento (del )?volante)$"))
+            return question("volante", "Vuoi accendere o spegnere il volante riscaldato?");
+        if (matches(t, "^(la )?(ventola|ventilazione|velocita' (della )?ventola)$"))
+            return question("ventola", "Vuoi alzare o abbassare la ventola?");
+        if (matches(t, "^(la )?temperatura$")) return question("temperatura", "Vuoi alzare o abbassare la temperatura?");
         if (matches(t, "\\bmodalita'? (di )?guida\\b|\\b(modalita'?|guida) (eco|sport|normale|comfort|confort)\\b"))
             return VoiceCommand.smalltalk("La modalità di guida si cambia dal menu dell'auto: io non posso farlo.");
         if (matches(t, "^((oh|ah|a|che|uh|mamma mia)\\s+)*(freddo|caldo)$"))                     // "freddo", "oh oh freddo"

@@ -96,12 +96,13 @@ final class Concepts {
     /** Domanda quando c'e' l'azione ma non la cosa ("puoi chiudere?" senza memoria). */
     static String question(String op) {
         switch (op) {
-            case "on": return "Cosa vuoi accendere?";
-            case "off": return "Cosa vuoi spegnere?";
-            case "up": return "Cosa vuoi alzare?";
-            case "down": return "Cosa vuoi abbassare?";
-            case "open": return "Cosa vuoi aprire?";
-            case "close": return "Cosa vuoi chiudere?";
+            // 1.0.0-beta.15: con gli esempi, cosi' si sa cosa rispondere
+            case "on": return "Cosa vuoi accendere: clima, sedile o volante riscaldato?";
+            case "off": return "Cosa vuoi spegnere: clima, sedile o volante riscaldato?";
+            case "up": return "Cosa vuoi alzare: volume, temperatura o ventola?";
+            case "down": return "Cosa vuoi abbassare: volume, temperatura, ventola o un finestrino?";
+            case "open": return "Cosa vuoi aprire? Per esempio il finestrino.";
+            case "close": return "Cosa vuoi chiudere? Per esempio il finestrino.";
             default: return null;
         }
     }

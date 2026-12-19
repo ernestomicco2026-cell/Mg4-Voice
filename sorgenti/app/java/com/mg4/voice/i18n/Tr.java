@@ -47,22 +47,22 @@ public final class Tr {
     private static final List<Pattern> OUT_PATTERNS = Collections.synchronizedList(new ArrayList<>());
     /** Nomi che restano uguali in ogni lingua (lingue, voci, app). */
     private static final Set<String> NAMES = new HashSet<>(java.util.Arrays.asList(
-            "MG4 Voice", "Serena", "Jessica", "Gosia", "Italiano", "English", "Français", "Español", "Deutsch",
+            "MG4 Voice", "Serena", "Jessica", "Gosia", "Jenny", "Italiano", "English", "Français", "Español", "Deutsch",
             "Português (Brasil)", "Português (Portugal)", "Türkçe", "Polski"));
     private static final Map<TextView, String> SHOWN = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<TextView, String> SHOWN_HINT = Collections.synchronizedMap(new WeakHashMap<>());
 
     public static String lang() { return lang; }
     /** "e" / "o" negli elenchi composti dal codice ("Alice Rossi e Alice Bianchi", "RDS o Radio Italia"). */
-    public static String and() { return "fr".equals(lang) ? " et " : "pl".equals(lang) ? " i " : " e "; }
-    public static String or() { return "fr".equals(lang) ? " ou " : "pl".equals(lang) ? " albo " : " o "; }
+    public static String and() { return "fr".equals(lang) ? " et " : "pl".equals(lang) ? " i " : "en".equals(lang) ? " and " : " e "; }
+    public static String or() { return "fr".equals(lang) ? " ou " : "pl".equals(lang) ? " albo " : "en".equals(lang) ? " or " : " o "; }
     public static boolean active() { return !"it".equals(lang); }
 
     /** Carica la tabella della lingua scelta (da chiamare all'avvio e quando si cambia lingua). */
     public static synchronized void init(Context c) {
         String l = c.getSharedPreferences("mg4voice", Context.MODE_PRIVATE).getString("lang", null);
         if (l == null || l.isEmpty()) l = com.mg4.voice.svc.Packs.defaultLang();
-        if (!"fr".equals(l) && !"pl".equals(l)) l = "it";   // lingue con la tabella delle traduzioni
+        if (!"fr".equals(l) && !"pl".equals(l) && !"en".equals(l)) l = "it";   // lingue con la tabella delle traduzioni
         if (l.equals(lang) && (!EXACT.isEmpty() || "it".equals(l))) return;
         lang = l;
         EXACT.clear();

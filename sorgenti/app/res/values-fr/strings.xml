@@ -79,4 +79,27 @@
     <string name="tr_full_title">Toutes les commandes</string>
     <string name="tr_full_sub">Environ 70 commandes à lire, une à la fois (10 minutes). Vous pouvez vous arrêter quand vous voulez.</string>
     <string name="s_cat_missing">Langues indisponibles : le catalogue n\'est pas encore publié. Réessayez plus tard.</string>
+    <!-- 1.0.0-beta.15: impostazioni a sezioni -->
+    <string name="h_sec_assistant">Assistant</string>
+    <string name="h_sec_assistant_desc">Comment il s\'active et écoute</string>
+    <string name="h_sec_connect">Android Auto et CarPlay</string>
+    <string name="h_sec_connect_desc">Quand laisser la place au téléphone</string>
+    <string name="h_sec_look">Apparence et langue</string>
+    <string name="h_sec_look_desc">Langue, voix et côté de la sphère</string>
+    <string name="h_sec_commands">Commandes et entraînement</string>
+    <string name="h_sec_commands_desc">Ce qu\'il comprend et comment il apprend</string>
+    <string name="h_sec_system">Système</string>
+    <string name="h_sec_system_desc">Mises à jour, partage, désinstallation</string>
+    <string name="h_side">Côté conducteur</string>
+    <string name="h_side_desc">La sphère apparaît du côté du conducteur.</string>
+    <string name="h_side_left">Gauche</string>
+    <string name="h_side_right">Droite</string>
+    <string name="h_commands_desc">Tout ce que vous pouvez dire, par thème</string>
+    <string name="h_synonyms_desc">« Quand je dis X je veux dire Y »</string>
+    <string name="h_training_desc">Apprenez-lui votre voix</string>
+    <string name="h_updates_desc">Vérifier maintenant s\'il y a une nouvelle version</string>
+    <string name="h_setup_desc">Langue, voix, autorisations et un premier essai</string>
+    <string name="h_uninstall">Désinstaller MG4 Voice</string>
+    <string name="h_uninstall_desc">Remet d\'abord l\'assistant d\'origine, puis ouvre la désinstallation.</string>
+    <string name="h_uninstall_q">Désinstaller MG4 Voice ? L\'assistant d\'origine revient.</string>
 </resources>

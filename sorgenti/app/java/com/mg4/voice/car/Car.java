@@ -77,6 +77,22 @@ public final class Car {
                 vehicle.toggleRecirc();
                 return inner ? "Attivo il ricircolo." : "Prendo aria da fuori.";
             }
+            // 1.0.0-beta.15: radio vecchia (SWI68 R40-R59) non sicura: meglio dirlo che rischiare
+            case "radio.freq": case "radio.name": case "radio.tune": case "radio.fav": case "radio.fav.next": case "radio.fav.prev":
+            case "media.next": case "media.prev": case "media.toggle": case "media.pause": {
+                String rb = (op.startsWith("radio.") || media.last().source == 1 /* SRC_RADIO */) ? media.radioVoiceBlock() : null;
+                if (rb != null) return rb;
+                return radioOrMedia(op, arg);
+            }
+            case "call.name":
+                return radioOrMedia(op, arg);
+            default:
+                return "Comando non ancora supportato.";
+        }
+    }
+
+    private String radioOrMedia(String op, String arg) {
+        switch (op) {
             case "radio.freq": {
                 int khz = Integer.parseInt(arg);
                 MediaApi.Station st = new MediaApi.Station();

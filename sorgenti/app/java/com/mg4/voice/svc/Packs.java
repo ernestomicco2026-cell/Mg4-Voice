@@ -90,7 +90,7 @@ public final class Packs {
                 return cat;
             } catch (Exception e) {
                 lastError = e.getClass().getSimpleName() + ": " + e.getMessage();
-                Diag.put("pacchetti.catalogo", "non scaricato (" + lastError + ")");
+                if (!Diag.netFail("pacchetti.catalogo", e)) Diag.put("pacchetti.catalogo", "non scaricato (" + lastError + ")");
             }
         }
         return cachedCatalog(c);
@@ -303,6 +303,7 @@ public final class Packs {
     public static String voiceNameFor(String lang) {
         if ("fr".equals(lang)) return "Jessica";
         if ("pl".equals(lang)) return "Gosia";
+        if ("en".equals(lang)) return "Jenny";
         return "Serena";
     }
 

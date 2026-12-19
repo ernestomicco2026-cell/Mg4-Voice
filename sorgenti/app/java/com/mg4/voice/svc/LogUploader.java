@@ -157,7 +157,7 @@ public final class LogUploader {
             flushQueue();
         } catch (Exception e) {
             status = "errore " + e.getMessage();
-            Diag.put("log.invio", "non riuscito (" + e.getMessage() + "), in coda");
+            if (!Diag.netFail("log.invio", e)) Diag.put("log.invio", "non riuscito (" + e.getMessage() + "), in coda");
             enqueue(path, data);
         }
     }

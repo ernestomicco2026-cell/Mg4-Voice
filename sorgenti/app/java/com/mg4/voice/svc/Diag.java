@@ -114,6 +114,49 @@ public final class Diag {
         if (!v.equals(old)) event("valore", key + " = " + v);
     }
 
+    /**
+     * 1.0.0-beta.15: errore di rete (auto senza internet) nei controlli in sottofondo (aggiornamenti, avviso,
+     * catalogo dei pacchetti, invio dei log). Prima ogni controllo scriveva una riga: centinaia al giorno. Ora una
+     * sola riga al giorno, alla prima volta, e il conteggio resta tra i VALORI ATTUALI (rete.oggi). Il controllo si
+     * riprova da solo come prima. Restituisce false se l'errore non e' di rete (allora lo si scrive come sempre).
+     */
+    public static boolean netFail(String key, Throwable e) {
+        if (!isNetwork(e)) return false;
+        String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        boolean first;
+        String summary;
+        synchronized (NET) {
+            if (!day.equals(netDay)) { NET.clear(); netDay = day; }
+            first = NET.isEmpty();
+            Integer n = NET.get(key);
+            NET.put(key, n == null ? 1 : n + 1);
+            StringBuilder sb = new StringBuilder();
+            for (java.util.Map.Entry<String, Integer> x : NET.entrySet())
+                sb.append(sb.length() > 0 ? ", " : "").append(x.getKey()).append(' ').append(x.getValue());
+            summary = sb.toString();
+        }
+        putQuiet(key, "senza rete (" + e.getClass().getSimpleName() + "), si riprova da solo");
+        putQuiet("rete.oggi", "controlli non riusciti per la rete: " + summary);
+        if (first) event("rete", "auto senza internet (" + key + ": " + e.getClass().getSimpleName()
+                + "): i controlli si riprovano da soli; il conteggio di oggi è in rete.oggi");
+        return true;
+    }
+
+    /** Errore di rete: timeout, nome non risolto, connessione rifiutata, SSL interrotto (anche come causa). */
+    public static boolean isNetwork(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof java.net.SocketTimeoutException || t instanceof java.net.UnknownHostException
+                    || t instanceof java.net.ConnectException || t instanceof java.net.NoRouteToHostException
+                    || t instanceof javax.net.ssl.SSLException || t instanceof java.net.SocketException) return true;
+            String m = String.valueOf(t.getMessage());
+            if (m.contains("Unable to resolve host") || m.equals("timeout")) return true;
+        }
+        return false;
+    }
+
+    private static final java.util.LinkedHashMap<String, Integer> NET = new java.util.LinkedHashMap<>();
+    private static String netDay = "";
+
     /** 1.0.0-beta.14: ultimo valore registrato con put/putQuiet, null se non c'e'. */
     public static synchronized String get(String key) { return VALUES.get(key); }
 
