@@ -44,6 +44,8 @@
     <string name="h_active_desc">Le bouton vocal du volant et « Hé MG » ouvrent MG4 Voice à la place de l\'assistant d\'origine. Désactivez-le avant de désinstaller pour retrouver l\'original.</string>
     <string name="h_wake">« Hé MG »</string>
     <string name="h_wake_desc">Écoute en arrière-plan uniquement cette phrase, hors ligne.</string>
+    <string name="h_single">« MG » tout seul</string>
+    <string name="h_single_desc">« MG » dit tout seul (avec une pause avant et après) ouvre aussi l\'assistant.</string>
     <string name="h_proj">Pause avec Android Auto et CarPlay</string>
     <string name="h_proj_desc">Quand Android Auto ou CarPlay est actif, « Hé MG » s\'arrête et le bouton du volant ouvre leur assistant.</string>
     <string name="h_conv">Conversation</string>

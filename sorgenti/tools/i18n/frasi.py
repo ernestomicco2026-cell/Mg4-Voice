@@ -44,6 +44,18 @@ T = [
 ("È già così.", "C'est déjà le cas.", "Już tak jest."),
 # 1.0.0-beta.10: frasi senza traduzione trovate controllando il codice
 ("È già al massimo.", "C'est déjà au maximum.", "Już jest na maksimum."),
+# 1.0.0-beta.11
+("Dimmi.", "Je vous écoute.", "Słucham."),
+("«MG» da solo", "« MG » tout seul", "Samo „MG”"),
+("Anche «MG» detto da solo (con una pausa prima e dopo) apre l'assistente.", "« MG » dit tout seul (avec une pause avant et après) ouvre aussi l'assistant.", "Także samo „MG” (z przerwą przed i po) otwiera asystenta."),
+("È l'una in punto.", "Il est une heure pile.", "Jest pierwsza."),
+("È l'una e {0}.", "Il est une heure {0}.", "Jest pierwsza {0}."),
+("È mezzanotte.", "Il est minuit.", "Jest północ."),
+("È mezzanotte e {0}.", "Il est minuit {0}.", "Jest {0} minut po północy."),
+("Sono le {0} in punto.", "Il est {0} heures pile.", "Jest {0}:00."),
+("Sono le {0} e {1}.", "Il est {0} h {1}.", "Jest {0}:{1}."),
+("Per ora c'è una sola voce, Serena.", "Pour l'instant, il n'y a qu'une seule voix : Jessica.", "Na razie jest tylko jeden głos: Gosia."),
+("Non c'è nessun telefono collegato in Bluetooth. Collegalo e riprova.", "Aucun téléphone n'est connecté en Bluetooth. Connectez-le et réessayez.", "Żaden telefon nie jest połączony przez Bluetooth. Połącz go i spróbuj ponownie."),
 ("È già al minimo.", "C'est déjà au minimum.", "Już jest na minimum."),
 ("(riconoscitore vocale non disponibile su questa radio)", "(reconnaissance vocale indisponible sur cette radio)", "(rozpoznawanie mowy niedostępne w tym radiu)"),
 ("Prova: ho capito.", "Essai : j'ai compris.", "Próba: zrozumiałam."),

@@ -123,6 +123,7 @@ public final class LangRules {
         fr("^(le|la) (troisième|troisieme)$", "il terzo");
         // fine conversazione
         fr("^(merci|merci beaucoup|merci bien|super merci|c'est gentil)$", "grazie");
+        fr("^(quelle heure est il|quelle heure il est|il est quelle heure|tu as l'heure)$", "che ore sono");   // 1.0.0-beta.11
         fr("^(au revoir|à plus|a plus|salut|bye|c'est tout|rien|plus rien|ça ira|ca ira|c'est bon merci|fini|terminé|stop|arrête|tais toi)$", "basta");
 
         // telefono (prima di "mets ...")
@@ -230,6 +231,7 @@ public final class LangRules {
         pl("^(drugi|druga|drugiego|drugą)$", "il secondo");
         pl("^(trzeci|trzecia|trzeciego|trzecią)$", "il terzo");
         pl("^(dziękuję|dzięki|dziękuje|wielkie dzięki|dziekuje)$", "grazie");
+        pl("^(która godzina|ktora godzina|która jest godzina|jaka jest godzina)$", "che ore sono");   // 1.0.0-beta.11
         pl("^(do widzenia|na razie|cześć|to wszystko|nic|koniec|stop|wystarczy|już nic|zamknij|cicho bądź)$", "basta");
 
         // telefon

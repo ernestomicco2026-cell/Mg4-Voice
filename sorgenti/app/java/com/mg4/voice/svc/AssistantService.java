@@ -153,6 +153,8 @@ public final class AssistantService extends Service implements OverlayController
     private final com.mg4.voice.audio.WakeWord wake = new com.mg4.voice.audio.WakeWord();
     private final com.mg4.voice.audio.KwsWake kwsWake = new com.mg4.voice.audio.KwsWake();
     private String wakeBlock = "";
+    /** 1.0.0-beta.11: quando la sfera e' stata aperta subito dopo "Ehi MG" (prima di onWake). */
+    private volatile long earlyShowMs;
     /** 1.0.0-beta.10: Android Auto / CarPlay attivo e in pausa per lui ("Android Auto", "CarPlay"), altrimenti null. */
     private volatile String projectionPaused;
 
@@ -191,6 +193,7 @@ public final class AssistantService extends Service implements OverlayController
     /** Ogni 1,5 s: la parola di attivazione ascolta solo quando il microfono e' libero e non si telefona. */
     private final Runnable wakeWatch = new Runnable() {
         @Override public void run() {
+            com.mg4.voice.audio.WakeWord.singleWord = prefs.wakeSingleWord();
             checkProjection();
             String block = wakeBlockReason();
             boolean want = block == null;
@@ -198,13 +201,26 @@ public final class AssistantService extends Service implements OverlayController
             boolean kws = prefs.wakeKws() && com.mg4.voice.audio.KwsWake.available(AssistantService.this);
             if (kws && wake.isRunning()) wake.stop();
             if (!kws && kwsWake.isRunning()) kwsWake.stop();
-            com.mg4.voice.audio.WakeWord.Listener onWake = (phrase, tail) -> {
-                lastWakeMs = System.currentTimeMillis();
-                wake.stop();
-                kwsWake.stop();
-                pendingTail = tail;   // "Ciao MG accendi l'aria" detto di fila
-                sessionFromWakeNext = true;
-                openSession(true);
+            com.mg4.voice.audio.WakeWord.Listener onWake = new com.mg4.voice.audio.WakeWord.Listener() {
+                @Override public void onWake(String phrase, short[] tail) {
+                    lastWakeMs = System.currentTimeMillis();
+                    wake.stop();
+                    kwsWake.stop();
+                    pendingTail = tail;   // "Ciao MG accendi l'aria" detto di fila
+                    sessionFromWakeNext = true;
+                    openSession(true);
+                }
+
+                /** 1.0.0-beta.11: sfera subito, mentre si registra l'eventuale comando detto di fila. */
+                @Override public void onDetected(String phrase) {
+                    if (sessionOpen || !prefs.enabled()) return;
+                    earlyShowMs = System.currentTimeMillis();
+                    overlay.show();
+                    overlay.setState(SphereView.State.LISTENING);
+                    main.postDelayed(() -> {   // se l'ascolto si ferma prima di onWake, la sfera non resta aperta
+                        if (!sessionOpen && System.currentTimeMillis() - earlyShowMs >= 5900) overlay.hide();
+                    }, 6000);
+                }
             };
             if (want && kws && !kwsWake.isRunning()) kwsWake.start(AssistantService.this, ((VoskStt) stt).model(), onWake);
             else if (want && !kws && !wake.isRunning()) wake.start(((VoskStt) stt).model(), onWake);
@@ -285,6 +301,10 @@ public final class AssistantService extends Service implements OverlayController
         super.onCreate();
         instance = this;
         Diag.init(this);
+        // 1.0.0-beta.11: righe di HomeRescue (home MG riaccesa se MG4 Launcher viene tolto) nel log di Voice
+        com.mg4.homerescue.HomeRescue.sink = (k, v) -> Diag.event("home", v);
+        String hr = com.mg4.homerescue.HomeRescue.last(this);
+        if (hr != null) Diag.put("homeRescue.ultimo", hr);
         Training.load(this);   // calibrazione, correzioni e varianti di attivazione imparate in auto
         com.mg4.voice.audio.Recordings.init(this);
         Training.attach(this);
@@ -541,6 +561,9 @@ public final class AssistantService extends Service implements OverlayController
     private void openSession(boolean conv) {
         if (!prefs.enabled()) return;
         sessionStartMs = System.currentTimeMillis();
+        if (earlyShowMs > 0 && sessionStartMs - earlyShowMs < 6000)
+            Diag.event("wake", "sfera aperta " + (sessionStartMs - earlyShowMs) + " ms prima dell'ascolto del comando");
+        earlyShowMs = 0;
         wake.stop();   // libera il microfono per l'ascolto del comando
         kwsWake.stop();
         com.mg4.voice.audio.Ducker.begin(this, prefs.duckVolume());   // 1.0.0-beta.4: radio e musica piu' basse
@@ -620,7 +643,7 @@ public final class AssistantService extends Service implements OverlayController
                             && com.mg4.voice.nlu.Nlu.spokenDigits(textIn).length() >= 3;
                     String text = awaitingNumber ? textIn : chooseText(textIn);
                     if (awaitingNumber) Diag.event("telefono", "attesa del numero: uso il riconoscimento libero \"" + textIn + "\"");
-                    Diag.event("stt", "capito \"" + text + "\" in " + (System.currentTimeMillis() - t0) + " ms");
+                    Diag.event("stt", "capito \"" + Privacy.utterance(text) + "\" in " + (System.currentTimeMillis() - t0) + " ms");
                     lastHeard = text;
                     lastHeardMs = System.currentTimeMillis();
                     // calibrazione automatica solo nell'uso vero: nell'addestramento si parla piu' forte (log 23/10)
@@ -823,7 +846,17 @@ public final class AssistantService extends Service implements OverlayController
     // ------------------------------------------------------------ 1.0.0-beta.8: chiamate
 
     /** Chiamata per nome: contatto piu' somigliante; conferma se non e' sicuro, scelta se ce ne sono due simili. */
+    /** 1.0.0-beta.11: senza telefono collegato non si cerca in rubrica e non si chiede il numero. */
+    private boolean noPhone(PhraseResult r) {
+        if (!Boolean.FALSE.equals(Phone.connected(this))) return false;
+        Diag.event("telefono", "nessun telefono collegato in Bluetooth: chiamata non possibile");
+        r.ok = false;
+        r.reply = "Non c'è nessun telefono collegato in Bluetooth. Collegalo e riprova.";
+        return true;
+    }
+
     private void callByName(String spoken, boolean maybe, PhraseResult r) {
+        if (!maybe && noPhone(r)) return;
         java.util.List<Contacts.Match> m = Contacts.find(this, spoken);
         if (m.isEmpty()) {
             if (maybe) {   // "ciao giorgio" senza Giorgio in rubrica: non era una chiamata
@@ -873,6 +906,7 @@ public final class AssistantService extends Service implements OverlayController
 
     /** Numero detto a voce: si ripete per conferma prima di chiamare. */
     private void callNumberAsk(String digits, PhraseResult r) {
+        if (noPhone(r)) return;
         String d = digits == null ? "" : digits;
         int len = d.replace("+", "").length();
         if (len < 6 || len > 15) {
@@ -1001,7 +1035,7 @@ public final class AssistantService extends Service implements OverlayController
         }
         StringBuilder why = new StringBuilder();
         String t = com.mg4.voice.nlu.CommandPhrases.choose(nlu, free, VoskStt.lastGrammar, why);
-        if (why.length() > 0) Diag.event("stt", why + ": \"" + t + "\" (libero \"" + free + "\", guidato \"" + VoskStt.lastGrammar + "\")");
+        if (why.length() > 0) Diag.event("stt", why + ": \"" + Privacy.utterance(t) + "\" (libero \"" + Privacy.utterance(free) + "\", guidato \"" + Privacy.utterance(VoskStt.lastGrammar) + "\")");
         return t;
     }
 
@@ -1018,6 +1052,13 @@ public final class AssistantService extends Service implements OverlayController
         if (com.mg4.voice.nlu.LangRules.last != null) Diag.event("lingua", com.mg4.voice.nlu.LangRules.last);
         overlay.setState(SphereView.State.THINKING);
         final boolean follow = followUp && !dryRunNext;
+        // 1.0.0-beta.11: "Ciao MG" detto dopo aver premuto il tasto non e' un comando (prima: "ciao <nome>" = chiamata)
+        if (!dryRunNext && pending == null && (com.mg4.voice.nlu.Nlu.onlyWake(heard) || com.mg4.voice.nlu.Nlu.onlyWake(text))) {
+            Diag.event("stt", "solo la parola di attivazione: chiedo il comando");
+            answerNext = true;
+            respond("Dimmi.");
+            return;
+        }
         // 1.0.0-beta.8: risposta a "Vuoi chiamare Alice?", "Quale?", "Intendi Radio Italia?"
         if (pending != null && !dryRunNext && handlePending(text)) return;
         final String spokenNum = com.mg4.voice.nlu.Nlu.spokenDigits(text);
@@ -1051,7 +1092,7 @@ public final class AssistantService extends Service implements OverlayController
             convCtx.pendingOp = null;
         }
         String concept = com.mg4.voice.nlu.Nlu.lastConcept;
-        Diag.event("nlu", "\"" + text + "\" → " + describe(cmd)
+        Diag.event("nlu", "\"" + (cmd.kind == VoiceCommand.Kind.UNKNOWN ? Privacy.utterance(text) : text) + "\" → " + describe(cmd)
                 + (concept != null ? " (capito come \"" + concept + "\")" : "")
                 + (cmd.reply != null ? " · risposta \"" + cmd.reply + "\"" : ""));
         if (dryRunNext) {

@@ -68,6 +68,10 @@ public final class Prefs {
     public void setDuckVolume(boolean v) { sp.edit().putBoolean(K_DUCK_VOL, v).apply(); }
 
     /** 1.0.0-beta.10: con Android Auto o CarPlay attivo "Ehi MG" si ferma e il tasto al volante resta al loro assistente. */
+    /** 1.0.0-beta.11: "MG" detto da solo attiva l'assistente (se isolato e ben riconosciuto). */
+    public boolean wakeSingleWord() { return sp.getBoolean("wake_single", true); }
+    public void setWakeSingleWord(boolean v) { sp.edit().putBoolean("wake_single", v).apply(); }
+
     public boolean pauseForProjection() { return sp.getBoolean("pause_projection", true); }
     public void setPauseForProjection(boolean v) { sp.edit().putBoolean("pause_projection", v).apply(); }
 

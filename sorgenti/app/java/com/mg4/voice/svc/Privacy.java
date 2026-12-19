@@ -77,6 +77,38 @@ public final class Privacy {
         }
     }
 
+    /**
+     * 1.0.0-beta.11 (log 10-17/11: 40 "non capito", quasi tutti conversazione o radio scambiate per comandi): nel log
+     * una frase detta resta solo se sembra un comando (al massimo 8 parole e almeno una parola da comando, it/fr/pl).
+     * Altrimenti diventa "<frase di N parole>". Per i comandi capiti la riga [nlu] la tiene comunque.
+     */
+    public static String utterance(String t) {
+        if (t == null) return null;
+        String x = t.trim();
+        if (x.isEmpty()) return t;
+        int n = x.split("\\s+").length;
+        if (n <= 8 && COMMAND_WORD.matcher(x).find()) return t;
+        return "<frase di " + n + (n == 1 ? " parola>" : " parole>");
+    }
+
+    /** Parole (o loro inizio) tipiche dei comandi: se una frase non ne ha, nel log non si scrive. */
+    private static final Pattern COMMAND_WORD = Pattern.compile(NL + "("
+            // italiano
+            + "clima|aria|cald|fredd|temperatur|grad|ventol|ventila|sbrin|parabrezz|lunott|sedil|volant|riscald|raffresc|"
+            + "radio|stazion|canal|frequenz|musica|canzon|brano|traccia|volume|alza|abbass|accend|spegn|apri|chiudi|"
+            + "finestr|vetr|tettuccio|area|ricicl|circol|fresc|autonom|esterna|viso|piedi|addio|chiama|telefon|numero|rubrica|navig|portami|mappa|destinazion|che ore|"
+            + "batteri|autonomia|ricarica|luci|abbagliant|fari|preferit|successiv|precedent|"
+            + "pausa|riprendi|ricircol|modalit|grazie|emmegi|s[iì]|"
+            + "va bene|basta|stop|annulla|ripeti|aiuto|comandi|impostazion|voce|lingua|"
+            + "uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|venti|trenta|massim|minim|"
+            // francese
+            + "clim|chauff|froid|chaud|degr|si[eè]ge|volant|fen[eê]tre|vitre|appel|t[ée]l[ée]phon|naviga|carte|"
+            + "musique|station|baisse|monte|allume|[ée]teins|ouvre|ferme|merci|oui|"
+            // polacco
+            + "klimat|ogrzew|ch[łl]od|ciep[łl]|stopn|fotel|kierownic|okno|szyb|zadzwo[ńn]|telefon|nawig|muzyk|"
+            + "g[łl]o[śs]n|g[łl]o[śs]niej|ciszej|w[łl][ąa]cz|wy[łl][ąa]cz|otw[oó]rz|zamknij|dzi[ęe]kuj|tak"
+            + ")", CI);
+
     /** La riga senza dati personali. */
     public static String clean(String s) {
         if (s == null || s.isEmpty()) return s;

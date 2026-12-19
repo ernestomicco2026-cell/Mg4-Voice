@@ -44,6 +44,8 @@
     <string name="h_active_desc">Przycisk głosowy na kierownicy i „Hej MG” otwierają MG4 Voice zamiast oryginalnego asystenta. Wyłącz go przed odinstalowaniem, aby przywrócić oryginał.</string>
     <string name="h_wake">„Hej MG”</string>
     <string name="h_wake_desc">Nasłuchuje w tle tylko tej frazy, offline.</string>
+    <string name="h_single">Samo „MG”</string>
+    <string name="h_single_desc">Także samo „MG” (z przerwą przed i po) otwiera asystenta.</string>
     <string name="h_proj">Przerwa przy Android Auto i CarPlay</string>
     <string name="h_proj_desc">Gdy działa Android Auto lub CarPlay, „Hej MG” się wyłącza, a przycisk na kierownicy otwiera ich asystenta.</string>
     <string name="h_conv">Rozmowa</string>

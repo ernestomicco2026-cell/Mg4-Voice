@@ -93,6 +93,23 @@ public class SmokeTest {
             check(!com.mg4.voice.i18n.Tr.isOutput("Accendi il clima"), "traduzione: una frase italiana risulta gia' tradotta (" + l + ")");
             check(!"È già al massimo.".equals(com.mg4.voice.i18n.Tr.t("È già al massimo.")), "traduzione " + l + ": manca \"È già al massimo.\"");
         }
+        // ---- 1.0.0-beta.11: "Ciao MG" detto dopo il tasto (log SWI68 9/11)
+        String[][] wk = {{"ciao e mg", "true"}, {"ciao emmegi", "true"}, {"ehi mg", "true"}, {"ciao", "false"},
+            {"ciao e mg accendi il clima", "false"}, {"ciao giorgio", "false"}, {"accendi il clima", "false"}};
+        for (String[] w : wk) check(String.valueOf(com.mg4.voice.nlu.Nlu.onlyWake(w[0])).equals(w[1]), "solo parola di attivazione: \"" + w[0] + "\" → " + com.mg4.voice.nlu.Nlu.onlyWake(w[0]));
+        check("accendi il clima".equals(com.mg4.voice.nlu.Nlu.stripWake("ciao e mg accendi il clima")), "stripWake: \"" + com.mg4.voice.nlu.Nlu.stripWake("ciao e mg accendi il clima") + "\"");
+        check(!"Dimmi.".equals(com.mg4.voice.i18n.Tr.t("Dimmi.")), "traduzione: manca \"Dimmi.\"");
+        // ---- 1.0.0-beta.11: frasi non capite nel log solo se sembrano comandi
+        String[][] ut = {{"a bassa finestrino lato guida", "tiene"}, {"abbagliante automatici", "tiene"}, {"che ore sono", "tiene"},
+            {"ciao mauro ma dai banzai", "no"}, {"su tipo di danza", "no"}, {"mantova una pino", "no"}, {"area esterna", "tiene"}};
+        for (String[] u : ut) {
+            boolean kept = com.mg4.voice.svc.Privacy.utterance(u[0]).equals(u[0]);
+            check(kept == u[1].equals("tiene"), "frase nel log: \"" + u[0] + "\" → " + com.mg4.voice.svc.Privacy.utterance(u[0]));
+        }
+        // ---- 1.0.0-beta.11: verifica rigorosa per "emmegi" da solo e per la seconda verifica (banco di prova 17/11)
+        String[][] sm = {{"re magi", "true"}, {"e mg", "true"}, {"meg", "true"}, {"m g", "true"}, {"emmegi", "true"},
+            {"impegni", "false"}, {"la magia", "false"}, {"sei mesi", "false"}, {"e nemmeno", "false"}, {"ahimè", "false"}, {"", "false"}};
+        for (String[] x : sm) check(String.valueOf(com.mg4.voice.audio.WakeWord.strictMg(x[0])).equals(x[1]), "verifica rigorosa: \"" + x[0] + "\"");
         System.out.println("    beta.10: privacy " + (priv.length + same.length) + " righe, volume " + vol.length + " casi, scritte tradotte " + done
                 + (fails == 0 ? ", nessun errore" : ", errori: " + fails));
         return fails;

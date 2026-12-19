@@ -145,6 +145,10 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
                 "Ascolta in sottofondo solo queste frasi (offline). Si ferma da sola durante le telefonate.",
                 prefs.wakeWord(), on -> { prefs.setWakeWord(on); refreshStatus(); }));
         card.addView(divider());
+        card.addView(makeSwitch("«MG» da solo",
+                "Anche «MG» detto da solo (con una pausa prima e dopo) apre l'assistente.",
+                prefs.wakeSingleWord(), on -> { prefs.setWakeSingleWord(on); refreshStatus(); }));
+        card.addView(divider());
         card.addView(makeSwitch("Pausa con Android Auto e CarPlay",
                 "Con Android Auto o CarPlay attivo, «Ehi MG» si ferma e il tasto al volante apre il loro assistente.",
                 prefs.pauseForProjection(), on -> { prefs.setPauseForProjection(on); refreshStatus(); }));

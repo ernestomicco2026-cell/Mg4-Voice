@@ -53,7 +53,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class WakeWord {
 
     /** tail = audio dopo la frase (comando detto di fila) o silenzio; null se non disponibile. */
-    public interface Listener { void onWake(String phrase, short[] tail); }
+    public interface Listener {
+        void onWake(String phrase, short[] tail);
+        /**
+         * 1.0.0-beta.11 (log SWI68 del 9/11, "apertura lenta"): la frase e' appena stata riconosciuta. Arriva subito,
+         * prima dei 0,7-4 s in cui si registra un eventuale comando detto di fila; onWake arriva dopo.
+         */
+        default void onDetected(String phrase) {}
+    }
 
     private static final int RATE = 16000;
     private static final int RING = 16000 * 12;            // ultimi 12 s di audio (gia' con il guadagno)
@@ -212,10 +219,12 @@ public final class WakeWord {
                         if (hasPiece(fin)) {
                             count(v.why);
                             if (v.joined) countJoined(false);
+                            if (v.single) countSingle(false);
                             Diag.event("wake", "scartata: " + v.why + " · risultati: " + describe(hist));
                             // 1.0.0-beta.10: l'audio solo se c'era la frase intera ("ciao" + "emmegi"); i pezzi da soli
                             // sono quasi sempre conversazione, radio o navigatore (banco di prova 8/11)
-                            if (!v.phrase.isEmpty()) saveClip(ring, total, hist, "scartata");
+                            // 1.0.0-beta.11: "emmegi" da solo scartato (parole vicino o confidenza bassa): niente audio
+                            if (!v.phrase.isEmpty() && !v.single) saveClip(ring, total, hist, "scartata");
                         }
                         continue;
                     }
@@ -240,14 +249,31 @@ public final class WakeWord {
                 long a = Math.max(total - RING + 1, (long) ((v.startSec - 0.15) * RATE));
                 long b = Math.min(total, (long) ((v.endSec + 0.2) * RATE));
                 String heard = b > a ? freeText(model, ring, a, b) : "";
-                float score = soundScore(heard);
+                float score = v.single ? (strictMg(heard) ? 1f : 0f) : soundScore(heard);
                 float th = verifyThreshold();
                 if (score < th && v.fromPartial) continue;   // si decide sul risultato finale
+                // 1.0.0-beta.11 (log 14-17/11: "ciao" | pausa 0,2-1,5 s | "emmegi" bocciati dalla verifica, che sentiva
+                // "senti", "c'e'", "come"): con la pausa o il saluto mangiato, il pezzo intero si capisce male. Seconda
+                // verifica sul solo "emmegi": il saluto lo ha gia' trovato la grammatica (banco di prova 17/11).
+                if (score < th && v.mgStart >= 0 && v.mgStart > v.startSec + 0.05) {
+                    long a2 = Math.max(total - RING + 1, (long) ((v.mgStart - 0.15) * RATE));
+                    long b2 = Math.min(total, (long) ((v.mgEnd + 0.2) * RATE));
+                    String heard2 = b2 > a2 ? freeText(model, ring, a2, b2) : "";
+                    // solo "MG" preciso: con la somiglianza passavano "sei mesi", "la magia" (banco di prova 17/11)
+                    float score2 = strictMg(heard2) ? 1f : 0f;
+                    if (score2 >= th) {
+                        v.why += " · verificato su \"emmegi\" (\"" + heardForLog(heard) + "\" " + f2(score) + " → \"" + heardForLog(heard2) + "\" " + f2(score2) + ")";
+                        heard = heard2;
+                        score = score2;
+                        mgOnlyOk++;
+                    }
+                }
                 if (score < th) {
                     lastRejectMs = System.currentTimeMillis();
                     count("verifica");
                     if (v.joined) countJoined(false);
-                    Diag.event("wake", "scartata dalla verifica: sentito \"" + heard + "\" · somiglianza " + f2(score)
+                    if (v.single) countSingle(false);
+                    Diag.event("wake", "scartata dalla verifica: sentito \"" + heardForLog(heard) + "\" · somiglianza " + f2(score)
                             + " sotto " + f2(th) + " (" + v.why + ") · risultati: " + describe(hist));
                     saveClip(ring, total, hist, "verifica");
                     hist.clear();
@@ -256,12 +282,17 @@ public final class WakeWord {
                 lastTriggerMs = System.currentTimeMillis();
                 count(null);
                 if (v.joined) countJoined(true);
+                if (v.single) countSingle(true);
                 lastHitConf = v.minConf;
                 lastHitScore = score;
                 Diag.event("wake", "parola di attivazione: \"" + v.phrase + "\" (" + v.why + " · verifica \"" + heard
                         + "\" " + f2(score) + ") · risultati: " + describe(hist));
                 saveClip(ring, total, hist, "ok");
                 hist.clear();
+
+                // 1.0.0-beta.11: la sfera si apre adesso, non alla fine della registrazione del comando
+                final String detected = v.phrase;
+                main.post(() -> { if (l != null && !stop.get()) l.onDetected(detected); });
 
                 // ---- comando detto di fila: si registra finche' non smetti di parlare (0,7 s di quiete, max 4 s)
                 int floor = Integer.MAX_VALUE;
@@ -338,6 +369,14 @@ public final class WakeWord {
     private static int hits;
     /** 1.0.0-beta.10: frasi unite da due risultati di Vosk e quante di queste accettate. */
     private static int joinedAll, joinedOk;
+    /** 1.0.0-beta.11: attivazioni salvate dalla seconda verifica sul solo "emmegi". */
+    private static int mgOnlyOk;
+    /** 1.0.0-beta.11: "emmegi" da solo accettati / scartati. */
+    private static int singleOk, singleNo;
+
+    static synchronized void countSingle(boolean ok) {
+        if (ok) singleOk++; else singleNo++;
+    }
 
     static synchronized void countJoined(boolean ok) {
         joinedAll++;
@@ -360,7 +399,8 @@ public final class WakeWord {
         for (java.util.Map.Entry<String, Integer> e : STATS.entrySet()) sb.append(sb.length() > 0 ? ", " : "").append(e.getKey()).append(' ').append(e.getValue());
         Diag.put("wake.taratura", "metodo " + method + " · confidenza " + f2(Training.wakeConf) + " · verifica " + f2(verifyThreshold())
                 + " · pausa max " + String.format(Locale.ROOT, "%.1f", MAX_GAP) + " s · attivazioni " + hits
-                + " · frasi unite " + joinedAll + " (accettate " + joinedOk + ")"
+                + " · frasi unite " + joinedAll + " (accettate " + joinedOk + ") · verificate su \"emmegi\" " + mgOnlyOk
+                + " · \"emmegi\" da solo " + (singleWord ? "accettati " + singleOk + ", scartati " + singleNo : "spento")
                 + " · scarti " + (sb.length() == 0 ? "0" : sb.toString()));
     }
 
@@ -382,6 +422,17 @@ public final class WakeWord {
     }
 
     /** Quanto quello che ha sentito il riconoscimento completo somiglia a "ehi emme gi" / "ciao emme gi" (0..1). */
+    /** 1.0.0-beta.11: "emmegi" da solo (opzione "Parola sola", predefinita attiva) e confidenza minima. */
+    public static volatile boolean singleWord = true;
+    static final float SINGLE_CONF = 0.80f;
+    private static final java.util.regex.Pattern STRICT_MG =
+            java.util.regex.Pattern.compile("(^| )(mg|meg|emmegi|emme|magi|emg|emmeg|amg|m g)( |$)");
+
+    /** 1.0.0-beta.11: la verifica ha sentito proprio "MG" (niente somiglianze: "impegni", "la magia", "sei mesi" no). */
+    public static boolean strictMg(String heard) {
+        return heard != null && STRICT_MG.matcher(heard.toLowerCase(Locale.ROOT).trim()).find();
+    }
+
     public static float soundScore(String heard) {
         String h = heard == null ? "" : heard.toLowerCase(Locale.ROOT).trim();
         if (h.isEmpty()) return 0f;
@@ -404,6 +455,16 @@ public final class WakeWord {
         }
     }
 
+    /**
+     * 1.0.0-beta.11: cio' che ha sentito la verifica finisce nel log solo se e' corto (3 parole al massimo). Spesso e'
+     * radio o conversazione: niente frasi dette fuori dai comandi.
+     */
+    static String heardForLog(String h) {
+        if (h == null || h.trim().isEmpty()) return "";
+        int n = h.trim().split("\\s+").length;
+        return n <= 3 ? h : "<" + n + " parole>";
+    }
+
     private static String f2(float x) { return String.format(Locale.ROOT, "%.2f", x); }
 
     // ---------------------------------------------------------------- decisione
@@ -419,6 +480,10 @@ public final class WakeWord {
         public boolean joined;
         /** Inizio della prima parola e fine dell'ultima parola della frase, in secondi dall'inizio dell'ascolto. */
         public double startSec, endSec;
+        /** 1.0.0-beta.11: tempi del solo "emmegi" (per la seconda verifica); -1 se non c'e'. */
+        public double mgStart = -1, mgEnd = -1;
+        /** 1.0.0-beta.11: "emmegi" detto da solo (verifica rigorosa: deve sentire proprio "MG"). */
+        public boolean single;
     }
 
     /** Una parola di Vosk con i suoi tempi (secondi dall'inizio dell'ascolto) e la confidenza. */
@@ -525,6 +590,8 @@ public final class WakeWord {
             v.minConf = Math.min(a.c, b.c);
             v.startSec = a.s;
             v.endSec = b.e;
+            v.mgStart = b.s;
+            v.mgEnd = b.e;
             String c = "confidenza " + f2(v.minConf) + (gap >= 0.15 ? String.format(Locale.ROOT, " · pausa %.2f s", gap) : "")
                     + (v.joined ? " · unita da 2 risultati" : "");
             if (v.minConf < threshold) { v.why = "\"" + text + "\": " + c + " sotto " + f2(threshold); best = v; continue; }
@@ -533,8 +600,30 @@ public final class WakeWord {
             v.why = c;
             return v;
         }
-        // "emmegi" da solo NON vale: sul banco di prova del 30/10 "spegni" diventava "emmegi" con confidenza 1,0
-        // e la verifica sentiva "impegni" (somiglianza 0,57): un falso allarme su un comando comunissimo.
+        // "emmegi" da solo: fino alla beta.10 non valeva (banco di prova 30/10: "spegni" diventava "emmegi" con
+        // confidenza 1,0 e la verifica sentiva "impegni", somiglianza 0,57).
+        // 1.0.0-beta.11 (banco di prova 17/11, 3.072 registrazioni): vale se e' isolato (nessun'altra parola, neanche
+        // [unk], da 1 s prima a 0,5 s dopo), con confidenza >= 0,80, e se la verifica sente proprio "MG" (strictMg, niente
+        // somiglianze: "impegni" non passa). Su 699 "emmegi" da solo: 6 accettati, tutti "e mg"/"meg"/"m g" veri.
+        if (best == null && singleWord) {
+            W mg = null;
+            for (W x : real) if (MG.equals(x.w)) mg = x;
+            if (mg != null) {
+                boolean near = false;
+                for (W x : h) if (x != mg && x.e > mg.s - 1.0 && x.s < mg.e + 0.5) near = true;
+                Verdict v = new Verdict();
+                v.phrase = MG;
+                v.single = true;
+                v.minConf = mg.c;
+                v.startSec = mg.s;
+                v.endSec = mg.e;
+                if (near) { v.why = "\"emmegi\" da solo: altre parole vicino"; return v; }
+                if (mg.c < SINGLE_CONF) { v.why = "\"emmegi\" da solo: confidenza " + f2(mg.c) + " sotto " + f2(SINGLE_CONF); return v; }
+                v.ok = true;
+                v.why = "\"emmegi\" da solo · confidenza " + f2(mg.c);
+                return v;
+            }
+        }
         if (best != null) return best;
         Verdict none = new Verdict();
         none.why = "\"" + text + "\": pezzi di frase, non la frase intera";

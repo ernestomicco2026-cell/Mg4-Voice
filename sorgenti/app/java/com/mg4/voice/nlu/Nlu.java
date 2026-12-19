@@ -299,6 +299,22 @@ public final class Nlu {
             return VoiceCommand.local("call.maybe", cap(maybe.group(1).trim()), null);
         }
 
+        // ---- 1.0.0-beta.11: comandi non capiti nei log del 10-17/11 ----
+        t = t.replaceAll("^a bassa\\b", "abbassa").replaceAll("^al za\\b", "alza");          // "a bassa finestrino lato guida"
+        if (matches(t, "^((oh|ah|a|che|uh|mamma mia)\\s+)*(freddo|caldo)$"))                     // "freddo", "oh oh freddo"
+            t = "ho " + t.replaceAll("^.*\\b(freddo|caldo)$", "$1");
+        if (matches(t, "^(che ore sono|che ora e'|che ora è|che ora sono|mi dici l'ora|dimmi l'ora|sai che ore sono)$")) {
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            int h = cal.get(java.util.Calendar.HOUR_OF_DAY), m = cal.get(java.util.Calendar.MINUTE);
+            String hs = String.valueOf(h), ms = String.valueOf(m);
+            String r = h == 1 ? (m == 0 ? "È l'una in punto." : "È l'una e " + ms + ".")
+                    : h == 0 ? (m == 0 ? "È mezzanotte." : "È mezzanotte e " + ms + ".")
+                    : (m == 0 ? "Sono le " + hs + " in punto." : "Sono le " + hs + " e " + ms + ".");
+            return VoiceCommand.smalltalk(r);
+        }
+        if (matches(t, "\\b(cambia(re)?|un'altra|altra|diversa) (la )?voce\\b|\\bvoce (di |maschile|da uomo)|\\b(sara|nicola|riccardo)\\b.*\\bvoce|\\bvoce\\b.*\\b(sara|nicola|riccardo)\\b"))
+            return VoiceCommand.smalltalk("Per ora c'è una sola voce, Serena.");
+
         // frasi colloquiali ("fa un freddo cane", "la musica è troppo alta"): prima di tutto, anche della negazione
         String col = Colloquial.rewrite(t);
         if (col != null) { t = normalize(col); lastConcept = col + " (frase colloquiale)"; }
@@ -307,7 +323,7 @@ public final class Nlu {
         // ---- fine conversazione ("grazie", "basta", "niente"): risponde e chiude ----
         String bare = t.replaceAll("^(ok|okay|va bene|allora|no|si'|perfetto)\\s+", "").trim();
         if (t.split("\\s+").length <= 4 && matches(bare,
-                "^(grazie( mille| tante)?|basta( cosi')?|niente( altro)?|nient' ?altro|nulla|chiudi|esci|fine|stop|a posto( cosi')?|cosi' va bene|va bene cosi'|ciao ciao|arrivederci|a dopo|ho finito)$")) {
+                "^(grazie( mille| tante)?|basta( cosi')?( grazie)?|grazie basta|niente( altro)?|nient' ?altro|nulla|chiudi|esci|fine|stop|a posto( cosi')?|cosi' va bene|va bene cosi'|ciao ciao|arrivederci|addio|a dopo|ho finito)$")) {
             return VoiceCommand.end(matches(t, "grazie") ? "Di nulla!" : "A dopo.");
         }
         if (matches(t, "^(no|nient'?altro|niente)$")) return VoiceCommand.end("A dopo.");
@@ -674,8 +690,16 @@ public final class Nlu {
     public static String stripWake(String text) {
         if (text == null) return "";
         String t = text.toLowerCase(java.util.Locale.ROOT).trim();
-        t = t.replaceAll("^((ehi|hey|ei|e|ciao|hai)\\s+)?(emg|mg|meg|emme gi|emmegi|emme g|emme|m g|gi)(?=\\s|$)\\s*", "");
+        // 1.0.0-beta.11: anche "ciao e mg" (log SWI68 del 9/11: "Ciao MG" detto dopo il tasto) e le varianti "magi"
+        t = t.replaceAll("^((ehi|hey|ei|e|ciao|hai)\\s+)?(e\\s+)?(emg|mg|meg|megi|magi|maggi|emegi|emmegi|emmeggi|emme gi|emme g|emme|m g|amg|gi)(?=\\s|$)\\s*", "");
         return t.trim();
+    }
+
+    /** 1.0.0-beta.11: la frase e' solo la parola di attivazione ("ciao e mg" detto dopo il tasto): si chiede il comando. */
+    public static boolean onlyWake(String text) {
+        if (text == null) return false;
+        String t = text.toLowerCase(java.util.Locale.ROOT).trim();
+        return !t.isEmpty() && stripWake(t).isEmpty() && !t.matches("^(ehi|hey|ei|e|ciao|hai)$");
     }
 
     /** Toglie le formule di cortesia iniziali e porta gli infiniti all'imperativo. */

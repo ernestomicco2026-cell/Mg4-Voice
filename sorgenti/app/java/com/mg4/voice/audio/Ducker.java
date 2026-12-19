@@ -77,7 +77,8 @@ public final class Ducker {
      * 1.0.0-beta.7 (log 30-31/10: "volume media 15 → 15", cioe' il volume di Android non cambia nulla sull'MG4):
      * si abbassa il volume vero dell'auto con il servizio audio SAIC (dalla beta.10: 40% del volume attuale, almeno
      * 2 scatti sotto; nel log il gruppo usato e, una volta per avvio, i gruppi di tutti gli usi in audio.gruppi).
-     * Se non e' disponibile (SWI68: audio.bind fallito), si prova ancora con il volume media di Android.
+     * Sulla SWI68 (niente servizio SAIC) dalla beta.11 si usa il CarAudioManager di Android Car (CarAudio.source()).
+     * Se non c'e' nemmeno quello, si prova ancora con il volume media di Android.
      */
     private static String lower(Context c, AudioManager am) {
         StringBuilder why = new StringBuilder();
@@ -89,7 +90,8 @@ public final class Ducker {
                 if (g < 0) g = com.mg4.voice.car.CarAudio.GROUP_DEFAULT;
                 int v = ca.volume(g), mn = ca.min(g), mx = ca.max(g);
                 int target = carTarget(v, mn);
-                String grp = "gruppo " + g + " (uso media), voce " + ga + (g == ga ? " (stesso gruppo: si abbassa anche la voce)" : "");
+                String grp = "gruppo " + g + " (uso media), voce " + ga + (g == ga ? " (stesso gruppo: si abbassa anche la voce)" : "")
+                        + ", servizio " + ca.source();
                 logGroups(ca);
                 if (v > target) {
                     ca.setVolume(g, target);

@@ -3,6 +3,9 @@
     package="com.mg4.voice">
 
     <!-- 0.7.0: permessi dell'auto come i launcher MG4 (SWI68/69/132/133); concessi dalla firma di sistema -->
+    <!-- 1.0.0-beta.11: volume dell'auto sulla SWI68 (CarAudioManager.setGroupVolume), firma platform -->
+    <uses-permission android:name="android.car.permission.CAR_CONTROL_AUDIO_VOLUME" />
+    <uses-permission android:name="android.car.permission.CAR_CONTROL_AUDIO_SETTINGS" />
     <uses-permission android:name="android.car.permission.CAR_ENERGY" />
     <uses-permission android:name="android.car.permission.CAR_ENERGY_PORTS" />
     <uses-permission android:name="android.car.permission.CAR_ENGINE_DETAILED" />
@@ -35,6 +38,8 @@
     <!-- 1.0: aggiornamento automatico senza conferma (app firmata con la chiave di sistema) -->
     <uses-permission android:name="android.permission.INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.CHANGE_COMPONENT_ENABLED_STATE" />
+    <!-- 1.0.0-beta.11: HomeRescue (issue launcher #29) rimette la home MG come predefinita -->
+    <uses-permission android:name="android.permission.SET_PREFERRED_APPLICATIONS" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -112,6 +117,21 @@
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <!-- 1.0: dopo l'aggiornamento automatico il servizio riparte da solo -->
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 1.0.0-beta.11: HomeRescue (issue launcher #29, auto bloccata su "Smartphone starting"): se MG4 Launcher viene
+             tolto, riaccende la home MG originale. Classe copiata da Mg4-Launcher-SWI68/extra/HomeRescue -->
+        <receiver
+            android:name="com.mg4.homerescue.HomeRescue"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <data android:scheme="package" />
             </intent-filter>
         </receiver>
     </application>

@@ -30,6 +30,17 @@ Prova della voce italiana. La temperatura è di ventuno gradi.	Essai de la voix.
 In questo momento non è disponibile.	Ce n'est pas disponible pour le moment.
 È già così.	C'est déjà le cas.
 È già al massimo.	C'est déjà au maximum.
+Dimmi.	Je vous écoute.
+«MG» da solo	« MG » tout seul
+Anche «MG» detto da solo (con una pausa prima e dopo) apre l'assistente.	« MG » dit tout seul (avec une pause avant et après) ouvre aussi l'assistant.
+È l'una in punto.	Il est une heure pile.
+È l'una e {0}.	Il est une heure {0}.
+È mezzanotte.	Il est minuit.
+È mezzanotte e {0}.	Il est minuit {0}.
+Sono le {0} in punto.	Il est {0} heures pile.
+Sono le {0} e {1}.	Il est {0} h {1}.
+Per ora c'è una sola voce, Serena.	Pour l'instant, il n'y a qu'une seule voix : Jessica.
+Non c'è nessun telefono collegato in Bluetooth. Collegalo e riprova.	Aucun téléphone n'est connecté en Bluetooth. Connectez-le et réessayez.
 È già al minimo.	C'est déjà au minimum.
 (riconoscitore vocale non disponibile su questa radio)	(reconnaissance vocale indisponible sur cette radio)
 Prova: ho capito.	Essai : j'ai compris.

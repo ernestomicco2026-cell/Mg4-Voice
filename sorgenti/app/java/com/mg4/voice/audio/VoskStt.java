@@ -261,7 +261,7 @@ public final class VoskStt implements SttEngine {
                 String sofar = join(heardSoFar, lastPartial);
                 if (!longMode && ListenTiming.startsLong(sofar)) {
                     longMode = true;
-                    com.mg4.voice.svc.Diag.event("stt", "frase lunga (\"" + sofar + "\"): ascolto fino a "
+                    com.mg4.voice.svc.Diag.event("stt", "frase lunga (\"" + com.mg4.voice.svc.Privacy.utterance(sofar) + "\"): ascolto fino a "
                             + ListenTiming.MAX_UTTERANCE_LONG_MS / 1000 + " s");
                 }
                 // 0.9.0: se quello sentito finora e' gia' un comando completo, basta meno silenzio per chiudere
@@ -294,7 +294,7 @@ public final class VoskStt implements SttEngine {
             if (rg != null) { String g = field(rg.getFinalResult(), "text"); if (!g.isEmpty()) gText = join(gText, g); }
             lastFree = finalText;
             lastGrammar = gText.replace("[unk]", "").trim();
-            com.mg4.voice.svc.Diag.event("stt", "libero \"" + finalText + "\" · guidato \"" + lastGrammar + "\"");
+            com.mg4.voice.svc.Diag.event("stt", "libero \"" + com.mg4.voice.svc.Privacy.utterance(finalText) + "\" · guidato \"" + com.mg4.voice.svc.Privacy.utterance(lastGrammar) + "\"");
             lastRawPeak = finalText.isEmpty() ? 0 : rawPeak;
             final String result = finalText;
             post(() -> {

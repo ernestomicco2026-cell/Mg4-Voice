@@ -33,6 +33,35 @@ public final class Phone {
     static final long START_WAIT_MS = 5000;
 
     /** Bloccante: da chiamare fuori dal thread principale. */
+    /**
+     * 1.0.0-beta.11 (log SWI68 del 9/11: "rubrica: 0 numeri" con bt_connect_status=false): c'e' un telefono collegato
+     * per le chiamate? TRUE/FALSE se si capisce, null se non si sa (allora si prova comunque).
+     * Si guarda l'account Bluetooth di Telecom (HfpClientConnectionService, c'e' solo con il telefono collegato) e il
+     * profilo HFP client (16) dell'adattatore Bluetooth.
+     */
+    public static Boolean connected(Context ctx) {
+        Boolean acc = null, prof = null;
+        try {
+            android.telecom.TelecomManager tm = (android.telecom.TelecomManager) ctx.getSystemService(Context.TELECOM_SERVICE);
+            java.util.List<android.telecom.PhoneAccountHandle> l = tm != null ? tm.getCallCapablePhoneAccounts() : null;
+            if (l != null) {
+                acc = false;
+                for (android.telecom.PhoneAccountHandle h : l)
+                    if (h.getComponentName() != null && h.getComponentName().flattenToShortString().contains("HfpClientConnectionService")) acc = true;
+            }
+        } catch (Throwable ignored) {}
+        try {
+            android.bluetooth.BluetoothAdapter ba = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            if (ba != null) prof = !ba.isEnabled() ? Boolean.FALSE
+                    : ba.getProfileConnectionState(16) == android.bluetooth.BluetoothProfile.STATE_CONNECTED;
+        } catch (Throwable ignored) {}
+        Boolean r = Boolean.TRUE.equals(acc) || Boolean.TRUE.equals(prof) ? Boolean.TRUE
+                : (acc == null && prof == null ? null : Boolean.FALSE);
+        Diag.put("telefono.collegato", (r == null ? "non si sa" : r ? "sì" : "no")
+                + " (account Bluetooth: " + (acc == null ? "?" : acc ? "sì" : "no") + ", profilo HFP: " + (prof == null ? "?" : prof ? "collegato" : "scollegato") + ")");
+        return r;
+    }
+
     public static Outcome dial(Context ctx, String number) {
         Outcome o = new Outcome();
         String num = number == null ? "" : number.replaceAll("[^0-9+*#]", "");
