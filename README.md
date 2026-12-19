@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-<a href="releases/MG4Voice-1.0.0-beta.21.apk"><img alt="Scarica / Download 1.0.0-beta.21" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.0--beta.21-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
+<a href="releases/MG4Voice-1.0.0-beta.22.apk"><img alt="Scarica / Download 1.0.0-beta.22" src="https://img.shields.io/badge/Scarica%20%2F%20Download-1.0.0--beta.22-2ea44f?style=for-the-badge&logo=android&logoColor=white"></a>
 <a href="https://paypal.me/ErnestoMicco?locale.x=it_IT&country.x=IT"><img alt="Sostieni il progetto con PayPal · Support the project with PayPal" src="https://img.shields.io/badge/Sostieni%20%2F%20Support-PayPal-0070BA?style=for-the-badge&logo=paypal&logoColor=white"></a>
 <img alt="beta" src="https://img.shields.io/badge/beta-orange?style=for-the-badge">
 </p>
@@ -90,7 +90,7 @@ dalla pagina [Releases](../../releases).
 
 #### Metodo 1 — Da chiavetta USB (senza computer)
 
-1. Copia `MG4Voice-1.0.0-beta.21.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
+1. Copia `MG4Voice-1.0.0-beta.22.apk` su una chiavetta USB formattata **FAT32** o **exFAT**.
 2. Inserisci la chiavetta nell'auto, apri il file manager e tocca l'APK.
 3. Se Android avvisa che non può installare app da questa fonte: tocca **Impostazioni**, attiva
    **Consenti da questa fonte** per il file manager e torna indietro.
@@ -99,7 +99,7 @@ dalla pagina [Releases](../../releases).
 #### Metodo 2 — Con adb da computer
 
 ```bash
-adb install -r -f MG4Voice-1.0.0-beta.21.apk
+adb install -r -f MG4Voice-1.0.0-beta.22.apk
 ```
 
 Al primo avvio parte la **configurazione** (circa 3 minuti, **ad auto ferma**): lingua, voce, microfono, "Ehi MG" e
@@ -157,6 +157,9 @@ sono nella cartella [`sorgenti/`](sorgenti/); il commit di ogni versione è in [
 ### Versioni
 
 Le note complete di ogni versione sono nella cartella [`releases/notes/`](releases/notes/).
+
+#### 1.0.0-beta.22
+- «Ehi MG» pronto molto prima dopo l'accensione: un controllo interno bloccava l'avvio in media 16 secondi (dalla beta.18). Nel log anonimo ora ci sono i tempi di avvio.
 
 #### 1.0.0-beta.21
 - In italiano senza pacchetto: la proposta di scaricarlo torna a ogni apertura e non si chiude più toccando fuori; se nessuna voce funziona, la scheda lo scrive invece di restare muta.
@@ -303,7 +306,7 @@ from the [Releases](../../releases) page.
 
 #### Method 1 — From a USB stick (no computer)
 
-1. Copy `MG4Voice-1.0.0-beta.21.apk` to a USB stick formatted **FAT32** or **exFAT**.
+1. Copy `MG4Voice-1.0.0-beta.22.apk` to a USB stick formatted **FAT32** or **exFAT**.
 2. Plug the stick into the car, open the file manager and tap the APK.
 3. If Android says it can't install apps from this source: tap **Settings**, enable **Allow from this source**
    for the file manager and go back.
@@ -312,7 +315,7 @@ from the [Releases](../../releases) page.
 #### Method 2 — With adb from a computer
 
 ```bash
-adb install -r -f MG4Voice-1.0.0-beta.21.apk
+adb install -r -f MG4Voice-1.0.0-beta.22.apk
 ```
 
 On first launch the **setup** starts (about 3 minutes, **while parked**): language, voice, microphone, "Hey MG" and a
@@ -369,6 +372,9 @@ licenses: [`LICENZE.md`](LICENZE.md).
 ### Changelog
 
 The full notes of every version are in the [`releases/notes/`](releases/notes/) folder.
+
+#### 1.0.0-beta.22
+- «Hey MG» ready much sooner after switching on: an internal check was blocking start-up for 16 seconds on average (since beta.18). The anonymous log now has the start-up times.
 
 #### 1.0.0-beta.21
 - In Italian without the pack: the download offer now comes back every time you open the app and no longer closes when tapping outside; if no voice works, the card says so instead of staying silent.
