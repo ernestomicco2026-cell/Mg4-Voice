@@ -49,4 +49,7 @@
     <string name="h_itpack_msg">Agora o reconhecimento usa o do sistema do carro. Com o pacote de idioma italiano, o MG4 Voice entende você offline, mesmo sem conexão. O download tem %1$d MB. Baixar agora?</string>
     <string name="h_itpack_yes">Baixar</string>
     <string name="h_itpack_later">Mais tarde</string>
+    <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
+    <string name="h_licenses">Licenças de código aberto</string>
+    <string name="h_licenses_desc">Componentes usados e as suas licenças · código-fonte sob GPL-3.0</string>
 </resources>

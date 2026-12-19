@@ -160,13 +160,16 @@ public final class HomeActivity extends Activity {
 
     private String createdLang;   // lingua con cui la schermata e' stata creata
     private static boolean updateOffered;
+    private boolean itOffered;   // 1.0.0-beta.21: proposta del pacchetto italiano, una per apertura della schermata
 
     /**
      * 1.0.0-beta.8: il pacchetto della lingua ha una versione nuova (per l'italiano: la voce Serena al posto delle
      * voci registrate). Si propone una volta per avvio dell'app; se si rimanda, resta la voce di prima.
      */
     private void offerLangUpdate() {
-        if (updateOffered) return;
+        // 1.0.0-beta.21: la proposta del pacchetto italiano torna a ogni apertura della schermata (itOffered è della
+        // singola schermata), anche se la voce nuova è già stata proposta; le altre proposte restano una per avvio.
+        if (updateOffered && itOffered) return;
         new Thread(() -> {
             com.mg4.voice.svc.Packs.Catalog c = com.mg4.voice.svc.Packs.cachedCatalog(this);
             if (c == null) c = com.mg4.voice.svc.Packs.fetchCatalog(this);
@@ -176,8 +179,8 @@ public final class HomeActivity extends Activity {
             if (p != null && com.mg4.voice.svc.Packs.offerItalianPack(prefs.lang(), com.mg4.voice.svc.Packs.installed(this, id), com.mg4.voice.audio.VoskStt.isBundled(this))) {
                 final long mbIt = Math.max(1, p.size / (1024 * 1024));
                 runOnUiThread(() -> {
-                    if (isFinishing() || updateOffered) return;
-                    updateOffered = true;
+                    if (isFinishing() || itOffered) return;
+                    itOffered = true;
                     com.mg4.voice.svc.Diag.event("pacchetti", "italiano senza pacchetto (riconoscimento di sistema): proposto il download di " + mbIt + " MB");
                     new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                             .setTitle(R.string.h_itpack_title)
@@ -187,11 +190,14 @@ public final class HomeActivity extends Activity {
                                 startActivity(new Intent(this, SetupActivity.class).putExtra("only", "update"));
                             })
                             .setNegativeButton(R.string.h_itpack_later, (d, w) -> com.mg4.voice.svc.Diag.event("pacchetti", "pacchetto italiano: rimandato"))
+                            .setCancelable(false)   // 1.0.0-beta.21: non si chiude toccando fuori (22 proposte senza risposta)
+                            .setOnCancelListener(d -> com.mg4.voice.svc.Diag.event("pacchetti", "pacchetto italiano: finestra chiusa senza scelta"))
+                            .setOnDismissListener(d -> { if (!isFinishing()) return; com.mg4.voice.svc.Diag.event("pacchetti", "pacchetto italiano: schermata chiusa con la proposta aperta"); })
                             .show();
                 });
                 return;
             }
-            if (p == null || !com.mg4.voice.svc.Packs.installed(this, id) || p.version.equals(com.mg4.voice.svc.Packs.installedVersion(this, id))) return;
+            if (updateOffered || p == null || !com.mg4.voice.svc.Packs.installed(this, id) || p.version.equals(com.mg4.voice.svc.Packs.installedVersion(this, id))) return;
             final long mb = p.size / (1024 * 1024);
             runOnUiThread(() -> {
                 if (isFinishing() || updateOffered) return;
@@ -273,6 +279,7 @@ public final class HomeActivity extends Activity {
                 list.addView(tile(toggle(R.string.h_share, R.string.h_share_desc, prefs.shareTraining(), prefs::setShareTraining)));
                 list.addView(tile(action(getString(R.string.h_setup), getString(R.string.h_setup_desc),
                         v -> startActivity(new Intent(this, SetupActivity.class)))));
+                list.addView(tile(action(getString(R.string.h_licenses), getString(R.string.h_licenses_desc), v -> showLicenses())));
                 View un = action(getString(R.string.h_uninstall), getString(R.string.h_uninstall_desc), v -> uninstall());
                 ((TextView) ((LinearLayout) ((LinearLayout) un).getChildAt(0)).getChildAt(0)).setTextColor(RED);
                 LinearLayout ut = tile(un);
@@ -364,6 +371,35 @@ public final class HomeActivity extends Activity {
     }
 
     /** Ripiego: spiegazione, poi la pagina di MG4 Voice nelle impostazioni di Android. */
+    /**
+     * 1.0.0-beta.21: licenze open source. MG4 Voice è sotto GPL-3.0 (eSpeak NG, GPL-3.0, è compilato dentro la
+     * libreria di sherpa-onnx); il testo è assets/licenze.txt, con i testi completi di GPL-3.0, Apache-2.0 e MIT.
+     */
+    private void showLicenses() {
+        StringBuilder sb = new StringBuilder();
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open("licenze.txt"), "UTF-8"))) {
+            char[] buf = new char[8192];
+            for (int n; (n = r.read(buf)) > 0; ) sb.append(buf, 0, n);
+        } catch (Exception e) {
+            com.mg4.voice.svc.Diag.error("licenze", "file non letto: " + e);
+            return;
+        }
+        TextView t = new TextView(this);
+        t.setText(sb.toString());
+        t.setTextSize(15);
+        t.setTextColor(WHITE);
+        t.setTypeface(android.graphics.Typeface.MONOSPACE);
+        t.setTextIsSelectable(false);
+        t.setPadding(dp(24), dp(12), dp(24), dp(12));
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(t);
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.h_licenses)
+                .setView(sv)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
     private void uninstallFallback() {
         new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(R.string.h_uninstall)

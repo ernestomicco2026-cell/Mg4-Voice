@@ -111,4 +111,7 @@
     <string name="h_itpack_msg">Rozpoznawanie korzysta teraz z systemu samochodu. Z pakietem języka włoskiego MG4 Voice rozumie cię offline, także bez połączenia. Pobieranie to %1$d MB. Pobrać teraz?</string>
     <string name="h_itpack_yes">Pobierz</string>
     <string name="h_itpack_later">Później</string>
+    <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
+    <string name="h_licenses">Licencje open source</string>
+    <string name="h_licenses_desc">Użyte komponenty i ich licencje · kod źródłowy na licencji GPL-3.0</string>
 </resources>

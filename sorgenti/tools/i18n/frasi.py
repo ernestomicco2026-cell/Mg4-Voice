@@ -255,6 +255,8 @@ T = [
 ("Prova a dire", "Essayez de dire", "Spróbuj powiedzieć"),
 ("di' grazie per chiudere", "dites merci pour fermer", "powiedz dziękuję, aby zakończyć"),
 ("Parla pure · di' \"grazie\" o \"basta\" per chiudere", "Je vous écoute · dites « merci » ou « c'est tout » pour fermer", "Słucham · powiedz „dziękuję” albo „to wszystko”, aby zakończyć"),
+("La voce non funziona: apri MG4 Voice e scarica il pacchetto italiano", "La voix ne fonctionne pas : ouvrez MG4 Voice et téléchargez le pack italien", "Głos nie działa: otwórz MG4 Voice i pobierz pakiet włoski"),
+("La voce non funziona: apri MG4 Voice per vedere cosa manca", "La voix ne fonctionne pas : ouvrez MG4 Voice pour voir ce qui manque", "Głos nie działa: otwórz MG4 Voice, aby zobaczyć, czego brakuje"),
 ("Clima", "Clim", "Klima"),
 ("Sedile", "Siège", "Fotel"),
 ("Volante", "Volant", "Kierownica"),

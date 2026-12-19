@@ -111,4 +111,7 @@
     <string name="h_itpack_msg">La reconnaissance utilise pour l\'instant celle du système de la voiture. Avec le pack de langue italienne, MG4 Voice vous comprend hors ligne, même sans connexion. Le téléchargement fait %1$d Mo. Le télécharger maintenant ?</string>
     <string name="h_itpack_yes">Télécharger</string>
     <string name="h_itpack_later">Plus tard</string>
+    <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
+    <string name="h_licenses">Licences open source</string>
+    <string name="h_licenses_desc">Composants utilisés et leurs licences · code source sous GPL-3.0</string>
 </resources>

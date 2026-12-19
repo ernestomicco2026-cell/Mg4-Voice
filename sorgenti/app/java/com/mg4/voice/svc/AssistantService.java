@@ -107,6 +107,7 @@ public final class AssistantService extends Service implements OverlayController
 
     public static boolean running() { return instance != null; }
     public static boolean overlayShowing() { AssistantService s = instance; return s != null && s.overlay != null && s.overlay.isShowing(); }
+    private volatile boolean ttsSettled;   // 1.0.0-beta.21: la voce ha finito di provare (pronta o fallita)
     public static boolean ttsReady() { AssistantService s = instance; return s != null && s.ttsItalian; }
     public static String ttsName() { AssistantService s = instance; return s != null && s.tts != null ? s.tts.name() : "-"; }
     public static boolean sttReady() {
@@ -654,6 +655,7 @@ public final class AssistantService extends Service implements OverlayController
 
     /** Voce: Piper offline se inclusa nell'APK, altrimenti (o se fallisce) il TTS di sistema. */
     private void initTts() {
+        ttsSettled = false;   // 1.0.0-beta.21: niente avviso di voce assente mentre la voce carica
         if (PiperTts.isBundled(this) && !skipPiper) {
             Diag.event("tts", "avvio voce Piper (sherpa-onnx)");
             Avvio.mark(this, "voce");   // 1.0.0-beta.18: tolto in onReady/onError (svc.Avvio)
@@ -678,6 +680,7 @@ public final class AssistantService extends Service implements OverlayController
             @Override public void onReady(boolean italianAvailable) {
                 Avvio.unmark(AssistantService.this, "voce");
                 ttsItalian = italianAvailable;
+                ttsSettled = true;
                 Diag.put("motore.voce", tts.name() + (italianAvailable ? " (italiano ok)" : " (italiano ASSENTE)"));
             }
             @Override public void onSpeakStart() { overlay.setState(SphereView.State.SPEAKING); }
@@ -687,6 +690,7 @@ public final class AssistantService extends Service implements OverlayController
                 lastTtsError = m;
                 Diag.error("tts", m);
                 if (piper) useSystemTts();   // ripiego sul TTS di sistema
+                else ttsSettled = true;      // 1.0.0-beta.21: anche il ripiego ha fallito: la voce non c'è
             }
         };
     }
@@ -800,9 +804,17 @@ public final class AssistantService extends Service implements OverlayController
             overlay.setHeard("");
             overlay.setReply("");
             overlay.setHint(conversing ? "Parla pure · di' \"grazie\" o \"basta\" per chiudere" : null);
+            // 1.0.0-beta.21: se nessuna voce funziona (7 auto su 19 il 19/12: TTS di sistema che non parte) la scheda
+            // lo scrive invece di restare muta; nessuna finestra e nessun comando all'auto, solo il testo nella scheda
+            String mute = Packs.muteHint(ttsItalian || !ttsSettled, Packs.offerItalianPack(prefs.lang(), Packs.installed(this, "lang-" + prefs.lang()), VoskStt.isBundled(this)));
+            if (mute != null) {
+                overlay.setHint(mute);
+                Diag.event("tts", "nessuna voce disponibile: avviso nella scheda" + (lastTtsError != null ? " (" + lastTtsError + ")" : ""));
+            }
             startListening();
         });
     }
+
 
     /** Dopo la risposta: in conversazione si riascolta, altrimenti la scheda si chiude da sola. */
     private void afterReply() {

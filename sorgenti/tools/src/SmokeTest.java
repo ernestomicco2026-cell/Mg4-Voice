@@ -264,6 +264,44 @@ public class SmokeTest {
             check(!com.mg4.voice.svc.Packs.offerItalianPack("en", false, false), "pacchetto it b20: proposto in un'altra lingua");
         }
         System.out.println("    beta.20: 10 prove (frasi non capite in chiaro, pacchetto italiano)" + (fails == f20 ? "" : ", errori: " + (fails - f20)));
+
+        // ---- 1.0.0-beta.21: verifica.lingua vera per l'italiano, avviso quando è muta, "steering wheel"
+        int f21 = fails;
+        {
+            String noPack = com.mg4.voice.svc.Packs.italianStatus(false, false, false);
+            check(noPack.startsWith("!") && noPack.contains("voce di sistema") && noPack.contains("Ehi MG"), "verifica.lingua b21: italiano senza pacchetto → \"" + noPack + "\"");
+            check(!noPack.contains("✗"), "verifica.lingua b21: il copione vuole niente ✗");
+            check(com.mg4.voice.svc.Packs.italianStatus(true, true, true).startsWith("✓"), "verifica.lingua b21: pacchetto presente non ✓");
+            check(com.mg4.voice.svc.Packs.italianStatus(false, true, true).contains("dell'APK"), "verifica.lingua b21: build con modello nell'APK");
+            check(com.mg4.voice.svc.Packs.muteHint(true, true) == null, "muta b21: avviso con la voce pronta (o ancora in caricamento)");
+            check(com.mg4.voice.svc.Packs.muteHint(false, true).contains("pacchetto italiano"), "muta b21: avviso senza il pacchetto italiano");
+            check(com.mg4.voice.svc.Packs.muteHint(false, false).contains("cosa manca"), "muta b21: avviso generico");
+            String[] hints = {com.mg4.voice.svc.Packs.muteHint(false, true), com.mg4.voice.svc.Packs.muteHint(false, false)};
+            for (String l : new String[]{"en", "fr", "pl"}) for (String h : hints) {
+                String tsv = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "assets/i18n/" + l + ".tsv")), StandardCharsets.UTF_8);
+                check(tsv.contains(h + "\t"), "muta b21: avviso non tradotto in " + l);
+            }
+            String svc = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/svc/AssistantService.java")), StandardCharsets.UTF_8);
+            check(svc.contains("Packs.muteHint(ttsItalian || !ttsSettled"), "muta b21: avviso anche mentre la voce carica");
+            String[][] sw = {{"steering wheel it", "accendi il volante riscaldato"}, {"steering wheel he that", "accendi il volante riscaldato"},
+                    {"steering wheel heat", "accendi il volante riscaldato"}, {"turn off the steering wheel", "spegni il volante riscaldato"},
+                    {"steering wheel", "volante"}};
+            for (String[] x : sw) {
+                String it = com.mg4.voice.nlu.LangRules.toItalian(x[0], "en");
+                check(x[1].equals(it), "inglese b21: \"" + x[0] + "\" → \"" + it + "\" (atteso \"" + x[1] + "\")");
+            }
+            check(isAction(nlu, com.mg4.voice.nlu.LangRules.toItalian("steering wheel he that", "en"), null), "inglese b21: \"steering wheel he that\" non eseguito");
+            String home = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/ui/HomeActivity.java")), StandardCharsets.UTF_8);
+            check(home.contains(".setCancelable(false)") && home.contains("finestra chiusa senza scelta"), "pacchetto it b21: proposta chiudibile toccando fuori o senza log");
+            String lic = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "assets/licenze.txt")), StandardCharsets.UTF_8);
+            for (String k : new String[]{"GNU General Public License", "eSpeak NG", "ed530aa113046142eb5115cf2fc9157854d0ffe1", "sherpa-onnx 1.13.6",
+                    "Vosk", "JNA", "Kotlin", "ONNX Runtime", "Jenny (Dioco)", "committa", "CC BY-SA 4.0", "Kokoro-82M",
+                    "GNU GENERAL PUBLIC LICENSE", "Version 3, 29 June 2007", "Apache License", "Version 2.0, January 2004", "MIT License", "sorgenti-v"})
+                check(lic.contains(k), "licenze b21: manca \"" + k + "\" in assets/licenze.txt");
+            check(home.contains("showLicenses()") && home.contains("R.string.h_licenses"), "licenze b21: pulsante Licenze assente");
+            check(new java.io.File(app, "../LICENSE").exists(), "licenze b21: manca il file LICENSE (GPL-3.0) nei sorgenti");
+        }
+        System.out.println("    beta.21: 41 prove (verifica.lingua, avviso se muta, steering wheel, proposta, licenze)" + (fails == f21 ? "" : ", errori: " + (fails - f21)));
         int f16 = fails;
         String[][] rt = {
                 {"RadioService.3A111 (1)", "-1,21,26,51", "3A111 (codici da 21 spostati di uno)"},

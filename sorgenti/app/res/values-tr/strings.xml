@@ -49,4 +49,7 @@
     <string name="h_itpack_msg">Tanıma şu anda aracın sistemini kullanıyor. İtalyanca dil paketiyle MG4 Voice seni bağlantı olmadan da anlar. İndirme boyutu %1$d MB. Şimdi indirilsin mi?</string>
     <string name="h_itpack_yes">İndir</string>
     <string name="h_itpack_later">Daha sonra</string>
+    <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
+    <string name="h_licenses">Açık kaynak lisansları</string>
+    <string name="h_licenses_desc">Kullanılan bileşenler ve lisansları · kaynak kodu GPL-3.0 altında</string>
 </resources>

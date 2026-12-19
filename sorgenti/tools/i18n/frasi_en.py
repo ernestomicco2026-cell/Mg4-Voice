@@ -214,6 +214,8 @@ EN = [
     ('Prova a dire', 'Try saying'),
     ("di' grazie per chiudere", 'say thanks to close'),
     ('Parla pure · di\' "grazie" o "basta" per chiudere', 'Go ahead · say "thanks" or "that\'s all" to close'),
+    ('La voce non funziona: apri MG4 Voice e scarica il pacchetto italiano', "The voice isn't working: open MG4 Voice and download the Italian pack"),
+    ('La voce non funziona: apri MG4 Voice per vedere cosa manca', "The voice isn't working: open MG4 Voice to see what is missing"),
     ('Clima', 'Climate'),
     ('Sedile', 'Seat'),
     ('Volante', 'Steering wheel'),

@@ -281,6 +281,8 @@ public final class LangRules {
         en("\\b(heat|warm( up)?) (up )?(my |the )?seat\\b|\\b(turn|switch) on (the |my )?(seat heating|heated seat|seat)\\b|\\bmy (butt|bum|back) is cold\\b", "scalda il sedile");
         en("^(turn|switch) off (the )?(heated steering wheel|steering wheel heating|steering wheel)$|^(turn|switch) (the )?(heated )?steering wheel( heating)? off$", "spegni il volante riscaldato");
         en("\\b(heated steering wheel|steering wheel heating|heat the steering wheel|warm the steering wheel|my hands are cold)\\b", "accendi il volante riscaldato");
+        // 1.0.0-beta.21 (b3ca8306, 17/12): "steering wheel heat/heater" capito come "steering wheel it" / "steering wheel he that"
+        en("^(the )?steering wheel( (heat|heater|heating|hit|it|he|eat|eater|that|hot|warm|on))+$", "accendi il volante riscaldato");
         en("^(turn|switch) off (the )?(front )?fog ?lights?$|^(turn|switch) (the )?fog ?lights? off$", "spegni i fendinebbia");
         en("\\bfog ?lights?\\b", "accendi i fendinebbia");
 

@@ -208,10 +208,28 @@ public final class Packs {
         return "it".equals(lang) && !packInstalled && !modelAvailable;
     }
 
+    /**
+     * 1.0.0-beta.21: verifica.lingua per l'italiano. Prima diceva sempre "✓ voce e modello dell'APK" anche quando
+     * l'APK non li ha più (7 auto su 19 il 19/12: voce di sistema che non parte, niente "Ehi MG"). Funzione pura.
+     */
+    public static String italianStatus(boolean packInstalled, boolean modelAvailable, boolean voiceAvailable) {
+        if (packInstalled) return "✓ italiano · pacchetto presente";
+        if (modelAvailable && voiceAvailable) return "✓ italiano · voce e modello dell'APK";
+        return "! italiano senza pacchetto · " + (voiceAvailable ? "voce Piper" : "voce di sistema") + ", "
+                + (modelAvailable ? "riconoscimento Vosk" : "riconoscimento di sistema, niente Ehi MG");
+    }
+
+    /** 1.0.0-beta.21: testo dell'avviso quando l'assistente è muto, oppure null. Funzione pura (SmokeTest); la usa AssistantService all'apertura della scheda. */
+    public static String muteHint(boolean voiceReady, boolean italianWithoutPack) {
+        if (voiceReady) return null;
+        return italianWithoutPack ? "La voce non funziona: apri MG4 Voice e scarica il pacchetto italiano"
+                : "La voce non funziona: apri MG4 Voice per vedere cosa manca";
+    }
+
     /** verifica.lingua: pacchetto presente e integro. */
     public static String verify(Context c, String lang) {
         try {
-            if ("it".equals(lang)) return installed(c, "lang-it") ? "✓ italiano · pacchetto presente" : "✓ italiano · voce e modello dell'APK";
+            if ("it".equals(lang)) return italianStatus(installed(c, "lang-it"), com.mg4.voice.audio.VoskStt.isBundled(c), com.mg4.voice.audio.PiperTts.isBundled(c));
             String p = check(c, lang);
             if (p == null) return "✓ " + lang + " · pacchetto presente e integro (v" + installedVersion(c, "lang-" + lang) + ")";
             return "✗ " + lang + " · pacchetto " + p;

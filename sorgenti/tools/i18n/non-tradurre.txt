@@ -138,3 +138,9 @@ Prova voce	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo 
 Dici le frasi a voce: controlla cosa capisce, SENZA eseguire i comandi	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
 nessuna risposta	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
 NON avvenuto	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+✓ italiano · pacchetto presente	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+✓ italiano · voce e modello dell'APK	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+! italiano senza pacchetto · 	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+voce Piper	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+voce di sistema	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+riconoscimento di sistema, niente Ehi MG	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
