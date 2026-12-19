@@ -18,7 +18,44 @@ public final class Nlu {
     private static final String A = Vr.ACTION;  // "com.saicmotor.action."
     private static final String E = Vr.EXTRA;   // "com.saicmotor.extra."
 
-    private static Intent act(String shortName) { return new Intent(A + shortName); }
+    private static Intent act(String shortName) {
+        Intent i = new Intent(A + shortName);
+        // 1.0.0-beta.3: il firmware va in NullPointerException se la radio si apre senza questi extra
+        if ("radio.open".equals(shortName)) {
+            i.putExtra(E + "radio_type", "radio_type.fm");
+            i.putExtra(E + "voice_mode", "voice_mode.normal");
+        }
+        return i;
+    }
+
+    /** Comando "chiama" con il numero detto a voce (dopo "Dimmi il numero"). */
+    public static VoiceCommand callNumber(String digits) {
+        Intent i = act("phone.call.num");
+        i.putExtra(E + "phone_contacts_num", digits);
+        return VoiceCommand.action(i, "Chiamo il numero.");
+    }
+
+    /** Numero detto a voce: "tre tre otto 1..." → "3381...". Ignora il resto. */
+    public static String spokenDigits(String s) {
+        StringBuilder b = new StringBuilder();
+        for (String tok : s.toLowerCase().split("[^a-z0-9]+")) {
+            if (tok.matches("\\d+")) { b.append(tok); continue; }
+            switch (tok) {
+                case "zero": b.append('0'); break;
+                case "uno": case "una": b.append('1'); break;
+                case "due": b.append('2'); break;
+                case "tre": b.append('3'); break;
+                case "quattro": b.append('4'); break;
+                case "cinque": b.append('5'); break;
+                case "sei": b.append('6'); break;
+                case "sette": b.append('7'); break;
+                case "otto": b.append('8'); break;
+                case "nove": b.append('9'); break;
+                default: break;
+            }
+        }
+        return b.toString();
+    }
 
     // ---------------------------------------------------------------- correzioni dall'addestramento
 

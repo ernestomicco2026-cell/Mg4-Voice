@@ -232,6 +232,10 @@ public final class WakeWord {
     private void busy(String what) {
         busyStreak++;
         if (busyStreak == 1 || busyStreak % 20 == 0) Diag.error("wake", what + " (tentativo " + busyStreak + ", riprovo)");
+        // 1.0.0-beta.3: dopo qualche tentativo, pausa crescente (fino a 3 s) invece di riprovare a raffica
+        if (busyStreak > 10) {
+            try { Thread.sleep(Math.min(3000L, busyStreak * 100L)); } catch (InterruptedException ignored) {}
+        }
     }
 
     private static String f2(float x) { return String.format(Locale.ROOT, "%.2f", x); }

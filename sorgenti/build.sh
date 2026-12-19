@@ -11,8 +11,8 @@ KEYSTORE="${KEYSTORE:-$ROOT/keys/platform.p12}"
 KEY_PASS="${KEY_PASS:-android}"
 KEY_ALIAS="${KEY_ALIAS:-platform}"
 
-VERSION_CODE=101
-VERSION_NAME=1.0.0-beta.2
+VERSION_CODE=102
+VERSION_NAME=1.0.0-beta.3
 OUT_NAME="MG4-Voice-$VERSION_NAME.apk"
 
 rm -rf "$OUT"

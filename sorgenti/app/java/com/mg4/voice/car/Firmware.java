@@ -53,6 +53,12 @@ public final class Firmware {
     public static boolean isSwi132() { return "SWI132".equals(model()); }
     public static boolean isSwi69() { return "SWI69".equals(model()); }
 
+    /** Sedili e volante riscaldati: solo Luxury/Trophy X-Power (SWI68, SWI133). Modello sconosciuto: si prova. */
+    public static boolean seatsHeated() {
+        String m = model();
+        return m.isEmpty() || "SWI68".equals(m) || "SWI133".equals(m);
+    }
+
     /** Famiglia EH32 (SWI69, SWI132): niente VrSpeechService, comandi tutti dai client "caradapter". */
     public static boolean isEh32() { return isSwi69() || isSwi132() || (model().isEmpty() && Boolean.TRUE.equals(eh32ByApps)); }
 

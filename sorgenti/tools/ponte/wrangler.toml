@@ -1,0 +1,8 @@
+name = "mg4-voice-ponte"
+main = "worker.js"
+compatibility_date = "2024-09-01"
+
+[vars]
+LOG_REPO = "ernestomicco2026-cell/mg4-voice-data"
+TRAIN_REPO = "ernestomicco2026-cell/mg4-voice-data"
+# APP_KEY e GITHUB_TOKEN sono segreti: npx wrangler secret put APP_KEY / GITHUB_TOKEN

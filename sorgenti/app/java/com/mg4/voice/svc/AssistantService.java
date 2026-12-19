@@ -249,6 +249,11 @@ public final class AssistantService extends Service implements OverlayController
         try {
             if (com.mg4.voice.ui.SetupActivity.needed(this)) {
                 if (setupShownThisRun) return;
+                // al massimo una volta al giorno: se esci a metà, non ricompare a ogni accensione
+                String today = new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.ROOT).format(new java.util.Date());
+                android.content.SharedPreferences sdp = getSharedPreferences("mg4voice", MODE_PRIVATE);
+                if (today.equals(sdp.getString("setup_day", ""))) return;
+                sdp.edit().putString("setup_day", today).apply();
                 setupShownThisRun = true;
                 startActivity(new Intent(this, com.mg4.voice.ui.SetupActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 return;
@@ -593,9 +598,14 @@ public final class AssistantService extends Service implements OverlayController
                     break;
                 }
                 try {
+                    if ((cmd.op.startsWith("seat") || cmd.op.startsWith("wheel")) && !com.mg4.voice.car.Firmware.seatsHeated()) {
+                        r.ok = false; r.reply = "Su questa auto i sedili e il volante riscaldati non ci sono.";
+                        break;
+                    }
                     String res = car.run(cmd.op, cmd.arg);
                     if ("call.name".equals(cmd.op)) {
                         if (res == null || !res.startsWith("num:")) {
+                            pendingNumberUntil = System.currentTimeMillis() + 60_000;
                             r.ok = false; r.reply = "Non trovo " + cmd.arg + " in rubrica. Dimmi il numero.";
                             break;
                         }
@@ -644,9 +654,15 @@ public final class AssistantService extends Service implements OverlayController
     }
 
     /** Interpreta ed esegue una frase (da voce, comando rapido o testo). */
+    /** Dopo "Dimmi il numero" (contatto non in rubrica): fino a questo istante un numero detto a voce chiama. */
+    private volatile long pendingNumberUntil;
+
     private void handle(final String text) {
         overlay.setState(SphereView.State.THINKING);
-        final VoiceCommand cmd = nlu.parse(text, convCtx);
+        final String spokenNum = com.mg4.voice.nlu.Nlu.spokenDigits(text);
+        final boolean numberFollowUp = pendingNumberUntil > System.currentTimeMillis() && spokenNum.length() >= 6;
+        pendingNumberUntil = 0;
+        final VoiceCommand cmd = numberFollowUp ? com.mg4.voice.nlu.Nlu.callNumber(spokenNum) : nlu.parse(text, convCtx);
         final boolean question = com.mg4.voice.nlu.Nlu.lastWasQuestion;
         if (cmd.kind != VoiceCommand.Kind.UNKNOWN) {
             String tg = com.mg4.voice.nlu.Nlu.contextOf(cmd);
