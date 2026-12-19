@@ -151,7 +151,7 @@ Anche solo **2 €** sono un aiuto prezioso per continuare a sviluppare e provar
 
 ### Licenza
 MG4 Voice è software libero sotto **GPL-3.0** (perché la voce usa eSpeak NG, che è GPL). I sorgenti di ogni versione
-sono nella cartella [`sorgenti/`](sorgenti/) e nelle etichette `sorgenti-v<versione>`. Componenti, voci e licenze:
+sono nella cartella [`sorgenti/`](sorgenti/); il commit di ogni versione è in [`LICENZE.md`](LICENZE.md). Componenti, voci e licenze:
 [`LICENZE.md`](LICENZE.md).
 
 ### Versioni
@@ -363,7 +363,7 @@ Even just **€2** is a great help to keep developing and testing new versions i
 
 ### License
 MG4 Voice is free software under **GPL-3.0** (because the voice uses eSpeak NG, which is GPL). The source code of
-every version is in the [`sorgenti/`](sorgenti/) folder and in the `sorgenti-v<version>` tags. Components, voices and
+every version is in the [`sorgenti/`](sorgenti/) folder; the commit of every version is listed in [`LICENZE.md`](LICENZE.md). Components, voices and
 licenses: [`LICENZE.md`](LICENZE.md).
 
 ### Changelog
