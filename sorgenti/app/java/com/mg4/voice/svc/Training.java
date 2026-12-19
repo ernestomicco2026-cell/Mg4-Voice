@@ -227,6 +227,14 @@ public final class Training {
         Diag.event("addestramento", "dimenticato: \"" + heard + "\"");
     }
 
+    /** 1.0.0-beta.8: cancella tutte le frasi imparate (le correzioni), non i sinonimi ne' la taratura. */
+    public static void clearCorrections(Context c) {
+        int n = corrections(c).size();
+        sp(c).edit().putString("corr", "{}").apply();
+        load(c);
+        Diag.event("addestramento", "cancellate tutte le frasi imparate (" + n + ")");
+    }
+
     public static void addCorrection(Context c, String heard, String meant) {
         Map<String, String> m = corrections(c);
         m.put(Nlu.normalizeForMatch(heard), meant);
@@ -272,6 +280,21 @@ public final class Training {
 
     // ---------------------------------------------------------------- misura del microfono
 
+    /**
+     * 1.0.0-beta.7: il microfono registra davvero? Prova di 1 s; se arrivano solo zeri (o non si apre) si riafferma
+     * il focus vocale, si aspetta e si riprova, fino a 3 volte. null = pronto, altrimenti il motivo.
+     */
+    public static String micReady() {
+        for (int i = 0; i < 3; i++) {
+            int[] m = measure(1000);
+            if (m[1] > 0) return null;
+            com.mg4.voice.svc.AssistantService.reassertFocusNow("configurazione: microfono a zero");
+            Diag.event("configurazione", "microfono a zero (tentativo " + (i + 1) + " di 3): " + com.mg4.voice.audio.Mic.holders());
+            try { Thread.sleep(2500); } catch (InterruptedException e) { return "interrotto"; }
+        }
+        return "microfono occupato (" + com.mg4.voice.audio.Mic.holders() + ")";
+    }
+
     /** Registra per ms millisecondi (sorgente MIC): {mediana dei picchi ogni 100 ms, massimo, 90° percentile}. */
     public static int[] measure(long ms) {
         AudioRecord r = null;
@@ -279,10 +302,10 @@ public final class Training {
         int max = 0;
         try {
             int min = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
-            r = new AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT, Math.max(min, 6400));
-            if (r.getState() != AudioRecord.STATE_INITIALIZED) return new int[]{0, 0, 0};
-            r.startRecording();
+            // 1.0.0-beta.7: come l'ascolto vero, MIC e se occupato le altre sorgenti (prima solo MIC: con il microfono
+            // tenuto dall'assistente originale la misura dava 0 e la configurazione segnava "voce 0, picco 0")
+            r = com.mg4.voice.audio.Mic.openStarted(Math.max(min, 6400), "misura", true);
+            if (r == null) return new int[]{0, 0, 0};
             short[] b = new short[1600];
             long end = System.currentTimeMillis() + ms;
             while (System.currentTimeMillis() < end) {

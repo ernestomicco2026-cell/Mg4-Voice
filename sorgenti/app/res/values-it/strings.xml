@@ -41,11 +41,13 @@
     <string name="h_status_on">Pronto · %1$s · voce %2$s</string>
     <string name="h_status_off">Assistente spento</string>
     <string name="h_active">Assistente attivo</string>
-    <string name="h_active_desc">Il tasto vocale al volante e «Ehi MG» aprono MG4 Voice.</string>
+    <string name="h_active_desc">Il tasto vocale al volante e «Ehi MG» aprono MG4 Voice al posto dell\'assistente originale. Spegnilo prima di disinstallare per riavere l\'originale.</string>
     <string name="h_wake">«Ehi MG»</string>
     <string name="h_wake_desc">Ascolta in sottofondo solo questa frase, offline.</string>
     <string name="h_conv">Conversazione</string>
     <string name="h_conv_desc">Dopo la risposta continua ad ascoltare. Chiudi con «grazie».</string>
+    <string name="h_duck">Abbassa radio e musica mentre parlo</string>
+    <string name="h_duck_desc">Durante la conversazione il volume si abbassa e poi torna com\'era.</string>
     <string name="h_rhd">Guida a destra</string>
     <string name="h_rhd_desc">La sfera compare sul lato destro.</string>
     <string name="h_share">Contribuisci all\'allenamento</string>

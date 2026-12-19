@@ -43,6 +43,13 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class SettingsActivity extends Activity implements GuidedCheck.Host {
 
+    /** 1.0.0-beta.8: risorse e scritte nella lingua scelta per l'assistente (non quella del sistema). */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        com.mg4.voice.i18n.Tr.init(base);
+        super.attachBaseContext(com.mg4.voice.i18n.Tr.wrap(base));
+    }
+
     private static final int C_BG1 = 0xFF0B0E1A, C_BG2 = 0xFF1A1033, C_TXT = 0xFFFFFFFF, C_SUB = 0xA6FFFFFF,
             C_OK = 0xFF34D399, C_KO = 0xFFFF5470, C_RUN = 0xFF2BD9FE, C_SKIP = 0xFFB0B8C4;
 
@@ -72,6 +79,7 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
         procs = new Procedures(this, check.vr()).all(check.steps());
         steps = procs.get(0).steps;
         setContentView(buildUi());
+        com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
         ensurePermissions();
         startAssistant();
         refreshStatus();
@@ -126,7 +134,7 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
                 }));
         card.addView(divider());
         card.addView(makeSwitch("Blocca l'assistente originale",
-                "Il tasto al volante apre il nostro e il microfono resta libero. Spegnilo per tornare all'originale.",
+                "Disattiva l'assistente originale: il tasto al volante apre il nostro e il microfono resta libero. Spegnilo per tornare all'originale (da fare anche PRIMA di disinstallare MG4 Voice).",
                 prefs.suppressOriginal(), on -> {
                     prefs.setSuppressOriginal(on);
                     applyPrefs();
@@ -145,6 +153,16 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
                 "Dopo la risposta continua ad ascoltare. Si chiude con \"grazie\" / \"basta\" o dopo 6 secondi di silenzio.",
                 com.mg4.voice.svc.Training.conversation, on -> com.mg4.voice.svc.Training.setConversation(this, on)));
         card.addView(divider());
+        card.addView(makeSwitch("Abbassa radio e musica mentre parlo",
+                "Durante la conversazione chiede agli altri audio di abbassarsi e porta il volume media al 35%; a fine conversazione lo rimette com'era.",
+                prefs.duckVolume(), on -> prefs.setDuckVolume(on)));
+        card.addView(divider());
+        if (com.mg4.voice.audio.KwsWake.available(this)) {
+            card.addView(makeSwitch("\"Ehi MG\" con sherpa-onnx (in prova)",
+                    "Metodo alternativo per la parola di attivazione. Spento = metodo normale. Provalo e confronta: i numeri sono nel log (wake.taratura).",
+                    prefs.wakeKws(), on -> prefs.setWakeKws(on)));
+            card.addView(divider());
+        }
         card.addView(makeSwitch("Impara da ogni sessione",
                 "Se non capisce e tu ripeti, si ricorda come ti ha sentito la prima volta. \"No, hai capito male\" lo fa dimenticare.",
                 com.mg4.voice.svc.Training.autoLearn, on -> com.mg4.voice.svc.Training.setAutoLearn(this, on)));
@@ -163,13 +181,14 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
         btns.setPadding(0, dp(6), 0, 0);
         btns.addView(pillButton("Prova l'assistente", 0x552BD9FE, v -> startSvcForce(
                 new Intent(this, AssistantService.class).setAction(AssistantService.ACTION_OPEN).putExtra("conv", true))));
-        btns.addView(pillButton("Voce: " + voiceLabel(prefs.voice()), 0x552BD9FE,
-                v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "voice"))));
+        btns.addView(pillButton("Lingua e voce: " + com.mg4.voice.svc.Packs.voiceNameFor(prefs.lang()), 0x552BD9FE,
+                v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "lang"))));
         btns.addView(pillButton("Configurazione iniziale", 0x552BD9FE, v -> startActivity(new Intent(this, SetupActivity.class))));
         btns.addView(pillButton("Aggiornamenti · " + com.mg4.voice.svc.Updater.currentVersion(this), 0x558E5CFF, v -> updateDialog()));
         btns.addView(pillButton("Elenco dei comandi", 0x552BD9FE,
                 v -> startActivity(new Intent(this, CommandsActivity.class))));
         btns.addView(pillButton("Sinonimi", 0x552BD9FE, v -> synonymsDialog()));
+        btns.addView(pillButton("Frasi imparate", 0x552BD9FE, v -> UserDialogs.learned(this)));
         btns.addView(pillButton("Test di tutte le funzioni auto", 0x558E5CFF,
                 v -> startActivity(new Intent(this, DiagActivity.class))));
         btns.addView(pillButton("Salva e invia il log", 0x33FFFFFF, v -> exec.execute(() -> {
@@ -378,7 +397,7 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
         final CountDownLatch done = new CountDownLatch(1);
         final AtomicReference<Boolean> res = new AtomicReference<>();
         main.post(() -> {
-            AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            AlertDialog d = new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle(title).setMessage(question)
                     .setPositiveButton("Sì", (x, w) -> { res.set(true); done.countDown(); })
                     .setNegativeButton("No", (x, w) -> { res.set(false); done.countDown(); })
@@ -394,7 +413,7 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
     public void prompt(String title, String text) {
         main.post(() -> {
             if (promptDialog != null) promptDialog.dismiss();
-            promptDialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            promptDialog = new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle(title).setMessage(text).setCancelable(false)
                     .setNegativeButton("Annulla", (x, w) -> cancel = true).create();
             promptDialog.show();
@@ -487,7 +506,7 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
     private void synonymsDialog() { UserDialogs.synonyms(this); }
 
     private void toastDialog(String title, String msg) {
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(title).setMessage(msg).setPositiveButton("OK", null).show();
     }
 

@@ -33,6 +33,16 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *    quell'audio passa al riconoscimento del comando.
  *
  * Ogni thread ha il suo flag di stop (correzione del thread "orfano" del 21/10).
+ *
+ * 1.0.0-beta.6 (log 29-30/10): parlando davvero tra "ciao" ed "MG" c'e' una piccola pausa, Vosk chiude il risultato
+ * e la frase arriva divisa ("ciao" | "emmegi"); prima era scartata come "pezzi di frase". Ora:
+ *  a) i pezzi si uniscono con i tempi delle parole: "ciao"/"ehi" seguito da "emmegi" entro 1,2 s = frase intera;
+ *  b) si guardano anche i risultati parziali (con i tempi delle parole), cosi' la frase si riconosce prima che
+ *     Vosk la divida (vosk-android 0.3.47 non permette di allungare il silenzio che chiude un risultato);
+ *  c) davanti alla frase puo' esserci un altro pezzo della frase stessa ("emmegi ciao emmegi", "ciao ciao emmegi")
+ *     oppure una pausa di almeno 0,6 s: non e' piu' "parlato prima";
+ *  d) nel log, per ogni frase scartata, la sequenza dei risultati con i tempi delle parole.
+ * La verifica con il riconoscimento completo resta uguale.
  */
 public final class WakeWord {
 
@@ -41,10 +51,48 @@ public final class WakeWord {
 
     private static final int RATE = 16000;
     private static final int RING = 16000 * 12;            // ultimi 12 s di audio (gia' con il guadagno)
-    static final String[] PHRASES = {"ehi emmegi", "ciao emmegi"};
+    /*
+     * 1.0.0-beta.8: frasi, pezzi e verifica per lingua. In francese e polacco "MG" si dice in due parole del
+     * vocabolario di Vosk ("m g", "m gi") o con una parola che suona uguale ("angie"): i pezzi si uniscono in
+     * un'unica parola "emmegi" (words()), cosi' la decisione resta quella italiana. Prove con voci sintetiche
+     * (7/11): francese "hé m g" / "salut m g" riconosciute con confidenza 0,8-1,0; polacco "hej angie" / "cześć angie".
+     */
+    static String[] PHRASES = {"ehi emmegi", "ciao emmegi"};
     /** Come suona la frase vera nel riconoscimento completo (senza spazi): per la verifica. */
-    private static final String[] SOUNDS = {"ehiemmegi", "eiemmegi", "emmegi", "ciaoemmegi", "ciaomg", "eimg", "heiemmegi", "ehimg"};
-    private static final String TOKENS = "(^| )(mg|meg|emmegi|emme|magi|magia|amg|emg|emmeg)( |$)";
+    private static String[] SOUNDS = {"ehiemmegi", "eiemmegi", "emmegi", "ciaoemmegi", "ciaomg", "eimg", "heiemmegi", "ehimg"};
+    private static String TOKENS = "(^| )(mg|meg|emmegi|emme|magi|magia|amg|emg|emmeg)( |$)";
+    /** Sequenze di parole che valgono "MG" (francese, polacco). */
+    private static String[][] MG_SEQS = {};
+
+    /** Imposta frasi e pezzi per la lingua scelta (all'avvio dell'ascolto). */
+    static void configure(String lang) {
+        if ("fr".equals(lang)) {
+            PHRASES = new String[]{"hé m g", "salut m g", "hey m g"};
+            PREFIXES = new String[]{"hé", "hey", "salut"};
+            MG_SEQS = new String[][]{{"m", "g"}};
+            SOUNDS = new String[]{"hémg", "hemg", "heymg", "salutmg", "etmg", "emg", "etjaimeg"};
+            TOKENS = "(^| )(m g|mg|aime g|j'aime g|l'aime|homme g|gamme g|mjc|m j|j m g)( |$)";
+        } else if ("pl".equals(lang)) {
+            PHRASES = new String[]{"hej angie", "cześć angie", "hej m gi", "cześć m gi", "hej em gi"};
+            PREFIXES = new String[]{"hej", "hey", "cześć"};
+            MG_SEQS = new String[][]{{"angie"}, {"m", "gi"}, {"em", "gi"}};
+            SOUNDS = new String[]{"hejangie", "cześćangie", "hejemgi", "angie", "emgi", "nemgie"};
+            TOKENS = "(^| )(angie|m gi|em gi|m g|mg|em gie|emgie)( |$)";
+        } else {
+            PHRASES = new String[]{"ehi emmegi", "ciao emmegi"};
+            PREFIXES = new String[]{"ehi", "ciao"};
+            MG_SEQS = new String[][]{};
+            SOUNDS = new String[]{"ehiemmegi", "eiemmegi", "emmegi", "ciaoemmegi", "ciaomg", "eimg", "heiemmegi", "ehimg"};
+            TOKENS = "(^| )(mg|meg|emmegi|emme|magi|magia|amg|emg|emmeg)( |$)";
+        }
+    }
+
+    /** Il risultato parziale contiene la parte "MG" (per decidere sul parziale). */
+    private static boolean partialHasMg(String pj) {
+        if (pj.contains(MG)) return true;
+        for (String[] q : MG_SEQS) if (pj.contains(String.join(" ", q))) return true;
+        return false;
+    }
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private volatile Thread worker;
@@ -101,8 +149,10 @@ public final class WakeWord {
         Recognizer rz = null;
         boolean started = false;
         try {
+            configure(com.mg4.voice.i18n.Tr.lang());   // 1.0.0-beta.8: frasi della lingua scelta
             rz = new Recognizer(model, RATE, grammar());
             rz.setWords(true);
+            rz.setPartialWords(true);   // 1.0.0-beta.6: tempi delle parole anche nei risultati parziali
             if (stop.get()) return;
             int min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
             // 0.8.4: MIC e, se occupato, le altre sorgenti; nel log chi lo tiene (Mic)
@@ -111,6 +161,7 @@ public final class WakeWord {
             if (busyStreak > 0) Diag.event("wake", "microfono di nuovo libero dopo " + busyStreak + " tentativi");
             busyStreak = 0;
             started = true;
+            publishStats("Vosk (grammatica)");
             Diag.event("wake", "in ascolto di \"Ehi MG\" / \"Hey MG\" / \"Ciao MG\" (confidenza "
                     + f2(Training.wakeConf) + ", verifica " + f2(verifyThreshold()) + ")");
             short[] buf = new short[RATE / 10];
@@ -120,6 +171,8 @@ public final class WakeWord {
             long lastNoiseObs = System.currentTimeMillis();
             long total = 0;              // campioni dati al riconoscitore dall'inizio
             Agc agc = new Agc();
+            List<W> hist = new ArrayList<>();   // parole dei risultati finali degli ultimi secondi
+            String lastPartial = "";
             while (!stop.get()) {
                 int n = rec.read(buf, 0, buf.length);
                 if (n <= 0) continue;
@@ -137,10 +190,40 @@ public final class WakeWord {
                 for (int i = 0; i < n; i++) { ring[(int) ((total + i) % RING)] = buf[i]; pk = Math.max(pk, Math.abs(buf[i])); }
                 peaks[(int) ((total / buf.length) % peaks.length)] = pk;
                 total += n;
-                if (!rz.acceptWaveForm(buf, n)) continue;   // solo risultati finali
-                Verdict v = judge(rz.getResult(), Training.wakeConf);
-                if (v == null) continue;                     // solo [unk]: parlato qualsiasi, ignorato
-                if (!v.ok) { Diag.event("wake", "scartata: " + v.why); continue; }
+                double nowSec = (double) total / RATE;
+                Verdict v;
+                if (rz.acceptWaveForm(buf, n)) {
+                    // risultato finale: si aggiunge alla storia e si decide sulla storia intera
+                    List<W> fin = words(rz.getResult(), "result");
+                    lastPartial = "";
+                    if (fin.isEmpty()) continue;
+                    trim(hist, nowSec);
+                    hist.addAll(fin);
+                    v = decide(hist, Training.wakeConf, false);
+                    if (v == null) continue;                  // solo [unk]: parlato qualsiasi, ignorato
+                    if (!v.ok) {
+                        if (hasPiece(fin)) {
+                            count(v.why);
+                            Diag.event("wake", "scartata: " + v.why + " · risultati: " + describe(hist));
+                            saveClip(ring, total, hist, "scartata");
+                        }
+                        continue;
+                    }
+                } else {
+                    // risultato parziale: conta solo una frase intera e valida (si scarta dopo, sul finale)
+                    String pj = rz.getPartialResult();
+                    if (pj == null || pj.equals(lastPartial) || !partialHasMg(pj)) continue;
+                    lastPartial = pj;
+                    List<W> part = words(pj, "partial_result");
+                    if (part.isEmpty()) continue;
+                    trim(hist, nowSec);
+                    List<W> all = new ArrayList<>(hist);
+                    all.addAll(part);
+                    v = decide(all, Training.wakeConf, true);
+                    if (v == null || !v.ok) continue;
+                    v.why += " · dal risultato parziale";
+                    v.fromPartial = true;
+                }
                 if (System.currentTimeMillis() - lastTriggerMs < 2500) continue;
 
                 // ---- verifica con il riconoscimento completo sul pezzo della frase
@@ -149,17 +232,24 @@ public final class WakeWord {
                 String heard = b > a ? freeText(model, ring, a, b) : "";
                 float score = soundScore(heard);
                 float th = verifyThreshold();
+                if (score < th && v.fromPartial) continue;   // si decide sul risultato finale
                 if (score < th) {
                     lastRejectMs = System.currentTimeMillis();
+                    count("verifica");
                     Diag.event("wake", "scartata dalla verifica: sentito \"" + heard + "\" · somiglianza " + f2(score)
-                            + " sotto " + f2(th) + " (" + v.why + ")");
+                            + " sotto " + f2(th) + " (" + v.why + ") · risultati: " + describe(hist));
+                    saveClip(ring, total, hist, "verifica");
+                    hist.clear();
                     continue;
                 }
                 lastTriggerMs = System.currentTimeMillis();
+                count(null);
                 lastHitConf = v.minConf;
                 lastHitScore = score;
                 Diag.event("wake", "parola di attivazione: \"" + v.phrase + "\" (" + v.why + " · verifica \"" + heard
-                        + "\" " + f2(score) + ")");
+                        + "\" " + f2(score) + ") · risultati: " + describe(hist));
+                saveClip(ring, total, hist, "ok");
+                hist.clear();
 
                 // ---- comando detto di fila: si registra finche' non smetti di parlare (0,7 s di quiete, max 4 s)
                 int floor = Integer.MAX_VALUE;
@@ -198,7 +288,60 @@ public final class WakeWord {
         }
     }
 
+    // ---- 1.0.0-beta.6: audio dei tentativi di attivazione per il banco di prova (solo con "Contribuisci")
+    private static final int MAX_CLIPS_PER_DAY = 30;
+    private static String clipDay = "";
+    private static int clipsToday;
+
+    /**
+     * Invia in Allenamenti/ l'audio (dopo il guadagno, come lo sente Vosk) dal primo pezzo della frase meno 0,6 s
+     * fino ad adesso, al massimo 4 s: wake-HHmmss-esito.wav. Al massimo 30 al giorno.
+     */
+    private static void saveClip(short[] ring, long total, List<W> hist, String esito) {
+        try {
+            String day = new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new java.util.Date());
+            if (!day.equals(clipDay)) { clipDay = day; clipsToday = 0; }
+            if (clipsToday >= MAX_CLIPS_PER_DAY) return;
+            double first = -1;
+            for (W x : hist) if (isPiece(x.w)) { first = x.s; break; }
+            if (first < 0) return;
+            long from = Math.max(Math.max(0, total - RING + 1), Math.max(total - RATE * 5L, (long) ((first - 0.6) * RATE)));
+            int len = (int) (total - from);
+            if (len < RATE / 4) return;
+            byte[] pcm = new byte[len * 2];
+            for (int i = 0; i < len; i++) {
+                short v = ring[(int) ((from + i) % RING)];
+                pcm[2 * i] = (byte) v; pcm[2 * i + 1] = (byte) (v >> 8);
+            }
+            clipsToday++;
+            String name = "wake-" + new java.text.SimpleDateFormat("HHmmss", Locale.ROOT).format(new java.util.Date()) + "-" + esito + ".wav";
+            com.mg4.voice.svc.LogUploader.uploadTo(com.mg4.voice.svc.TrainingLog.FOLDER, name, Recordings.wav(pcm));
+        } catch (Throwable ignored) {}
+    }
+
     private static float verifyThreshold() { return trainingMode ? 0.30f : Training.wakeVerify; }
+
+    // ---- 1.0.0-beta.8: diagnostica wake.taratura (metodo, soglie, attivazioni e scarti per motivo, da questo avvio)
+    private static final java.util.Map<String, Integer> STATS = new java.util.LinkedHashMap<>();
+    private static int hits;
+
+    static synchronized void count(String why) {
+        if (why == null) { hits++; }
+        else {
+            String k = why.contains("pezzi di frase") ? "pezzi di frase" : why.contains("parlato prima") ? "parlato prima"
+                    : why.contains("sotto") && why.contains("confidenza") ? "confidenza bassa" : why.contains("verifica") ? "verifica" : "altro";
+            STATS.put(k, (STATS.containsKey(k) ? STATS.get(k) : 0) + 1);
+        }
+        publishStats("Vosk (grammatica)");
+    }
+
+    static synchronized void publishStats(String method) {
+        StringBuilder sb = new StringBuilder();
+        for (java.util.Map.Entry<String, Integer> e : STATS.entrySet()) sb.append(sb.length() > 0 ? ", " : "").append(e.getKey()).append(' ').append(e.getValue());
+        Diag.put("wake.taratura", "metodo " + method + " · confidenza " + f2(Training.wakeConf) + " · verifica " + f2(verifyThreshold())
+                + " · pausa max " + String.format(Locale.ROOT, "%.1f", MAX_GAP) + " s · attivazioni " + hits
+                + " · scarti " + (sb.length() == 0 ? "0" : sb.toString()));
+    }
 
     /** Riascolta un pezzo di audio con il riconoscimento completo (vocabolario intero). */
     private static String freeText(Model model, short[] ring, long a, long b) {
@@ -223,6 +366,8 @@ public final class WakeWord {
         if (h.isEmpty()) return 0f;
         if (java.util.regex.Pattern.compile(TOKENS).matcher(h).find()) return 1f;
         String s = h.replace(" ", "");
+        // 1.0.0-beta.6: senza una "m" o una "g" manca proprio la parte "MG" (banco di prova: "ehi" da solo dava 0,60)
+        if (s.indexOf('m') < 0 && s.indexOf('g') < 0) return 0f;
         float best = 0f;
         for (String t : SOUNDS) best = Math.max(best, (float) com.mg4.voice.nlu.Nlu.similarity(s, t));
         return best;
@@ -247,55 +392,148 @@ public final class WakeWord {
         public boolean ok;
         public String phrase = "", why = "";
         public float minConf;
+        /** Trovata in un risultato parziale (i tempi della fine possono ancora cambiare). */
+        public boolean fromPartial;
         /** Inizio della prima parola e fine dell'ultima parola della frase, in secondi dall'inizio dell'ascolto. */
         public double startSec, endSec;
     }
 
-    /**
-     * Decide se un risultato finale di Vosk (JSON con "result": [{word, conf, start, end}...] e "text") contiene
-     * la frase di attivazione all'inizio e con confidenza >= soglia. null = solo parlato qualsiasi.
-     */
-    public static Verdict judge(String json, float threshold) {
-        try {
-            JSONObject o = new JSONObject(json);
-            String text = o.optString("text", "").trim();
-            if (text.isEmpty() || text.replace("[unk]", "").trim().isEmpty()) return null;
-            JSONArray r = o.optJSONArray("result");
-            if (r == null) return null;
-            List<String> words = new ArrayList<>();
-            for (int i = 0; i < r.length(); i++) words.add(r.getJSONObject(i).optString("word", ""));
-            for (String p : PHRASES) {
-                String[] pw = p.split(" ");
-                int at = indexOf(words, pw);
-                if (at < 0) continue;
-                Verdict v = new Verdict();
-                v.phrase = p;
-                float mc = 1f;
-                for (int k = 0; k < pw.length; k++) mc = Math.min(mc, (float) r.getJSONObject(at + k).optDouble("conf", 1.0));
-                v.minConf = mc;
-                v.startSec = r.getJSONObject(at).optDouble("start", 0);
-                v.endSec = r.getJSONObject(at + pw.length - 1).optDouble("end", 0);
-                String c = "confidenza " + f2(mc);
-                if (at > 0) { v.why = "\"" + text + "\": c'era parlato prima della frase · " + c; return v; }
-                if (mc < threshold) { v.why = "\"" + text + "\": " + c + " sotto " + f2(threshold); return v; }
-                v.ok = true;
-                v.why = c;
-                return v;
-            }
-            Verdict none = new Verdict();
-            none.why = "\"" + text + "\": pezzi di frase, non la frase intera";
-            return none;
-        } catch (Exception e) {
-            return null;
-        }
+    /** Una parola di Vosk con i suoi tempi (secondi dall'inizio dell'ascolto) e la confidenza. */
+    static final class W {
+        final String w; final double s, e; final float c;
+        W(String w, double s, double e, float c) { this.w = w; this.s = s; this.e = e; this.c = c; }
     }
 
-    private static int indexOf(List<String> words, String[] p) {
-        outer:
-        for (int i = 0; i + p.length <= words.size(); i++) {
-            for (int k = 0; k < p.length; k++) if (!p[k].equals(words.get(i + k))) continue outer;
-            return i;
+    static String[] PREFIXES = {"ehi", "ciao"};
+    static final String MG = "emmegi";
+    /**
+     * Pausa massima tra "ciao"/"ehi" ed "emmegi" (s). 1.0.0-beta.8: da 1,2 a 3 s (log SWI68: "ehi" ... 1,35-2 s ...
+     * "emmegi" scartati come pezzi di frase). Tra i due pezzi non deve esserci altro parlato (longUnkBetween).
+     */
+    static final double MAX_GAP = 3.0;
+    /** Pausa che separa la frase da un parlato precedente (s). */
+    static final double PAUSE_BEFORE = 0.6;
+
+    private static boolean isPrefix(String w) { for (String p : PREFIXES) if (p.equals(w)) return true; return false; }
+    private static boolean isPiece(String w) { return isPrefix(w) || MG.equals(w); }
+
+    private static boolean hasPiece(List<W> l) { for (W x : l) if (isPiece(x.w)) return true; return false; }
+
+    /** Tiene solo le parole degli ultimi 5 secondi (1.0.0-beta.8: erano 4, con la pausa fino a 3 s non bastavano). */
+    private static void trim(List<W> h, double nowSec) {
+        while (!h.isEmpty() && h.get(0).e < nowSec - 5.0) h.remove(0);
+    }
+
+    static List<W> words(String json, String key) {
+        List<W> l = new ArrayList<>();
+        try {
+            JSONArray r = new JSONObject(json).optJSONArray(key);
+            if (r == null) return l;
+            for (int i = 0; i < r.length(); i++) {
+                JSONObject o = r.getJSONObject(i);
+                l.add(new W(o.optString("word", ""), o.optDouble("start", 0), o.optDouble("end", 0), (float) o.optDouble("conf", 1.0)));
+            }
+        } catch (Exception ignored) {}
+        return mergeMg(l);
+    }
+
+    /** 1.0.0-beta.8: "m" + "g" (francese), "angie" / "m" + "gi" (polacco) diventano un'unica parola "emmegi". */
+    private static List<W> mergeMg(List<W> l) {
+        if (MG_SEQS.length == 0 || l.isEmpty()) return l;
+        List<W> out = new ArrayList<>();
+        for (int i = 0; i < l.size(); i++) {
+            boolean merged = false;
+            for (String[] q : MG_SEQS) {
+                if (i + q.length > l.size()) continue;
+                boolean ok = true;
+                for (int k = 0; k < q.length; k++) if (!q[k].equals(l.get(i + k).w)) { ok = false; break; }
+                // le parole devono essere attaccate (pausa < 0,4 s)
+                for (int k = 1; ok && k < q.length; k++) if (l.get(i + k).s - l.get(i + k - 1).e > 0.4) ok = false;
+                if (!ok) continue;
+                float c = 1f;
+                for (int k = 0; k < q.length; k++) c = Math.min(c, l.get(i + k).c);
+                out.add(new W(MG, l.get(i).s, l.get(i + q.length - 1).e, c));
+                i += q.length - 1;
+                merged = true;
+                break;
+            }
+            if (!merged) out.add(l.get(i));
         }
-        return -1;
+        return out;
+    }
+
+    /** "[ciao 0,51–0,90 c1,00] [emmegi 1,89–2,94 c1,00] (pausa 0,99 s)" per il log. */
+    static String describe(List<W> h) {
+        StringBuilder sb = new StringBuilder();
+        W prev = null;
+        for (W x : h) {
+            if (prev != null && x.s - prev.e >= 0.15) sb.append(String.format(Locale.ROOT, "(pausa %.2f s) ", x.s - prev.e));
+            sb.append(String.format(Locale.ROOT, "[%s %.2f-%.2f c%.2f] ", x.w, x.s, x.e, x.c));
+            prev = x;
+        }
+        return sb.toString().trim();
+    }
+
+    /**
+     * Decide sulle parole recenti (risultati finali uniti e, se c'e', il parziale in corso).
+     * null = solo parlato qualsiasi ([unk]); ok = frase trovata e valida; altrimenti why spiega lo scarto.
+     */
+    static Verdict decide(List<W> h, float threshold, boolean partial) {
+        List<W> real = new ArrayList<>();
+        for (W x : h) if (!"[unk]".equals(x.w)) real.add(x);
+        if (real.isEmpty()) return null;
+        String text = text(h);
+        Verdict best = null;
+        // 1) "ciao"/"ehi" + "emmegi", anche in due risultati diversi
+        for (int i = 0; i + 1 < real.size(); i++) {
+            W a = real.get(i), b = real.get(i + 1);
+            if (!isPrefix(a.w) || !MG.equals(b.w)) continue;
+            double gap = b.s - a.e;
+            if (gap > MAX_GAP || gap < -0.05) continue;
+            if (longUnkBetween(h, a.e, b.s)) continue;   // tra i due pezzi c'e' altro parlato
+            Verdict v = new Verdict();
+            v.phrase = a.w + " " + MG;
+            v.minConf = Math.min(a.c, b.c);
+            v.startSec = a.s;
+            v.endSec = b.e;
+            String c = "confidenza " + f2(v.minConf) + (gap >= 0.15 ? String.format(Locale.ROOT, " · pausa %.2f s", gap) : "");
+            if (v.minConf < threshold) { v.why = "\"" + text + "\": " + c + " sotto " + f2(threshold); best = v; continue; }
+            if (spokenBefore(h, a.s)) { v.why = "\"" + text + "\": c'era parlato prima della frase · " + c; best = v; continue; }
+            v.ok = true;
+            v.why = c;
+            return v;
+        }
+        // "emmegi" da solo NON vale: sul banco di prova del 30/10 "spegni" diventava "emmegi" con confidenza 1,0
+        // e la verifica sentiva "impegni" (somiglianza 0,57): un falso allarme su un comando comunissimo.
+        if (best != null) return best;
+        Verdict none = new Verdict();
+        none.why = "\"" + text + "\": pezzi di frase, non la frase intera";
+        return none;
+    }
+
+    private static String text(List<W> h) {
+        StringBuilder sb = new StringBuilder();
+        for (W x : h) { if (sb.length() > 0) sb.append(' '); sb.append(x.w); }
+        return sb.toString();
+    }
+
+    /** Un [unk] lungo (> 0,4 s) tra due istanti: altro parlato in mezzo. */
+    private static boolean longUnkBetween(List<W> h, double from, double to) {
+        for (W x : h) if ("[unk]".equals(x.w) && x.s >= from - 0.01 && x.e <= to + 0.01 && x.e - x.s > 0.4) return true;
+        return false;
+    }
+
+    /**
+     * Parlato prima della frase che non sia un pezzo della frase stessa e non separato da una pausa di 0,6 s.
+     * Un [unk] breve e attaccato (<= 0,8 s) davanti a "emmegi" da solo conta come parlato: lo esclude il chiamante.
+     */
+    private static boolean spokenBefore(List<W> h, double start) {
+        double last = -1;
+        for (W x : h) {
+            if (x.e > start + 0.01) break;
+            if (isPiece(x.w)) continue;
+            last = Math.max(last, x.e);
+        }
+        return last >= 0 && start - last < PAUSE_BEFORE;
     }
 }

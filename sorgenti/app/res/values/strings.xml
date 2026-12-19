@@ -42,11 +42,13 @@
     <string name="h_status_on">Ready · %1$s · voice %2$s</string>
     <string name="h_status_off">Assistant off</string>
     <string name="h_active">Assistant on</string>
-    <string name="h_active_desc">The steering-wheel voice button and \"Hey MG\" open MG4 Voice.</string>
+    <string name="h_active_desc">The steering-wheel voice button and \"Hey MG\" open MG4 Voice instead of the original assistant. Turn it off before uninstalling to get the original back.</string>
     <string name="h_wake">\"Hey MG\"</string>
     <string name="h_wake_desc">Listens in the background only for this phrase, offline.</string>
     <string name="h_conv">Conversation</string>
     <string name="h_conv_desc">Keeps listening after the answer. Say \"thanks\" to close.</string>
+    <string name="h_duck">Lower radio and music while talking</string>
+    <string name="h_duck_desc">Media volume goes down during the conversation and back up when it ends.</string>
     <string name="h_rhd">Right-hand drive</string>
     <string name="h_rhd_desc">The sphere appears on the right side.</string>
     <string name="h_share">Help with training</string>

@@ -27,6 +27,11 @@ public final class Prefs {
     public boolean wakeWord() { return sp.getBoolean(K_WAKE, true); }
     public void setWakeWord(boolean v) { sp.edit().putBoolean(K_WAKE, v).apply(); }
 
+    public static final String K_WAKE_KWS = "wake_kws";
+    /** 1.0.0-beta.8, in prova: parola di attivazione con la ricerca di parole chiave di sherpa-onnx (default: Vosk). */
+    public boolean wakeKws() { return sp.getBoolean(K_WAKE_KWS, false); }
+    public void setWakeKws(boolean v) { sp.edit().putBoolean(K_WAKE_KWS, v).apply(); }
+
     public static final String K_EDGE = "edge_glow";
     /** Bagliore colorato sui bordi dello schermo mentre l'assistente e' aperto (stile Siri). */
     public boolean edgeGlow() { return sp.getBoolean(K_EDGE, false); }   // 0.8.3: tolto
@@ -35,6 +40,8 @@ public final class Prefs {
     public static final String K_VOICE = "voice";
     /** Voce: "sara" o "nicola" (Kokoro, pre-registrate) oppure "riccardo" (Piper dal vivo). 0.9.0 */
     public String voice() {
+        // 1.0.0-beta.8: una sola voce per lingua (Serena, Jessica, Gosia), dal pacchetto della lingua
+        if (true) return "piper";
         String v = sp.getString(K_VOICE, "voice-it-sara");
         // fino alla 0.9.0: "sara" / "nicola" / "riccardo" (voci nell'APK)
         if ("riccardo".equals(v)) return "piper";
@@ -54,6 +61,11 @@ public final class Prefs {
     public boolean shareTraining() { return sp.getBoolean("share_training", false); }
     public void setShareTraining(boolean v) { sp.edit().putBoolean("share_training", v).apply(); }
     public void setVoice(String v) { sp.edit().putString(K_VOICE, v).apply(); }
+
+    public static final String K_DUCK_VOL = "duck_volume";
+    /** 1.0.0-beta.4: durante la conversazione abbassa anche il volume media (oltre al focus audio). */
+    public boolean duckVolume() { return sp.getBoolean(K_DUCK_VOL, true); }
+    public void setDuckVolume(boolean v) { sp.edit().putBoolean(K_DUCK_VOL, v).apply(); }
 
     public boolean suppressOriginal() { return sp.getBoolean(K_SUPPRESS, true); }
     public void setSuppressOriginal(boolean v) { sp.edit().putBoolean(K_SUPPRESS, v).apply(); }

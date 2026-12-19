@@ -54,12 +54,16 @@ public final class PiperTts implements TtsEngine {
 
     /** Sceglie la voce: "sara", "nicola" (registrate) o "riccardo" (Piper dal vivo). */
     public void setVoice(final String v) {
+        // 1.0.0-beta.8: una sola voce per lingua, dal vivo (Serena, Jessica, Gosia): niente piu' frasi registrate
         exec.execute(() -> {
-            ClipVoice c = v == null || v.isEmpty() || "piper".equals(v) || "riccardo".equals(v) ? null : ClipVoice.load(ctx, v);
-            clips = c;
-            com.mg4.voice.svc.Diag.put("voce.scelta", c != null ? c.name() + " (" + c.size() + " frasi registrate, riserva Piper)" : "solo Piper");
+            clips = null;
+            com.mg4.voice.svc.Diag.put("voce.scelta", voiceName + " (Piper dal vivo, voce " + speaker + ")");
         });
     }
+
+    /** Voce del pacchetto lingua (tts/voice.txt): numero della voce nel modello e nome. */
+    private volatile int speaker;
+    private volatile String voiceName = "Piper";
 
     public PiperTts(Context c) { this.ctx = c.getApplicationContext(); }
 
@@ -105,6 +109,7 @@ public final class PiperTts implements TtsEngine {
                     tokens = new File(pm.getParentFile(), "tokens.txt").getAbsolutePath();
                     File esp = new File(pm.getParentFile(), "espeak-ng-data");
                     if (esp.isDirectory()) dataDir = esp.getAbsolutePath();
+                    readVoiceInfo(new File(pm.getParentFile(), "voice.txt"));
                 } else {
                     model = findModel(ctx);
                     if (model == null) throw new IllegalStateException("voce Piper non installata");
@@ -139,7 +144,8 @@ public final class PiperTts implements TtsEngine {
                 Log.i(TAG, "voce pronta in " + (System.currentTimeMillis() - t0) + " ms, "
                         + tts.sampleRate() + " Hz");
                 // riscaldamento: la prima inferenza e' sempre piu' lenta
-                try { tts.generate("ok", 0, 1.0f); } catch (Throwable ignored) {}
+                try { tts.generate("ok", speaker, 1.0f); } catch (Throwable ignored) {}
+                com.mg4.voice.svc.Diag.put("voce.scelta", voiceName + " (Piper dal vivo, voce " + speaker + ", " + tts.sampleRate() + " Hz)");
                 main.post(() -> { if (listener != null) listener.onReady(true); });
             } catch (Throwable e) {
                 error = e.getClass().getSimpleName() + ": " + e.getMessage();
@@ -151,8 +157,67 @@ public final class PiperTts implements TtsEngine {
 
     public String error() { return error; }
 
+    /** Frase mista: pezzi registrati + parole mancanti generate con Piper (ricampionate alla frequenza delle registrazioni). */
+    private float[] renderMixed(ClipVoice cv, String text, int[] rateOut) {
+        OfflineTts engine = tts;
+        if (engine == null) return null;
+        java.util.List<String> parts = cv.planMixed(text);
+        if (parts == null) return null;
+        java.util.List<float[]> out = new java.util.ArrayList<>();
+        int rate = 0;
+        StringBuilder gen = new StringBuilder();
+        for (String p : parts) if (!p.startsWith("piper:")) {
+            int[] r = new int[1];
+            short[] s = cv.decodePart(p, r);
+            if (s == null) return null;
+            if (rate == 0) rate = r[0]; else if (r[0] != rate) return null;
+        }
+        if (rate == 0) return null;
+        for (String p : parts) {
+            if (p.startsWith("piper:")) {
+                String t = p.substring(6);
+                GeneratedAudio a = engine.generate(prepare(t), 0, 1.0f);
+                float[] f = resample(a.getSamples(), a.getSampleRate(), rate);
+                // stesso volume medio delle registrazioni
+                out.add(f);
+                if (gen.length() > 0) gen.append(", ");
+                gen.append('"').append(t).append('"');
+            } else {
+                int[] r = new int[1];
+                short[] s = cv.decodePart(p, r);
+                float[] f = new float[s.length];
+                for (int i = 0; i < s.length; i++) f[i] = s[i] / 32768f;
+                out.add(f);
+            }
+        }
+        int gap = rate * 70 / 1000, total = 0;
+        for (float[] f : out) total += f.length + gap;
+        float[] all = new float[total];
+        int off = 0;
+        for (float[] f : out) { System.arraycopy(f, 0, all, off, f.length); off += f.length + gap; }
+        rateOut[0] = rate;
+        com.mg4.voice.svc.Diag.event("voce", "frase mista: registrata + " + gen + " generato con Piper");
+        return all;
+    }
+
+    private static float[] resample(float[] in, int from, int to) {
+        if (from == to || in.length == 0) return in;
+        int n = (int) ((long) in.length * to / from);
+        float[] o = new float[n];
+        for (int i = 0; i < n; i++) {
+            double x = (double) i * from / to;
+            int a = (int) x;
+            double f = x - a;
+            float va = in[Math.min(a, in.length - 1)], vb = in[Math.min(a + 1, in.length - 1)];
+            o[i] = (float) (va + (vb - va) * f);
+        }
+        return o;
+    }
+
     @Override
-    public void speak(final String text) {
+    public void speak(final String text0) {
+        // 1.0.0-beta.8: tutto quello che si dice passa dalla traduzione nella lingua scelta
+        final String text = com.mg4.voice.i18n.Tr.t(text0);
         if ((tts == null && clips == null) || text == null || text.trim().isEmpty()) return;
         final int gen = generation.incrementAndGet();
         stopTrack();
@@ -165,12 +230,16 @@ public final class PiperTts implements TtsEngine {
                     float[][] a = cv.render(text, rate);
                     if (gen != generation.get()) return;
                     if (a != null) { play(a[0], rate[0], gen); return; }
+                    // 1.0.0-beta.6: solo il nome (o poche parole) generato al momento con Piper, il resto registrato
+                    float[] mixed = renderMixed(cv, text, rate);
+                    if (gen != generation.get()) return;
+                    if (mixed != null) { play(mixed, rate[0], gen); return; }
                 } catch (Throwable e) { Log.e(TAG, "voce registrata", e); }
             }
             OfflineTts engine = tts;
             if (engine == null) return;
             try {
-                GeneratedAudio audio = engine.generate(prepare(text), 0, 1.0f);
+                GeneratedAudio audio = engine.generate(prepare(text), speaker, 1.0f);
                 if (gen != generation.get()) return;
                 play(audio.getSamples(), audio.getSampleRate(), gen);
             } catch (Throwable e) {
@@ -254,7 +323,19 @@ public final class PiperTts implements TtsEngine {
     private static final Pattern APOS_ACCENT = Pattern.compile("([aeiouAEIOU])'(?=[\\s.,;:!?]|$)");
 
     /** Le risposte usano "e'" al posto di "è": per la pronuncia rimetto gli accenti veri. */
+    private void readVoiceInfo(File f) {
+        if (!f.isFile()) return;
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.io.FileInputStream(f), "UTF-8"))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.startsWith("speaker=")) speaker = Integer.parseInt(line.substring(8).trim());
+                else if (line.startsWith("name=")) voiceName = line.substring(5).trim();
+            }
+        } catch (Exception e) { Log.w(TAG, "voice.txt: " + e); }
+    }
+
     static String prepare(String s) {
+        if (com.mg4.voice.i18n.Tr.active()) return s;   // gli accenti con l'apostrofo ("e'") sono solo dell'italiano
         Matcher m = APOS_ACCENT.matcher(s);
         StringBuffer sb = new StringBuffer();
         while (m.find()) {
@@ -286,7 +367,7 @@ public final class PiperTts implements TtsEngine {
 
     @Override public boolean isSpeaking() { return speaking; }
     @Override public boolean isItalianAvailable() { return tts != null; }
-    @Override public String name() { ClipVoice c = clips; return c != null ? "Kokoro " + c.name() + " (registrata) + Piper" : "Piper offline (sherpa-onnx)"; }
+    @Override public String name() { return voiceName + " · Piper offline (sherpa-onnx)"; }
 
     @Override
     public void shutdown() {

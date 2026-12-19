@@ -3,3 +3,7 @@ build/
 tools/relay.txt
 dist/
 tools/app-key.txt
+keys/
+tools/aapt2
+tools/d8.jar
+tools/android.jar

@@ -37,6 +37,13 @@ import java.security.MessageDigest;
  */
 public final class HomeActivity extends Activity {
 
+    /** 1.0.0-beta.8: risorse e scritte nella lingua scelta per l'assistente (non quella del sistema). */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        com.mg4.voice.i18n.Tr.init(base);
+        super.attachBaseContext(com.mg4.voice.i18n.Tr.wrap(base));
+    }
+
     /** SHA-256 del codice della modalita' tecnica (il codice non e' scritto nell'APK). */
     private static final String ENG_HASH = "afafb5b1296d7c9d54d6b50401c1f1a8f67c8c3579e05b681e48b68b9a3b049b";
 
@@ -89,6 +96,7 @@ public final class HomeActivity extends Activity {
         sc.addView(list);
         row.addView(sc, new LinearLayout.LayoutParams(0, -1, 0.64f));
         setContentView(root);
+        com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
 
         ensurePermissions();
         startSvc(new Intent(this, AssistantService.class));
@@ -99,7 +107,41 @@ public final class HomeActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Immersive.apply(this);
+        // 1.0.0-beta.8: lingua cambiata nella configurazione: la schermata si ricrea con le scritte nuove
+        if (createdLang == null) createdLang = com.mg4.voice.i18n.Tr.lang();
+        else if (!createdLang.equals(prefs.lang())) { recreate(); return; }
         build();
+        offerLangUpdate();
+    }
+
+    private String createdLang;   // lingua con cui la schermata e' stata creata
+    private static boolean updateOffered;
+
+    /**
+     * 1.0.0-beta.8: il pacchetto della lingua ha una versione nuova (per l'italiano: la voce Serena al posto delle
+     * voci registrate). Si propone una volta per avvio dell'app; se si rimanda, resta la voce di prima.
+     */
+    private void offerLangUpdate() {
+        if (updateOffered) return;
+        new Thread(() -> {
+            com.mg4.voice.svc.Packs.Catalog c = com.mg4.voice.svc.Packs.cachedCatalog(this);
+            if (c == null) c = com.mg4.voice.svc.Packs.fetchCatalog(this);
+            if (c == null) return;
+            String id = "lang-" + prefs.lang();
+            com.mg4.voice.svc.Packs.Pack p = c.langPack(prefs.lang());
+            if (p == null || !com.mg4.voice.svc.Packs.installed(this, id) || p.version.equals(com.mg4.voice.svc.Packs.installedVersion(this, id))) return;
+            final long mb = p.size / (1024 * 1024);
+            runOnUiThread(() -> {
+                if (isFinishing() || updateOffered) return;
+                updateOffered = true;
+                new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle("Nuova voce disponibile")
+                        .setMessage("C'è una versione nuova della lingua con la voce " + com.mg4.voice.svc.Packs.voiceNameFor(prefs.lang())
+                                + ", più naturale. Il download è di " + mb + " MB. Scaricarla adesso?")
+                        .setPositiveButton("Scarica", (d, w) -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "update")))
+                        .setNegativeButton("Più tardi", null).show();
+            });
+        }, "aggiornamento-lingua").start();
     }
 
     // ---------------------------------------------------------------- contenuto
@@ -119,6 +161,7 @@ public final class HomeActivity extends Activity {
         }));
         card.addView(toggle(R.string.h_wake, R.string.h_wake_desc, prefs.wakeWord(), v -> { prefs.setWakeWord(v); applyPrefs(); }));
         card.addView(toggle(R.string.h_conv, R.string.h_conv_desc, Training.conversation, v -> Training.setConversation(this, v)));
+        card.addView(toggle(R.string.h_duck, R.string.h_duck_desc, prefs.duckVolume(), prefs::setDuckVolume));
         card.addView(toggle(R.string.h_rhd, R.string.h_rhd_desc, prefs.rightHandDrive(), prefs::setRightHandDrive));
         card.addView(toggle(R.string.h_share, R.string.h_share_desc, prefs.shareTraining(), prefs::setShareTraining));
         card.addView(toggle(R.string.h_autoupd, R.string.h_autoupd_desc, Updater.autoEnabled(this), v -> Updater.setAuto(this, v)));
@@ -131,7 +174,7 @@ public final class HomeActivity extends Activity {
         grid.addView(pair(button(getString(R.string.h_voice, voiceName(prefs.voice())), false,
                         v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "voice"))),
                 button(getString(R.string.h_lang, langName(prefs.lang())), false,
-                        v -> startActivity(new Intent(this, SetupActivity.class)))));
+                        v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "lang")))));
         grid.addView(pair(button(getString(R.string.h_commands), false, v -> startActivity(new Intent(this, CommandsActivity.class))),
                 button(getString(R.string.h_synonyms), false, v -> UserDialogs.synonyms(this))));
         grid.addView(pair(button(getString(R.string.h_updates), false, v -> UserDialogs.update(this)),
@@ -143,7 +186,7 @@ public final class HomeActivity extends Activity {
         final String[] modes = {"quick", "natural", "essential", "full"};
         String[] labels = {getString(R.string.s_train_title), getString(R.string.tr_nat_title),
                 getString(R.string.tr_ess_title), getString(R.string.tr_full_title)};
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.h_training)
+        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.h_training)
                 .setItems(labels, (d, w) -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", modes[w])))
                 .show();
     }
@@ -164,11 +207,11 @@ public final class HomeActivity extends Activity {
         code.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         code.setTextSize(28);
         code.setGravity(Gravity.CENTER);
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.h_eng_code).setView(code)
+        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.h_eng_code).setView(code)
                 .setPositiveButton(R.string.s_ok, (d, w) -> {
                     if (ENG_HASH.equals(sha256(code.getText().toString().trim())))
                         startActivity(new Intent(this, SettingsActivity.class));
-                    else new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    else new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                             .setMessage(R.string.h_eng_wrong).setPositiveButton(R.string.s_ok, null).show();
                 }).setNegativeButton(R.string.s_no, null).show();
     }
@@ -280,7 +323,7 @@ public final class HomeActivity extends Activity {
     }
 
     private String voiceName(String id) {
-        if ("piper".equals(id)) return getString(R.string.h_voice_basic);
+        if ("piper".equals(id)) return com.mg4.voice.svc.Packs.voiceNameFor(prefs.lang());   // 1.0.0-beta.8
         String n = id.substring(id.lastIndexOf('-') + 1);
         return n.isEmpty() ? id : Character.toUpperCase(n.charAt(0)) + n.substring(1);
     }

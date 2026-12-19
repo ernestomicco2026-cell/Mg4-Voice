@@ -58,6 +58,8 @@ public final class CommandGuide {
                     {"chiama Mario", "cerca in rubrica e chiama"},
                     {"chiama il 3 3 3 1 2 3 4 5 6 7", "chiama un numero"},
                     {"chiamate perse · richiama l'ultimo numero", "registro chiamate"}},
+            {{"Navigazione"},
+                    {"naviga verso via Roma 10", "apre il navigatore con la destinazione"}},
             {{"Informazioni"},
                     {"quanta autonomia ho · quanti chilometri mi restano", "autonomia"},
                     {"a che percentuale è la batteria", "batteria"},

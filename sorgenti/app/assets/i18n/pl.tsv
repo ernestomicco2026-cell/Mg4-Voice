@@ -1,0 +1,466 @@
+# MG4 Voice: traduzioni dall'italiano (generato da tools/i18n/frasi.py, non modificare a mano)
+Non ho capito.	Nie zrozumiałam.
+Non ho capito. Puoi ripetere?	Nie zrozumiałam. Możesz powtórzyć?
+Non ho capito, puoi ripetere?	Nie zrozumiałam, możesz powtórzyć?
+Non ho capito: dimmi sì o no.	Nie zrozumiałam: powiedz tak albo nie.
+Non ho capito quale. Dimmi il nome, oppure no.	Nie zrozumiałam który. Powiedz imię albo nie.
+Non ho capito. Riprova quando vuoi.	Nie zrozumiałam. Spróbuj ponownie, kiedy chcesz.
+A dopo.	Na razie.
+Di nulla!	Nie ma za co!
+Bene! A dopo.	Świetnie! Na razie.
+Scusa, ho capito male. Ripeti pure.	Przepraszam, źle zrozumiałam. Powtórz, proszę.
+Va bene, non faccio niente.	Dobrze, nic nie robię.
+Era una frase lunga: dimmi solo il comando, per esempio: accendi il clima.	To było długie zdanie: powiedz tylko polecenie, na przykład: włącz klimatyzację.
+Ciao! Dimmi pure.	Cześć! Słucham.
+Tutto bene, pronta a guidare con te.	Wszystko dobrze, gotowa do jazdy z tobą.
+Fatto.	Gotowe.
+Va bene.	Dobrze.
+Va bene, non chiamo.	Dobrze, nie dzwonię.
+Va bene, lascio stare.	Dobrze, zostawiam.
+Cosa vuoi accendere?	Co chcesz włączyć?
+Cosa vuoi spegnere?	Co chcesz wyłączyć?
+Cosa vuoi aprire?	Co chcesz otworzyć?
+Cosa vuoi chiudere?	Co chcesz zamknąć?
+Cosa vuoi alzare?	Co chcesz podnieść?
+Cosa vuoi abbassare?	Co chcesz obniżyć?
+D'accordo: quando dici {0} intendo {1}.	Dobrze: kiedy mówisz {0}, rozumiem {1}.
+Non conosco il comando "{0}", quindi non posso collegarlo.	Nie znam polecenia „{0}”, więc nie mogę go powiązać.
+Ciao, sono il tuo assistente MG. Mi senti bene?	Cześć, jestem twoim asystentem MG. Dobrze mnie słyszysz?
+Prova della voce italiana. La temperatura è di ventuno gradi.	Próba głosu. Temperatura wynosi dwadzieścia jeden stopni.
+In questo momento non è disponibile.	W tej chwili to niedostępne.
+È già così.	Już tak jest.
+La sorgente audio non è disponibile.	Źródło dźwięku jest niedostępne.
+L'app necessaria non e' installata.	Potrzebna aplikacja nie jest zainstalowana.
+La luminosità è in automatico e non si può regolare.	Jasność jest automatyczna i nie można jej zmienić.
+Il numero non è valido.	Numer jest nieprawidłowy.
+Il telefono non è collegato.	Telefon nie jest połączony.
+È oltre la temperatura massima.	To powyżej maksymalnej temperatury.
+È sotto la temperatura minima.	To poniżej minimalnej temperatury.
+Non ho trovato il brano.	Nie znalazłam utworu.
+Non ho trovato il contatto.	Nie znalazłam kontaktu.
+Questa funzione non e' disponibile sull'auto.	Ta funkcja nie jest dostępna w samochodzie.
+Non riesco a leggere il dato ora.	Nie mogę teraz odczytać danych.
+Non riesco a eseguire il comando ora.	Nie mogę teraz wykonać polecenia.
+Comando non ancora supportato.	Polecenie jeszcze nieobsługiwane.
+Su questa versione della radio questa funzione non è disponibile.	W tej wersji radia ta funkcja jest niedostępna.
+Clima acceso.	Klimatyzacja włączona.
+Clima spento.	Klimatyzacja wyłączona.
+Imposto {0} gradi.	Ustawiam {0} stopni.
+Alzo la temperatura.	Podnoszę temperaturę.
+Abbasso la temperatura.	Obniżam temperaturę.
+Alzo un po' la temperatura.	Trochę podnoszę temperaturę.
+Abbasso un po' la temperatura.	Trochę obniżam temperaturę.
+Temperatura al massimo.	Temperatura na maksimum.
+Temperatura al minimo.	Temperatura na minimum.
+La temperatura impostata e' {0} gradi.	Ustawiona temperatura to {0} stopni.
+Ventola al massimo.	Nawiew na maksimum.
+Ventola al minimo.	Nawiew na minimum.
+Ventola al livello {0}.	Nawiew na poziomie {0}.
+Aumento la ventola.	Zwiększam nawiew.
+Riduco la ventola.	Zmniejszam nawiew.
+Aria al viso.	Nawiew na twarz.
+Aria ai piedi.	Nawiew na nogi.
+Aria al parabrezza.	Nawiew na szybę.
+Aria al viso e ai piedi.	Nawiew na twarz i nogi.
+Aria ai piedi e al parabrezza.	Nawiew na nogi i szybę.
+Sbrinamento acceso.	Odmrażanie włączone.
+Sbrinamento spento.	Odmrażanie wyłączone.
+Lo sbrinamento è già acceso.	Odmrażanie jest już włączone.
+Lo sbrinamento è già spento.	Odmrażanie jest już wyłączone.
+Clima in automatico.	Klimatyzacja w trybie automatycznym.
+Il clima è già in automatico.	Klimatyzacja jest już w trybie automatycznym.
+Il clima automatico è già spento.	Tryb automatyczny jest już wyłączony.
+Tolgo il clima automatico.	Wyłączam tryb automatyczny.
+Attivo il ricircolo.	Włączam obieg wewnętrzny.
+Prendo aria da fuori.	Pobieram powietrze z zewnątrz.
+Il ricircolo è già attivo.	Obieg wewnętrzny jest już włączony.
+Sto già prendendo aria da fuori.	Już pobieram powietrze z zewnątrz.
+Non riesco a leggere il ricircolo.	Nie mogę odczytać obiegu powietrza.
+Non ho capito la temperatura.	Nie zrozumiałam temperatury.
+Non riesco a leggere la temperatura del clima.	Nie mogę odczytać temperatury klimatyzacji.
+Non ho capito il livello.	Nie zrozumiałam poziomu.
+Non riesco a leggere la temperatura ora.	Nie mogę teraz odczytać temperatury.
+Su questa auto i sedili e il volante riscaldati non ci sono.	Ten samochód nie ma podgrzewanych foteli ani kierownicy.
+Su questa auto i sedili riscaldati non si possono comandare dall'assistente.	W tym samochodzie asystent nie może sterować podgrzewaniem foteli.
+Premo il riscaldamento del sedile {0}.	Włączam podgrzewanie fotela {0}.
+Il sedile {0} è già al livello {1}.	Fotel {0} jest już na poziomie {1}.
+Il sedile {0} è già spento.	Podgrzewanie fotela {0} jest już wyłączone.
+Sedile {0} al livello {1}.	Fotel {0} na poziomie {1}.
+Spengo il sedile {0}.	Wyłączam podgrzewanie fotela {0}.
+guidatore	kierowcy
+passeggero	pasażera
+Su questa auto il volante riscaldato non si può comandare dall'assistente.	W tym samochodzie asystent nie może sterować podgrzewaniem kierownicy.
+Accendo il volante riscaldato.	Włączam podgrzewanie kierownicy.
+Spengo il volante riscaldato.	Wyłączam podgrzewanie kierownicy.
+Il volante riscaldato è già spento.	Podgrzewanie kierownicy jest już wyłączone.
+Il volante è già riscaldato.	Kierownica jest już podgrzewana.
+Accendo i fendinebbia.	Włączam światła przeciwmgielne.
+Spengo i fendinebbia.	Wyłączam światła przeciwmgielne.
+I fendinebbia sono già accesi.	Światła przeciwmgielne są już włączone.
+I fendinebbia sono già spenti.	Światła przeciwmgielne są już wyłączone.
+Accendo il retronebbia.	Włączam tylne światło przeciwmgielne.
+Spengo il retronebbia.	Wyłączam tylne światło przeciwmgielne.
+Il retronebbia è già acceso.	Tylne światło przeciwmgielne jest już włączone.
+Il retronebbia è già spento.	Tylne światło przeciwmgielne jest już wyłączone.
+Vuoi aprire o chiudere il finestrino?	Chcesz otworzyć czy zamknąć okno?
+Apro il finestrino.	Otwieram okno.
+Chiudo il finestrino.	Zamykam okno.
+Apro il finestrino del passeggero.	Otwieram okno pasażera.
+Chiudo il finestrino del passeggero.	Zamykam okno pasażera.
+Vuoi aprire o chiudere il tetto?	Chcesz otworzyć czy zamknąć dach?
+Apro il tetto.	Otwieram dach.
+Chiudo il tetto.	Zamykam dach.
+Muto.	Wyciszone.
+Tolgo il muto.	Włączam dźwięk.
+Volume al massimo.	Głośność na maksimum.
+Volume al minimo.	Głośność na minimum.
+Alzo il volume.	Pogłaśniam.
+Abbasso il volume.	Ściszam.
+Luminosita' al massimo.	Jasność na maksimum.
+Luminosita' al minimo.	Jasność na minimum.
+Aumento la luminosita'.	Zwiększam jasność.
+Riduco la luminosita'.	Zmniejszam jasność.
+Accendo la radio.	Włączam radio.
+Passo alla radio AM.	Przełączam na radio AM.
+Salvo la stazione nei preferiti.	Zapisuję stację w ulubionych.
+Tolgo la stazione dai preferiti.	Usuwam stację z ulubionych.
+Metto {0}.	Włączam {0}.
+Sintonizzo {0}.	Ustawiam {0}.
+Non trovo {0} tra le stazioni.	Nie znajduję {0} wśród stacji.
+Non trovo {0}. Intendi {1}?	Nie znajduję {0}. Chodzi ci o {1}?
+Non trovo la stazione.	Nie znajduję stacji.
+Non ci sono stazioni preferite.	Nie ma ulubionych stacji.
+C'è solo una stazione preferita.	Jest tylko jedna ulubiona stacja.
+Metto la musica.	Włączam muzykę.
+Metto in pausa.	Wstrzymuję.
+Prossimo brano.	Następny utwór.
+Brano precedente.	Poprzedni utwór.
+Riproduzione casuale.	Odtwarzanie losowe.
+Ripeto tutti i brani.	Powtarzam wszystkie utwory.
+Ripeto questo brano.	Powtarzam ten utwór.
+Aggiungo il brano ai preferiti.	Dodaję utwór do ulubionych.
+Tolgo il brano dai preferiti.	Usuwam utwór z ulubionych.
+Metto i brani preferiti.	Włączam ulubione utwory.
+Su questa radio non posso cercare un brano o un artista.	W tym radiu nie mogę wyszukać utworu ani wykonawcy.
+Posso mettere la musica, andare avanti o indietro.	Mogę włączyć muzykę, przejść dalej albo wrócić.
+Rispondere e riagganciare a voce non è possibile su questa radio: usa il tasto del telefono al volante.	Odbieranie i rozłączanie głosem nie jest możliwe w tym radiu: użyj przycisku telefonu na kierownicy.
+Ecco le chiamate perse.	Oto nieodebrane połączenia.
+Richiamo l'ultima chiamata ricevuta.	Oddzwaniam do ostatniego połączenia.
+Richiamo l'ultimo numero.	Dzwonię na ostatni numer.
+Chiamo {0}.	Dzwonię do: {0}.
+Chiamo il numero.	Dzwonię pod numer.
+Chiamo.	Dzwonię.
+il numero	numer
+Vuoi chiamare {0}?	Czy chcesz zadzwonić do: {0}?
+Vuoi chiamare questo contatto?	Czy chcesz zadzwonić do tego kontaktu?
+Ho trovato {0}. Quale?	Znalazłam: {0}. Który?
+Ho trovato più contatti simili. Quale?	Znalazłam kilka podobnych kontaktów. Który?
+Non trovo {0} in rubrica. Dimmi il numero.	Nie znajduję {0} w kontaktach. Podaj numer.
+Non ho trovato il contatto in rubrica. Dimmi il numero.	Nie znalazłam kontaktu. Podaj numer.
+Il numero è {0}. Lo chiamo?	Numer to {0}. Dzwonić?
+Non ho capito il numero. Ripetilo, cifra per cifra.	Nie zrozumiałam numeru. Powtórz go cyfra po cyfrze.
+Non ho capito il numero.	Nie zrozumiałam numeru.
+Non riesco a chiamare dal sistema dell'auto.	Nie mogę zadzwonić z systemu samochodu.
+Dimmi il numero	Podaj numer
+Hai circa {0} chilometri di autonomia.	Masz około {0} kilometrów zasięgu.
+La batteria e' al {0} per cento.	Bateria jest naładowana w {0} procentach.
+Ecco lo stato della batteria.	Oto stan baterii.
+Non riesco a leggere la batteria ora.	Nie mogę teraz odczytać baterii.
+Non riesco a leggere l'autonomia ora.	Nie mogę teraz odczytać zasięgu.
+Apro le impostazioni.	Otwieram ustawienia.
+Cerco {0} sul navigatore.	Szukam {0} w nawigacji.
+La navigazione non è disponibile su questa auto.	Nawigacja nie jest dostępna w tym samochodzie.
+Prova a dire:	Spróbuj powiedzieć:
+Prova a dire	Spróbuj powiedzieć
+di' grazie per chiudere	powiedz dziękuję, aby zakończyć
+Parla pure · di' "grazie" o "basta" per chiudere	Słucham · powiedz „dziękuję” albo „to wszystko”, aby zakończyć
+Clima	Klima
+Sedile	Fotel
+Volante	Kierownica
+Radio	Radio
+Autonomia	Zasięg
+In ascolto...	Słucham...
+Ti ascolto...	Słucham cię...
+Tocca la sfera per parlare	Dotknij kuli, aby mówić
+Tocca un comando rapido	Dotknij szybkiego polecenia
+Premi il tasto vocale al volante per parlare	Naciśnij przycisk głosowy na kierownicy, aby mówić
+MG4 Voice attivo	MG4 Voice aktywny
+Sto ancora preparando il riconoscimento vocale, riprova tra qualche secondo	Wciąż przygotowuję rozpoznawanie mowy, spróbuj za kilka sekund
+Riconoscimento vocale non disponibile ({0})	Rozpoznawanie mowy niedostępne ({0})
+Il microfono è usato da un'altra app, riprova tra poco	Mikrofon jest używany przez inną aplikację, spróbuj za chwilę
+Non ho sentito nulla	Nic nie usłyszałam
+Errore del riconoscimento: {0}	Błąd rozpoznawania: {0}
+Annulla	Anuluj
+Chiudi	Zamknij
+Sì	Tak
+No	Nie
+Cancella	Usuń
+Cancella tutte	Usuń wszystkie
+Aggiungi	Dodaj
+Installa	Zainstaluj
+Scarica	Pobierz
+Più tardi	Później
+Errore	Błąd
+Sinonimi	Synonimy
+Frasi imparate	Nauczone zdania
+Quando non capisce e tu ripeti, l'assistente ricorda come ti ha sentito la prima volta.	Gdy asystent nie zrozumie, a ty powtórzysz, zapamiętuje, jak usłyszał cię za pierwszym razem.
+Tocca una riga per cancellarla.	Dotknij wiersza, aby go usunąć.
+(nessuna frase imparata)	(brak nauczonych zdań)
+Cancellare questa frase?	Usunąć to zdanie?
+“{0}” non verrà più capito come “{1}”.	„{0}” nie będzie już rozumiane jako „{1}”.
+Cancellare tutte le frasi imparate?	Usunąć wszystkie nauczone zdania?
+I sinonimi scelti da te e la taratura del microfono restano.	Twoje synonimy i kalibracja mikrofonu zostaną zachowane.
+Aggiornamenti	Aktualizacje
+Versione installata: {0}	Zainstalowana wersja: {0}
+Controllo…	Sprawdzam…
+Hai già l'ultima versione ({0}).	Masz już najnowszą wersję ({0}).
+Nuova versione {0}	Nowa wersja {0}
+Controllo non riuscito: {0}	Sprawdzanie nie powiodło się: {0}
+(serve internet)	(potrzebny internet)
+Scarico {0}…	Pobieram {0}…
+Scarico {0}… {1}%	Pobieram {0}… {1}%
+Installo {0}… (l'assistente si riavvia)	Instaluję {0}… (asystent uruchomi się ponownie)
+Aggiornamento non riuscito: {0}	Aktualizacja nie powiodła się: {0}
+Installazione non riuscita: {0}	Instalacja nie powiodła się: {0}
+download non riuscito (HTTP {0})	pobieranie nie powiodło się (HTTP {0})
+file danneggiato (controllo non riuscito), riprova	uszkodzony plik (weryfikacja nie powiodła się), spróbuj ponownie
+impossibile installare il pacchetto	nie można zainstalować pakietu
+nessuna versione pubblicata	brak opublikowanej wersji
+Esempio: quando dico "freschino" intendo "più freddo". Anche a voce: {0}	Przykład: kiedy mówię „chłodek”, chodzi mi o „chłodniej”. Także głosem: {0}
+quando dico X intendo Y	kiedy mówię X, chodzi mi o Y
+quando dico…	kiedy mówię…
+intendo… (un comando, es. accendi il clima)	chodzi mi o… (polecenie, np. włącz klimatyzację)
+(nessun sinonimo)	(brak synonimów)
+Comando non capito	Polecenie niezrozumiane
+"{0}" non è un comando che conosco. Prova con una frase dell'elenco dei comandi.	„{0}” to nie jest znane mi polecenie. Spróbuj zdania z listy poleceń.
+Nuova voce disponibile	Dostępny nowy głos
+C'è una versione nuova della lingua con la voce {0}, più naturale. Il download è di {1} MB. Scaricarla adesso?	Jest nowa wersja języka z głosem {0}, bardziej naturalnym. Pobieranie: {1} MB. Pobrać teraz?
+Comandi	Polecenia
+Cosa puoi dire	Co możesz powiedzieć
+Sono esempi: capisce anche varianti come "mi puoi accendere il clima" o "accendi l'aria per favore".	To przykłady: rozumie też warianty, np. „możesz włączyć klimę” albo „włącz klimatyzację, proszę”.
+Dopo la risposta continua ad ascoltare: di' "grazie" o "basta" per chiudere.	Po odpowiedzi nadal słucha: powiedz „dziękuję” albo „to wszystko”, aby zakończyć.
+Assistente attivo	Asystent włączony
+Usa il nostro assistente in italiano al posto dell'originale.	Używa naszego asystenta zamiast oryginalnego.
+Blocca l'assistente originale	Zablokuj oryginalnego asystenta
+Guida a destra	Kierownica po prawej
+Conversazione	Rozmowa
+Abbassa radio e musica mentre parlo	Ściszaj radio i muzykę, gdy mówię
+Impara da ogni sessione	Ucz się z każdej rozmowy
+Contribuisci all'allenamento	Pomóż w treningu
+Salva le registrazioni dei comandi	Zapisuj nagrania poleceń
+Prova l'assistente	Wypróbuj asystenta
+Lingua e voce: {0}	Język i głos: {0}
+Configurazione iniziale	Konfiguracja początkowa
+Aggiornamenti · {0}	Aktualizacje · {0}
+Elenco dei comandi	Lista poleceń
+Salva e invia il log	Zapisz i wyślij log
+Log salvato	Log zapisany
+"Ehi MG" con sherpa-onnx (in prova)	„Hej MG” z sherpa-onnx (test)
+Parola di attivazione "Ehi MG" / "Hey MG" / "Ciao MG"	Słowo aktywujące „Hej MG” / „Cześć MG”
+Dì:	Powiedz:
+Non ho capito bene. Ripeti:	Nie zrozumiałam dobrze. Powtórz:
+Frase: "{0}"	Zdanie: „{0}”
+Dì: "{0}"	Powiedz: „{0}”
+Leggila: se capisce male la riprovi, poi impara la correzione	Przeczytaj je: jeśli źle zrozumie, powtórz, a potem nauczy się poprawki
+Riepilogo	Podsumowanie
+Cosa ha imparato	Czego się nauczył
+capita	zrozumiane
+non ho sentito nulla	nic nie usłyszałam
+Microfono	Mikrofon
+Parla per 3 secondi	Mów przez 3 sekundy
+Parla normalmente per 3 secondi…	Mów normalnie przez 3 sekundy…
+Rumore di fondo	Hałas tła
+5 secondi di silenzio	5 sekund ciszy
+Livello della tua voce	Poziom twojego głosu
+5 secondi di parlato	5 sekund mówienia
+Impara "Ehi MG" / "Hey MG" / "Ciao MG"	Naucz się „Hej MG” / „Cześć MG”
+Ognuna {0} volte, quando te lo chiede	Każde {0} razy, gdy poprosi
+Prova attivazione	Test aktywacji
+Dì "Ehi MG", "Hey MG" e "Ciao MG"	Powiedz „Hej MG” i „Cześć MG”
+Dì "Ehi MG" oppure "Ciao MG"	Powiedz „Hej MG” albo „Cześć MG”
+Dì ad alta voce: "Ehi MG" (hai 15 secondi)	Powiedz głośno: „Hej MG” (masz 15 sekund)
+Falsi allarmi (60 s)	Fałszywe alarmy (60 s)
+Parla normalmente o tieni la radio accesa, SENZA dire Ehi MG	Mów normalnie albo zostaw włączone radio, NIE mówiąc Hej MG
+Riconoscimento vocale	Rozpoznawanie mowy
+Parola di attivazione	Słowo aktywujące
+riconosciuta in {0} s	rozpoznane w {0} s
+non riconosciuta	nierozpoznane
+nessuna frase riconosciuta	nie rozpoznano żadnego zdania
+sentito: "{0}"{1}	usłyszane: „{0}”{1}
+Hai sentito la frase in italiano?	Czy usłyszałeś zdanie?
+Ascolta una frase e conferma	Posłuchaj zdania i potwierdź
+Voce italiana	Głos
+Tasto vocale al volante	Przycisk głosowy na kierownicy
+Premi BREVEMENTE il tasto vocale al volante (hai 20 secondi)	Naciśnij KRÓTKO przycisk głosowy na kierownicy (masz 20 sekund)
+Quando compare la sfera dì: "che temperatura c'è"	Gdy pojawi się kula, powiedz: „jaka jest temperatura”
+Dì "che temperatura c'è"	Powiedz „jaka jest temperatura”
+Riconoscimento	Rozpoznawanie
+Italiano	Italiano
+accendi il clima	włącz klimatyzację
+spegni il clima	wyłącz klimatyzację
+accendi l'aria condizionata	włącz klimę
+spegni l'aria condizionata	wyłącz klimę
+più caldo	cieplej
+più freddo	chłodniej
+temperatura al massimo	temperatura na maksimum
+temperatura al minimo	temperatura na minimum
+che temperatura c'è	jaka jest temperatura
+alza la ventola	zwiększ nawiew
+abbassa la ventola	zmniejsz nawiew
+ventola al massimo	nawiew na maksimum
+ventola al minimo	nawiew na minimum
+aria al viso	nawiew na twarz
+aria ai piedi	nawiew na nogi
+aria al parabrezza	nawiew na szybę
+aria al viso e ai piedi	nawiew na twarz i nogi
+aria ai piedi e al parabrezza	nawiew na nogi i szybę
+sbrinamento	odmrażanie
+accendi lo sbrinamento	włącz odmrażanie
+spegni lo sbrinamento	wyłącz odmrażanie
+attiva il ricircolo	włącz recyrkulację
+aria esterna	powietrze z zewnątrz
+clima automatico	klimatyzacja automatyczna
+scalda il sedile	podgrzej fotel
+scalda il sedile del passeggero	podgrzej fotel pasażera
+spegni i sedili	wyłącz podgrzewanie foteli
+spegni il sedile	wyłącz podgrzewanie fotela
+accendi il volante riscaldato	włącz podgrzewanie kierownicy
+spegni il volante riscaldato	wyłącz podgrzewanie kierownicy
+accendi i fendinebbia	włącz światła przeciwmgielne
+spegni i fendinebbia	wyłącz światła przeciwmgielne
+alza il volume	zwiększ głośność
+abbassa il volume	zmniejsz głośność
+volume al massimo	głośność na maksimum
+volume al minimo	głośność na minimum
+muto	wycisz
+togli il muto	włącz dźwięk
+aumenta la luminosità	zwiększ jasność
+riduci la luminosità	zmniejsz jasność
+luminosità al massimo	jasność na maksimum
+luminosità al minimo	jasność na minimum
+metti la radio	włącz radio
+spegni la radio	wyłącz radio
+prossima stazione	następna stacja
+stazione precedente	poprzednia stacja
+stazione preferita	ulubiona stacja
+salva questa stazione	zapisz tę stację
+metti la musica	włącz muzykę
+pausa	pauza
+prossima canzone	następna piosenka
+canzone precedente	poprzednia piosenka
+riproduzione casuale	odtwarzanie losowe
+ripeti questa canzone	powtórz tę piosenkę
+ripeti tutte le canzoni	powtarzaj wszystkie
+metti le canzoni preferite	włącz ulubione piosenki
+chiamate perse	nieodebrane połączenia
+richiama l'ultimo numero	oddzwoń
+apri il finestrino	otwórz okno
+chiudi il finestrino	zamknij okno
+apri il finestrino del passeggero	otwórz okno pasażera
+chiudi il finestrino del passeggero	zamknij okno pasażera
+quanta autonomia ho	jaki mam zasięg
+a che percentuale è la batteria	ile procent ma bateria
+mostra lo stato della batteria	pokaż stan baterii
+apri le impostazioni	otwórz ustawienia
+grazie	dziękuję
+ciao	cześć
+metti ventuno gradi	ustaw dwadzieścia jeden stopni
+metti ventitré gradi	ustaw dwadzieścia trzy stopnie
+imposta diciotto gradi	ustaw osiemnaście stopni
+metti 21 gradi	ustaw 21 stopni
+ventola al tre	nawiew na trzy
+ventola al sei	nawiew na sześć
+sedile al livello due	fotel na poziom dwa
+Attivazione	Aktywacja
+Ehi MG · Hey MG · Ciao MG	Hej MG · Cześć MG
+apre l'assistente (anche il tasto vocale al volante o il tocco sulla sfera)	otwiera asystenta (także przycisk głosowy na kierownicy lub dotknięcie kuli)
+grazie · basta · niente · chiudi	dziękuję · to wszystko · nic · koniec
+chiude la conversazione	kończy rozmowę
+no, hai capito male	nie, źle zrozumiałaś
+dimentica l'ultima cosa imparata da sola	zapomina ostatnią rzecz nauczoną samodzielnie
+accendi il clima · spegni il clima	włącz klimatyzację · wyłącz klimatyzację
+acceso / spento	włączona / wyłączona
+metti ventuno gradi · imposta la temperatura a 22	ustaw dwadzieścia jeden stopni · ustaw temperaturę na 22
+temperatura precisa (16-30)	dokładna temperatura (16-30)
+più caldo · più freddo	cieplej · chłodniej
+un grado su / giù	stopień wyżej / niżej
+ho freddo · ho caldo	zimno mi · gorąco mi
+alza / abbassa di un grado	podnosi / obniża o stopień
+temperatura al massimo · al minimo	temperatura na maksimum · na minimum
+estremi	skrajne wartości
+legge la temperatura impostata	odczytuje ustawioną temperaturę
+ventola al tre · alza la ventola · abbassa la ventola	nawiew na trzy · zwiększ nawiew · zmniejsz nawiew
+velocità 1-11	prędkość 1-11
+ventola al massimo · al minimo	nawiew na maksimum · na minimum
+estremi della ventola	skrajne wartości nawiewu
+aria al viso · ai piedi · al parabrezza · al viso e ai piedi	nawiew na twarz · na nogi · na szybę · na twarz i nogi
+direzione dell'aria	kierunek nawiewu
+sbrinamento · spegni lo sbrinamento	odmrażanie · wyłącz odmrażanie
+parabrezza	szyba przednia
+attiva il ricircolo · aria esterna	włącz recyrkulację · powietrze z zewnątrz
+ricircolo	recyrkulacja
+modalità AUTO	tryb AUTO
+Sedili, volante, luci	Fotele, kierownica, światła
+scalda il sedile · scalda il sedile del passeggero	podgrzej fotel · podgrzej fotel pasażera
+riscaldamento al livello 3	podgrzewanie na poziomie 3
+sedile al livello uno	fotel na poziom jeden
+livello 1-3	poziom 1-3
+spegni il sedile · spegni i sedili	wyłącz fotel · wyłącz fotele
+spento	wyłączone
+accendi il volante riscaldato · spegni il volante	włącz podgrzewanie kierownicy · wyłącz podgrzewanie kierownicy
+volante riscaldato	podgrzewana kierownica
+accendi i fendinebbia · spegni i fendinebbia	włącz przeciwmgielne · wyłącz przeciwmgielne
+fendinebbia (se l'auto lo permette)	światła przeciwmgielne (jeśli samochód pozwala)
+Finestrini	Okna
+apri il finestrino · chiudi il finestrino	otwórz okno · zamknij okno
+(serve sempre apri o chiudi)	(zawsze potrzebne otwórz albo zamknij)
+senza verbo chiede cosa fare, non muove nulla	bez czasownika pyta, co zrobić, nic się nie rusza
+Audio e schermo	Dźwięk i ekran
+alza il volume · abbassa il volume	głośniej · ciszej
+volume	głośność
+volume al massimo · al minimo	głośność na maksimum · na minimum
+muto · togli il muto	wycisz · włącz dźwięk
+silenzia	wycisza
+aumenta la luminosità · riduci la luminosità	zwiększ jasność · zmniejsz jasność
+schermo	ekran
+metti la radio · spegni la radio	włącz radio · wyłącz radio
+radio	radio
+metti cento uno punto cinque	włącz sto jeden przecinek pięć
+sintonizza una frequenza FM	ustawia częstotliwość FM
+metti radio Zeta	włącz RMF FM
+stazione per nome (tra quelle trovate dalla radio)	stacja po nazwie (spośród znalezionych przez radio)
+prossima stazione · cambia stazione · stazione precedente	następna stacja · zmień stację · poprzednia stacja
+scorre le stazioni	przełącza stacje
+stazione preferita · salva questa stazione	ulubiona stacja · zapisz tę stację
+preferiti	ulubione
+passa alla radio AM	przełącz na radio AM
+onde medie	fale średnie
+Musica	Muzyka
+metti la musica · pausa	włącz muzykę · pauza
+riproduzione	odtwarzanie
+prossima canzone · canzone precedente	następna piosenka · poprzednia piosenka
+brani	utwory
+riproduzione casuale · ripeti questa canzone	odtwarzanie losowe · powtórz tę piosenkę
+modalità	tryb
+metti le canzoni preferite · aggiungi questa canzone ai preferiti	włącz ulubione piosenki · dodaj tę piosenkę do ulubionych
+Telefono	Telefon
+chiama Mario	zadzwoń do Marka
+cerca in rubrica e chiama	szuka w kontaktach i dzwoni
+chiama il 3 3 3 1 2 3 4 5 6 7	zadzwoń pod 512 345 678
+chiama un numero	dzwoni pod numer
+chiamate perse · richiama l'ultimo numero	nieodebrane połączenia · oddzwoń
+registro chiamate	rejestr połączeń
+Informazioni	Informacje
+quanta autonomia ho · quanti chilometri mi restano	jaki mam zasięg · ile kilometrów mi zostało
+autonomia	zasięg
+batteria	bateria
+apre la pagina batteria	otwiera stronę baterii
+impostazioni della radio	ustawienia radia
+Non disponibili su questa radio	Niedostępne w tym radiu
+rispondi · riaggancia	odbierz · rozłącz
+usa il tasto del telefono al volante	użyj przycisku telefonu na kierownicy
+metti una canzone di …	włącz piosenkę …
+la radio non permette la ricerca dei brani	radio nie pozwala wyszukiwać utworów
+Navigazione	Nawigacja
+naviga verso via Roma 10	nawiguj do ulicy Marszałkowskiej 10
+apre il navigatore con la destinazione	otwiera nawigację z celem podróży

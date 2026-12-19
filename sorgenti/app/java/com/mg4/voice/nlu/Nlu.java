@@ -30,32 +30,65 @@ public final class Nlu {
 
     /** Comando "chiama" con il numero detto a voce (dopo "Dimmi il numero"). */
     public static VoiceCommand callNumber(String digits) {
-        Intent i = act("phone.call.num");
-        i.putExtra(E + "phone_contacts_num", digits);
-        return VoiceCommand.action(i, "Chiamo il numero.");
+        // 1.0.0-beta.8: il numero si ripete per conferma prima di chiamare
+        return VoiceCommand.local("call.num", digits, null);
     }
 
-    /** Numero detto a voce: "tre tre otto 1..." → "3381...". Ignora il resto. */
+    /**
+     * Numero detto a voce: "tre tre otto 1..." → "3381...". Ignora le parole che non sono numeri ("e", "poi",
+     * "allora"). 1.0.0-beta.8: anche i numeri composti ("trentotto", "centoventi"), "doppio tre" = 33 e
+     * "piu' trentanove" all'inizio = +39.
+     */
     public static String spokenDigits(String s) {
         StringBuilder b = new StringBuilder();
-        for (String tok : s.toLowerCase().split("[^a-z0-9]+")) {
-            if (tok.matches("\\d+")) { b.append(tok); continue; }
-            switch (tok) {
-                case "zero": b.append('0'); break;
-                case "uno": case "una": b.append('1'); break;
-                case "due": b.append('2'); break;
-                case "tre": b.append('3'); break;
-                case "quattro": b.append('4'); break;
-                case "cinque": b.append('5'); break;
-                case "sei": b.append('6'); break;
-                case "sette": b.append('7'); break;
-                case "otto": b.append('8'); break;
-                case "nove": b.append('9'); break;
-                default: break;
+        if (s == null) return "";
+        String[] toks = normalize(s).replace("'", "").split("[^a-z0-9]+");
+        int repeat = 1;
+        for (int i = 0; i < toks.length; i++) {
+            String tok = toks[i];
+            if (tok.isEmpty()) continue;
+            if ((tok.equals("piu") || tok.equals("plus")) && b.length() == 0) { b.append('+'); continue; }
+            if (tok.equals("doppio") || tok.equals("doppia")) { repeat = 2; continue; }
+            if (tok.equals("triplo") || tok.equals("tripla")) { repeat = 3; continue; }
+            String d = null;
+            if (tok.matches("\\d+")) d = tok;
+            else if (tok.equals("una")) d = "1";
+            else {
+                int v = ItNumbers.parse(tok);
+                if (v >= 0) d = String.valueOf(v);
             }
+            if (d == null) { repeat = 1; continue; }
+            for (int k = 0; k < repeat; k++) b.append(d);
+            repeat = 1;
         }
         return b.toString();
     }
+
+    /** Il numero da ripetere a voce per la conferma: cifre separate, a gruppi di tre ("3 3 8, 1 2 3, ..."). */
+    public static String digitsForSpeech(String digits) {
+        StringBuilder sb = new StringBuilder();
+        int n = 0;
+        for (char c : digits.toCharArray()) {
+            if (c == '+') { sb.append("più "); continue; }
+            if (!Character.isDigit(c)) continue;
+            if (n > 0) sb.append(n % 3 == 0 ? ", " : " ");
+            sb.append(c);
+            n++;
+        }
+        return sb.toString();
+    }
+
+    /** Parole di riempimento da togliere da nomi e numeri ("chiama Alice al telefono per favore"). */
+    static String dropFillers(String t) {
+        String p = " " + t + " ";
+        String[] fill = {"al telefono", "sul telefono", "al cellulare", "sul cellulare", "sul fisso", "a casa",
+                "per favore", "per piacere", "per cortesia", "subito", "adesso", "ora", "grazie", "un attimo", "per me"};
+        for (String f : fill) p = p.replace(" " + f + " ", " ");
+        return p.replaceAll("\\s+", " ").trim();
+    }
+
+    /** Parole che il riconoscimento capisce al posto di "chiama" (log 5-7/11: "ciao alice", "ma alice", "chiamo alice"). */
+    private static final String CALL_LIKE = "(?:ciao|chiamo|chiami|chiamate|chiamami|chiamare|chiamala|chiamalo|ma|mi chiama)";
 
     // ---------------------------------------------------------------- correzioni dall'addestramento
 
@@ -181,7 +214,7 @@ public final class Nlu {
                 case "fog.front": return "fendinebbia";
                 case "fog.rear": return "retronebbia";
                 case "recirc": return "ricircolo";
-                case "radio.freq": case "radio.name": case "radio.fav": return "radio";
+                case "radio.freq": case "radio.name": case "radio.fav": case "radio.fav.next": case "radio.fav.prev": return "radio";
                 case "media.next": case "media.prev": case "media.toggle": case "media.pause": return "musica";
                 case "auto": return "clima";
                 default: return null;
@@ -257,6 +290,15 @@ public final class Nlu {
         if (t.isEmpty()) return VoiceCommand.unknown("Non ho capito.");
         // Vosk restituisce i numeri in lettere ("ventuno gradi", "cento uno punto cinque"):
         // n e' la stessa frase con i numeri convertiti in cifre, usata solo per estrarre i valori.
+        // ---- 1.0.0-beta.8: "ciao alice", "chiamo alice", "ma alice": forse una chiamata (prima delle frasi
+        // colloquiali, che tolgono il "ciao" iniziale). Il servizio cerca il nome in
+        // rubrica e, se c'e', chiede "Vuoi chiamare Alice?"; se non c'e' la frase resta non capita.
+        Matcher maybe = Pattern.compile("^" + CALL_LIKE + "\\s+([a-z' ]{2,30})$").matcher(dropFillers(t));
+        if (maybe.find() && !matches(maybe.group(1), "^(a|al|alla|il|la|lo|le|i|gli|mg|emmegi|emme gi|tutti|come|che|ciao|grazie|ok|si|no|dai|va|bene|cosa|dove|quando|perche|scusa|e|non|sono|sei|ho|hai|perse|persa|ricevute|fatte|effettuate|recenti|in arrivo)\\b")
+                && maybe.group(1).trim().split("\\s+").length <= 3) {
+            return VoiceCommand.local("call.maybe", cap(maybe.group(1).trim()), null);
+        }
+
         // frasi colloquiali ("fa un freddo cane", "la musica è troppo alta"): prima di tutto, anche della negazione
         String col = Colloquial.rewrite(t);
         if (col != null) { t = normalize(col); lastConcept = col + " (frase colloquiale)"; }
@@ -287,6 +329,14 @@ public final class Nlu {
         // ---- negazioni: "non accendere il clima", "non ti ho detto di alzare..." -> non si esegue nulla ----
         if (matches(t, "\\bnon\\b") && !matches(t, "^(che|quanta|quanti|a che)\\b")) {
             return VoiceCommand.smalltalk("Va bene, non faccio niente.");
+        }
+
+        // ---- 1.0.0-beta.8: navigazione ("naviga verso...", "portami a...", "navigazione verso la bottega...") ----
+        Matcher nav = Pattern.compile("^(?:(?:ehi |ciao )?(?:mg |emmegi )?)?(?:avvia (?:la )?)?(?:naviga(?:zione|tore)?|portami|guidami|"
+                + "imposta (?:la )?(?:navigazione|destinazione)|calcola (?:il )?percorso)\\s+(?:verso|fino a|presso|alla|allo|alle|al|ai|a|in|da|per)?\\s*(.{2,80})$").matcher(t);
+        if (nav.find()) {
+            String dest = dropFillers(nav.group(1).replaceAll("^(il |lo |la |l'|i |gli |le )", "").trim());
+            if (!dest.isEmpty() && !matches(dest, "^(casa|a casa)$|^(spegni|chiudi|annulla|stop)")) return VoiceCommand.local("nav", dest, null);
         }
 
         // ---- frasi lunghe: di solito e' una conversazione in auto, non un comando ----
@@ -378,8 +428,13 @@ public final class Nlu {
             return VoiceCommand.local("recirc", off ? "outside" : "inner", null);
         }
         if (matches(t, "aria (esterna|da fuori|dall'esterno)")) return VoiceCommand.local("recirc", "outside", null);
-        if (matches(t, "(accendi|attiva|avvia).*(clima|aria|condizionat)")
-                || matches(t, "(clima|aria condizionat).*(accendi|attiva|on)")) {
+        // 1.0.0-beta.6 (log 29/10: "disattivare aria condizionata..." accendeva il clima, perche' "disattiva"
+        // contiene "attiva"): le parole che spengono hanno la priorita' sul resto della frase
+        if (matches(t, "\\b(spegni|disattiva|togli|ferma)\\b") && matches(t, "(clima|climatizzatore|\\baria\\b|condizionat)")) {
+            return VoiceCommand.action(act("ac.close"), "Clima spento.");
+        }
+        if (matches(t, "\\b(accendi|attiva|avvia)\\b.*(clima|aria|condizionat)")
+                || matches(t, "(clima|aria condizionat).*\\b(accendi|attiva|on)\\b")) {
             return VoiceCommand.action(act("ac.open"), "Clima acceso.");
         }
         if (matches(t, "(spegni|disattiva|ferma).*(clima|aria|condizionat)")
@@ -484,10 +539,20 @@ public final class Nlu {
             Intent i = act("radio.open"); i.putExtra(E + "radio_type", "radio_type.am"); i.putExtra(E + "voice_mode", "voice_mode.normal");
             return VoiceCommand.action(i, "Passo alla radio AM.");
         }
-        if (matches(t, "(salva|memorizza|aggiungi).*(stazione|radio)") || matches(t, "(stazione|radio).*(nei |ai )?preferit") && matches(t, "(salva|aggiungi|metti)"))
+        // 1.0.0-beta.8 (log 5-7/11: "metti un'altra delle radio preferite" SALVAVA la stazione): si salva solo con
+        // "salva"/"memorizza" o "aggiungi ai preferiti"; "un'altra preferita", "la prossima preferita" cambiano stazione
+        boolean musicWord = matches(t, "(brano|canzone|traccia|pezzo|musica)");
+        if (!musicWord && (matches(t, "\\b(salva|memorizza)\\b.*(stazione|radio|preferit)")
+                || matches(t, "\\baggiungi\\b.*(preferit|stazione|radio)")))
             return VoiceCommand.action(act("radio.fav"), "Salvo la stazione nei preferiti.");
         if (matches(t, "(togli|rimuovi|elimina).*(stazione|radio).*preferit"))
             return VoiceCommand.action(act("radio.fav.cancel"), "Tolgo la stazione dai preferiti.");
+        if (!musicWord && (matches(t, "(un'? ?altra|altra|prossima|successiva|seguente).*preferit")
+                || matches(t, "preferit\\w* (dopo|successiv\\w*|seguente|prossim\\w*)")
+                || matches(t, "^(cambia|passa).*preferit")))
+            return VoiceCommand.local("radio.fav.next", null, null);
+        if (!musicWord && matches(t, "preferit\\w* (precedente|prima)|(precedente|preferita prima).*preferit"))
+            return VoiceCommand.local("radio.fav.prev", null, null);
         if (matches(t, "(stazion|radio).*preferit") || matches(t, "preferit.*(stazion|radio)"))
             return VoiceCommand.local("radio.fav", null, null);
         if (matches(t, "(prossima|successiva|avanti|cambia|altra).*stazione") || matches(t, "stazione (successiva|dopo)") || matches(t, "^cambia (la )?radio$"))
@@ -543,18 +608,21 @@ public final class Nlu {
             return VoiceCommand.action(act("turn.battery_view"), "Ecco lo stato della batteria.");
         if (matches(t, "(richiama|ripeti.*chiamata)"))
             return VoiceCommand.action(act("phone.redial"), "Richiamo l'ultimo numero.");
-        Matcher mNum = Pattern.compile("chiama(?:\\s+il)?\\s+(?:numero\\s+)?([0-9 ]{4,})").matcher(n);
-        if (mNum.find()) {
-            String num = mNum.group(1).replaceAll("\\s+", "");
-            Intent i = act("phone.call.num");
-            i.putExtra(E + "phone_contacts_num", num);
-            return VoiceCommand.action(i, "Chiamo il numero.");
-        }
-        Matcher mName = Pattern.compile("chiama\\s+([a-z' ]{2,30})").matcher(t);
-        if (mName.find()) {
-            String name = cap(mName.group(1).trim());
-            // phone.call.name non e' gestito dal firmware: cerco il numero in rubrica e uso phone.call.num
-            return VoiceCommand.local("call.name", name, "Chiamo " + name + ".");
+        // 1.0.0-beta.8: il numero si ripete per conferma prima di chiamare (local "call.num"); le parole spurie
+        // tra le cifre ("tre tre otto e poi uno due") si ignorano
+        Matcher mCall = Pattern.compile("\\b(?:chiama|telefona a|telefona|componi)\\s+(.+)$").matcher(dropFillers(t));
+        if (mCall.find()) {
+            String rest = mCall.group(1).replaceAll("^(il |al )?(numero |num )?", "").trim();
+            String person = rest.replaceAll("^(la |il |lo |l'|i |gli |le |a )", "").trim();
+            String digits = spokenDigits(rest);
+            if (digits.replace("+", "").length() >= 3 && digits.replace("+", "").length() * 2 >= rest.split("\\s+").length) {
+                return VoiceCommand.local("call.num", digits, null);
+            }
+            if (person.matches("[a-z' ]{2,30}")) {
+                String name = cap(person);
+                // phone.call.name non e' gestito dal firmware: cerco il numero in rubrica e chiamo con Phone
+                return VoiceCommand.local("call.name", name, "Chiamo " + name + ".");
+            }
         }
 
         // ================= impostazioni =================
@@ -655,6 +723,31 @@ public final class Nlu {
         p = p.replaceAll("^metti (il |l')?clima\\b", "accendi il clima");
         p = p.replaceAll("\\bmi\\s+(accendi|spegni|alza|abbassa|apri|chiudi|metti|scalda)\\b", "$1");
         return p.isEmpty() ? t : p;
+    }
+
+    /**
+     * 1.0.0-beta.6 (log 29/10: "spegni il clima e chiudi finestrino" eseguiva solo il primo): divide la frase sulle
+     * congiunzioni "e", "poi", "e poi", "dopo". Restituisce i pezzi (2 o 3) solo se ognuno e' un comando capito;
+     * altrimenti null e la frase si interpreta intera (cosi' "aria al viso e ai piedi" resta un comando solo).
+     */
+    public java.util.List<VoiceCommand> parseCompound(String raw, java.util.List<String> partsOut) {
+        if (raw == null) return null;
+        String t = normalize(raw);
+        if (!matches(t, " (e|ed|poi|e poi|dopo|e dopo) ")) return null;
+        String[] parts = t.split(" (?:e poi|e dopo|poi|dopo|ed|e) ");
+        if (parts.length < 2 || parts.length > 3) return null;
+        java.util.List<VoiceCommand> out = new java.util.ArrayList<>();
+        for (String p : parts) {
+            p = p.trim();
+            if (p.split("\\s+").length < 2) return null;   // "e ai piedi", "e poi" da soli non sono comandi
+            VoiceCommand c = parse(p);
+            if (c.kind != VoiceCommand.Kind.ACTION && c.kind != VoiceCommand.Kind.QUERY && c.kind != VoiceCommand.Kind.LOCAL) return null;
+            // una domanda vale solo se e' una domanda vera ("alza il volume e la temperatura" non chiede la temperatura)
+            if (c.kind == VoiceCommand.Kind.QUERY && !matches(p, "\\b(quant[aoie]|che|qual[ei]?|com'e'|dimmi|leggi)\\b")) return null;
+            out.add(c);
+            if (partsOut != null) partsOut.add(p);
+        }
+        return out;
     }
 
     private static boolean matches(String t, String regex) {

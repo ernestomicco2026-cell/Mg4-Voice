@@ -92,7 +92,7 @@ public final class Recordings {
             fs[i].delete();
     }
 
-    private static byte[] wav(byte[] pcm) {
+    static byte[] wav(byte[] pcm) {
         int rate = 16000, len = pcm.length;
         byte[] h = new byte[44];
         put(h, 0, "RIFF"); le(h, 4, 36 + len); put(h, 8, "WAVE"); put(h, 12, "fmt ");

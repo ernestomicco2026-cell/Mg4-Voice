@@ -299,6 +299,13 @@ public final class Packs {
         return "it";
     }
 
+    /** 1.0.0-beta.8: la voce di ogni lingua (una sola, nel pacchetto della lingua). */
+    public static String voiceNameFor(String lang) {
+        if ("fr".equals(lang)) return "Jessica";
+        if ("pl".equals(lang)) return "Gosia";
+        return "Serena";
+    }
+
     /** Lingua e voce scelte (salvate da Prefs). */
     public static String lang(Context c) {
         SharedPreferences sp = c.getSharedPreferences("mg4voice", Context.MODE_PRIVATE);

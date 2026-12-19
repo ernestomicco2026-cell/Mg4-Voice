@@ -11,8 +11,8 @@ KEYSTORE="${KEYSTORE:-$ROOT/keys/platform.p12}"
 KEY_PASS="${KEY_PASS:-android}"
 KEY_ALIAS="${KEY_ALIAS:-platform}"
 
-VERSION_CODE=102
-VERSION_NAME=1.0.0-beta.3
+VERSION_CODE=109
+VERSION_NAME=1.0.0-beta.9
 OUT_NAME="MG4-Voice-$VERSION_NAME.apk"
 
 rm -rf "$OUT"
@@ -94,6 +94,23 @@ if ! javac -nowarn -encoding UTF-8 --release 8 -classpath "$ANDROID_JAR${LIBS:+:
   echo "compilazione fallita"; exit 1
 fi
 grep -v -E '^(Picked up JAVA_TOOL_OPTIONS|Note: )' "$OUT/javac.log" || true
+
+echo "==> controllo compatibilita' Android (1.0.0-beta.9)"
+# Dopo il crash della beta.8 (108): flag delle espressioni regolari e API che Android 9 non ha fermano la build,
+# poi tutte le frasi di prova (it, fr, pl) passano per LangRules e Nlu come nell'app.
+python3 "$T/controlla-android.py" "$SRC" "$OUT/classes"
+python3 - "$T/i18n" "$OUT/frasi-prova.tsv" <<'PY'
+import sys; sys.path.insert(0, sys.argv[1]); import frasi
+rows = []
+for it, fr, pl in frasi.C:
+    rows += [("it", it), ("fr", fr), ("pl", pl)]
+rows += [("it", "chiama 333 123 4567"), ("it", "naviga verso Parma"), ("fr", "appelle zéro six douze trente quatre"),
+         ("pl", "zadzwoń dwa trzy cztery pięć sześć"), ("fr", "emmène-moi à Lyon"), ("pl", "zawieź mnie do Łodzi")]
+open(sys.argv[2], "w", encoding="utf-8").write("".join(f"{l}\t{t}\n" for l, t in rows))
+PY
+javac -nowarn -encoding UTF-8 -d "$OUT/tools" -cp "$OUT/classes" "$T/src/SmokeTest.java" 2>&1 | grep -v 'Picked up' || true
+java -cp "$OUT/tools:$OUT/classes:$ANDROID_JAR${LIBS:+:$LIBS}" SmokeTest "$OUT/frasi-prova.tsv" 2>&1 | grep -v 'Picked up'
+test "${PIPESTATUS[0]}" = 0 || { echo "prova delle frasi fallita"; exit 1; }
 
 echo "==> dex (D8)"
 find "$OUT/classes" -name '*.class' > "$OUT/classes.txt"

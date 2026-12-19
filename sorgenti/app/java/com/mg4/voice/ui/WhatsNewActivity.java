@@ -15,6 +15,13 @@ import com.mg4.voice.R;
 /** Popup delle novita' dopo un aggiornamento (1.0), come MG4 Launcher: vetro scuro al centro, un pulsante OK. */
 public final class WhatsNewActivity extends Activity {
 
+    /** 1.0.0-beta.8: risorse e scritte nella lingua scelta per l'assistente (non quella del sistema). */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        com.mg4.voice.i18n.Tr.init(base);
+        super.attachBaseContext(com.mg4.voice.i18n.Tr.wrap(base));
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -33,7 +40,8 @@ public final class WhatsNewActivity extends Activity {
         card.setBackground(g);
 
         TextView t = new TextView(this);
-        t.setText(getString(R.string.s_whatsnew, ver == null ? "" : ver));
+        String title = getIntent().getStringExtra("title");   // 1.0.0-beta.9: avviso a distanza (svc/Notice)
+        t.setText(title != null && !title.isEmpty() ? title : getString(R.string.s_whatsnew, ver == null ? "" : ver));
         t.setTextSize(34);
         t.setTextColor(0xFFFFFFFF);
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
@@ -67,6 +75,13 @@ public final class WhatsNewActivity extends Activity {
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
         FrameLayout.LayoutParams cl = new FrameLayout.LayoutParams((int) (dm.widthPixels * 0.62f), (int) (dm.heightPixels * 0.82f), Gravity.CENTER);
         root.addView(card, cl);
+        // 1.0.0-beta.9: si chiude anche toccando in qualsiasi punto dello schermo; l'avviso a distanza (svc/Notice)
+        // sparisce da solo dopo 10 secondi
+        root.setOnClickListener(v -> finish());
+        card.setOnClickListener(v -> finish());
+        n.setOnClickListener(v -> finish());
+        if (title != null && !title.isEmpty()) root.postDelayed(() -> { if (!isFinishing()) finish(); }, 10_000);
         setContentView(root);
+        com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
     }
 }

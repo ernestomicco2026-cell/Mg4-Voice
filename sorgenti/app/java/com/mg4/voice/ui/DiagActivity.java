@@ -46,6 +46,13 @@ import java.util.concurrent.Executors;
  */
 public final class DiagActivity extends Activity {
 
+    /** 1.0.0-beta.8: risorse e scritte nella lingua scelta per l'assistente (non quella del sistema). */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        com.mg4.voice.i18n.Tr.init(base);
+        super.attachBaseContext(com.mg4.voice.i18n.Tr.wrap(base));
+    }
+
     private static final int COLS = 5;
     private static final int C_BG = 0xFF101418, C_BTN = 0xFF2A3139, C_OK = 0xFF1E6B47,
             C_KO = 0xFF8A2C2C, C_WAIT = 0xFF6B5A1E, C_ACCENT = 0xFF3DDC97;
@@ -69,6 +76,7 @@ public final class DiagActivity extends Activity {
         vr = new Vr(this);
         vr.bind();
         setContentView(buildUi());
+        com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
         for (String l : Diag.recentEvents(150)) lines.add(l);
         renderLog();
         Diag.setListener(line -> main.post(() -> {
@@ -339,7 +347,7 @@ public final class DiagActivity extends Activity {
 
     private void confirmAuto() {
         if (autoRunning) { Diag.event("diag", "test automatico già in corso"); return; }
-        new AlertDialog.Builder(this)
+        new com.mg4.voice.i18n.TrDialog(this)
                 .setTitle("Test automatico")
                 .setMessage("Con l'auto ferma prova una per una le funzioni reversibili (temperatura, ventola, "
                         + "volume, luminosità, muto, sedili, sbrinamento, clima) e le rimette com'erano. "
@@ -422,7 +430,7 @@ public final class DiagActivity extends Activity {
     private void saveLog() {
         exec.execute(() -> {
             Diag.Saved sv = Diag.saveLog(this);
-            main.post(() -> new AlertDialog.Builder(this)
+            main.post(() -> new com.mg4.voice.i18n.TrDialog(this)
                     .setTitle(sv.onUsb ? "Log salvato anche su USB" : "Log salvato")
                     .setMessage(sv.paths.isEmpty() ? "Nessuna memoria scrivibile trovata." : join(sv.paths))
                     .setPositiveButton("OK", null).show());

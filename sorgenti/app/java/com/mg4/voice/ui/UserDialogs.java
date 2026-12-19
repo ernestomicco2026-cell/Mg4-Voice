@@ -23,7 +23,7 @@ final class UserDialogs {
     /** Aggiornamenti: controlla l'ultima versione e, se c'e', la installa senza conferma. */
     static void update(final Activity a) {
         final Handler main = new Handler(Looper.getMainLooper());
-        final AlertDialog d = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Aggiornamenti")
+        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Aggiornamenti")
                 .setMessage("Versione installata: " + Updater.currentVersion(a) + "\n\nControllo…")
                 .setPositiveButton("Chiudi", null).create();
         d.show();
@@ -80,7 +80,7 @@ final class UserDialogs {
         refresh[0].run();
         ScrollView sv = new ScrollView(a);
         sv.addView(box);
-        final AlertDialog d = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Sinonimi").setView(sv)
                 .setPositiveButton("Aggiungi", null).setNegativeButton("Chiudi", null).create();
         d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -88,7 +88,7 @@ final class UserDialogs {
             if (s1.isEmpty() || s2.isEmpty()) return;
             AssistantService.PhraseResult r = AssistantService.runPhrase(s2, false, false);
             if (r.kind == null || r.kind == com.mg4.voice.nlu.VoiceCommand.Kind.UNKNOWN) {
-                new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Comando non capito")
+                new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Comando non capito")
                         .setMessage("\"" + s2 + "\" non è un comando che conosco. Prova con una frase dell'elenco dei comandi.")
                         .setPositiveButton("OK", null).show();
                 return;
@@ -97,6 +97,54 @@ final class UserDialogs {
             said.setText("");
             meant.setText("");
             refresh[0].run();
+        }));
+        d.show();
+    }
+
+    /**
+     * 1.0.0-beta.8: frasi imparate in automatico ("a via" = "aria"): elenco, cancellazione di una (tocco sulla riga,
+     * con conferma) o di tutte. In passato l'apprendimento aveva imparato frasi sbagliate.
+     */
+    static void learned(final Activity a) {
+        float dp = a.getResources().getDisplayMetrics().density;
+        LinearLayout box = new LinearLayout(a);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding((int) (24 * dp), (int) (12 * dp), (int) (24 * dp), (int) (4 * dp));
+        box.addView(text(a, "Quando non capisce e tu ripeti, l'assistente ricorda come ti ha sentito la prima volta. "
+                + "Tocca una riga per cancellarla.", 17, 0xB3FFFFFF));
+        final LinearLayout list = new LinearLayout(a);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(0, (int) (10 * dp), 0, (int) (10 * dp));
+        box.addView(list);
+        final Runnable[] refresh = new Runnable[1];
+        refresh[0] = () -> {
+            list.removeAllViews();
+            Map<String, String> m = Training.corrections(a);
+            if (m.isEmpty()) list.addView(text(a, "(nessuna frase imparata)", 18, 0xB3FFFFFF));
+            for (final Map.Entry<String, String> e : m.entrySet()) {
+                TextView row = text(a, "“" + e.getKey() + "”  →  " + e.getValue(), 20, 0xFFFFFFFF);
+                row.setPadding(0, (int) (8 * dp), 0, (int) (8 * dp));
+                row.setOnClickListener(v -> new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle("Cancellare questa frase?")
+                        .setMessage("“" + e.getKey() + "” non verrà più capito come “" + e.getValue() + "”.")
+                        .setPositiveButton("Cancella", (x, y) -> { Training.removeCorrection(a, e.getKey()); refresh[0].run(); })
+                        .setNegativeButton("Annulla", null).show());
+                list.addView(row);
+            }
+        };
+        refresh[0].run();
+        ScrollView sv = new ScrollView(a);
+        sv.addView(box);
+        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Frasi imparate").setView(sv)
+                .setNeutralButton("Cancella tutte", null).setNegativeButton("Chiudi", null).create();
+        d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+            if (Training.corrections(a).isEmpty()) return;
+            new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Cancellare tutte le frasi imparate?")
+                    .setMessage("I sinonimi scelti da te e la taratura del microfono restano.")
+                    .setPositiveButton("Cancella tutte", (x2, y2) -> { Training.clearCorrections(a); refresh[0].run(); })
+                    .setNegativeButton("Annulla", null).show();
         }));
         d.show();
     }

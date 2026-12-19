@@ -17,7 +17,7 @@ import com.mg4.voice.car.VehicleApi;
  *  - clima, ventola, sbrinamento, temperatura: client veicolo "caradapter" (come il launcher SWI132);
  *  - musica e radio: client media (come il launcher SWI132);
  *  - volume e muto: AudioManager di Android; luminosita': impostazione di sistema;
- *  - chiamata a un numero: Intent ACTION_CALL (permesso di sistema);
+ *  - chiamata a un numero: Phone (TelecomManager, come l'app telefono originale);
  *  - letture (batteria, autonomia, temperatura): dallo stato del veicolo.
  * Cio' che su queste versioni non esiste (finestrini, tetto, flussi d'aria, preferiti...) risponde "non disponibile".
  */
@@ -116,8 +116,10 @@ public final class LocalActions {
                 case "phone.call.num": {
                     String num = in.getStringExtra(Vr.EXTRA + "phone_contacts_num");
                     if (num == null || num.isEmpty()) return fail(r, "Non ho capito il numero.");
-                    Intent call = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + num)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    ctx.startActivity(call);
+                    // 1.0.0-beta.8: TelecomManager come l'app telefono originale (ACTION_CALL non ha nessun compositore)
+                    Phone.Outcome po = Phone.dial(ctx, num);
+                    r.detail += " · " + (po.started ? "chiamata con " + po.method : po.why);
+                    if (!po.started) return fail(r, "Non riesco a chiamare dal sistema dell'auto.");
                     break;
                 }
                 case "open.settings": {
@@ -144,6 +146,26 @@ public final class LocalActions {
 
     /** Volume dei media (stream musica): passi o estremi, con la barra del volume di sistema. */
     private static void volume(Context ctx, String a) {
+        // 1.0.0-beta.7: prima il volume vero dell'auto (servizio audio SAIC), passi da circa il 10% come l'originale
+        try {
+            com.mg4.voice.car.CarAudio ca = com.mg4.voice.car.CarAudio.get(ctx);
+            if (ca.ready() && !a.contains("mute")) {
+                int g = ca.groupForUsage(android.media.AudioAttributes.USAGE_MEDIA);
+                if (g < 0) g = com.mg4.voice.car.CarAudio.GROUP_DEFAULT;
+                int v = ca.volume(g), mn = ca.min(g), mx = ca.max(g), step = Math.max(1, Math.round(mx * 0.1f)), nv = v;
+                switch (a) {
+                    case "audio.volume.up": nv = Math.min(mx, v + step); break;
+                    case "audio.volume.down": nv = Math.max(mn, v - step); break;
+                    case "audio.volume.set.to.max": nv = mx; break;
+                    case "audio.volume.set.to.min": nv = Math.max(mn, Math.max(1, mx / 10)); break;
+                }
+                ca.setVolume(g, nv);
+                Diag.put("locale.volume", "auto " + v + " → " + ca.volume(g) + " / " + mx);
+                return;
+            }
+        } catch (Throwable e) {
+            Diag.error("audio", "volume auto: " + e);
+        }
         AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
         if (am == null) return;
         int st = AudioManager.STREAM_MUSIC, flags = AudioManager.FLAG_SHOW_UI;

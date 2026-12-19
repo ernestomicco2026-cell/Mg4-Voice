@@ -30,10 +30,11 @@ public final class VoskStt implements SttEngine {
     private static final String TAG = "MG4Voce.Vosk";
     public static final String ASSET_DIR = "model-it";
     private static final int RATE = 16000;
-    private static final long NO_SPEECH_TIMEOUT_MS = 7000;   // nessuna parola: chiudo
-    // tetto per un comando: 0.6.0 arrivava a 12 s e registrava intere conversazioni (log 21/10, 16:53)
-    private static final long MAX_UTTERANCE_MS = 7000;
-    private static final long TRAILING_SILENCE_MS = 1500;    // parziale fermo da tanto: chiudo
+    // 1.0.0-beta.8: i tempi stanno tutti in ListenTiming
+    private static final long NO_SPEECH_TIMEOUT_MS = ListenTiming.NO_SPEECH_MS;
+
+    /** Il prossimo ascolto e' "lungo" (numero in arrivo dopo "Dimmi il numero"): lo imposta il servizio. */
+    public static volatile boolean nextLong;
 
     private final Context ctx;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -123,18 +124,30 @@ public final class VoskStt implements SttEngine {
             // sull'MG4 la sorgente MIC arriva circa 3 volte piu' forte di VOICE_RECOGNITION (verifica del 20/10)
             // 0.8.4: MIC e, se occupato, le altre sorgenti; se anche "Ehi MG" lo sta ancora chiudendo si aspetta un attimo
             rec = Mic.openStarted(bufSize, "stt", true);
-            if (rec == null) { try { Thread.sleep(300); } catch (InterruptedException ignored) {} rec = Mic.openStarted(bufSize, "stt", false); }
+            // 1.0.0-beta.4 (log 29/10): microfono tenuto dall'assistente SAIC; il servizio riafferma il focus vocale
+            // (Mic.busyListener) e qui si riprova per circa 1,5 s prima di arrendersi
+            for (int i = 0; rec == null && i < 5; i++) {
+                try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+                rec = Mic.openStarted(bufSize, "stt", i < 4);
+            }
             if (rec == null) {
                 fail(l, "Il microfono è usato da un'altra app, riprova tra poco");
                 com.mg4.voice.svc.Diag.error("stt", "AudioRecord non registra (microfono occupato)");
                 return;
             }
             rz = new Recognizer(model, RATE);
-            if (com.mg4.voice.svc.Training.grammarOn) {
+            // il riconoscimento guidato usa l'elenco dei comandi italiani: in francese e polacco solo il libero
+            if (com.mg4.voice.svc.Training.grammarOn && !com.mg4.voice.i18n.Tr.active()) {
                 try { rg = new Recognizer(model, RATE, com.mg4.voice.nlu.CommandPhrases.grammarJson()); }
                 catch (Throwable e) { com.mg4.voice.svc.Diag.error("stt", "grammatica comandi", e); }
             }
             String gText = "";
+            // 1.0.0-beta.8: Vosk chiude un risultato a ogni piccola pausa (vosk-android 0.3.47 non permette di
+            // allungarla): i pezzi si uniscono e si continua ad ascoltare finche' non passa il silenzio di fine frase.
+            // Prima il primo pezzo chiudeva l'ascolto: un numero detto a voce era stato tagliato a 7 cifre.
+            String heardSoFar = "";
+            boolean longMode = nextLong;
+            nextLong = false;
             // soglia di silenzio dalla calibrazione: sotto (rumore x 1,8) per 900 ms dopo il parlato = fine frase
             final int quiet = com.mg4.voice.svc.Training.noisePeak > 0 ? (int) (com.mg4.voice.svc.Training.noisePeak * 1.8f) : 0;
             long quietSince = 0;
@@ -156,9 +169,10 @@ public final class VoskStt implements SttEngine {
                 for (int off = 0; off < pre.length && finalText == null; off += buf.length) {
                     int n = Math.min(buf.length, pre.length - off);
                     short[] c = java.util.Arrays.copyOfRange(pre, off, off + n);
-                    if (rg != null && rg.acceptWaveForm(c, n)) { String g = field(rg.getResult(), "text"); if (!g.isEmpty()) gText = g; }
-                    if (rz.acceptWaveForm(c, n)) { String txt = field(rz.getResult(), "text"); if (!txt.isEmpty()) finalText = txt; }
+                    if (rg != null && rg.acceptWaveForm(c, n)) { String g = field(rg.getResult(), "text"); if (!g.isEmpty()) gText = join(gText, g); }
+                    if (rz.acceptWaveForm(c, n)) { String txt = field(rz.getResult(), "text"); if (!txt.isEmpty()) heardSoFar = join(heardSoFar, txt); }
                 }
+                if (!heardSoFar.isEmpty()) finalText = heardSoFar;
                 String p = field(rz.getPartialResult(), "partial");
                 // solo un pezzo di "MG" (o niente): si riparte puliti e si ascolta il microfono come sempre
                 String rest = com.mg4.voice.nlu.Nlu.stripWake(finalText != null ? finalText : p);
@@ -166,6 +180,8 @@ public final class VoskStt implements SttEngine {
                     rz.reset();
                     if (rg != null) rg.reset();
                     finalText = null;
+                    heardSoFar = "";
+                    gText = "";
                     p = "";
                 }
                 if (finalText == null && !p.isEmpty()) {
@@ -175,7 +191,13 @@ public final class VoskStt implements SttEngine {
                     post(() -> { if (l != null) { l.onBeginningOfSpeech(); l.onPartial(pp); } });
                 }
                 com.mg4.voice.svc.Diag.event("stt", "audio dopo \"Ehi MG\": " + (pre.length * 1000 / RATE) + " ms"
-                        + (finalText != null ? " · già una frase intera: \"" + finalText + "\"" : p.isEmpty() ? "" : " · iniziato: \"" + p + "\""));
+                        + (finalText != null ? " · già una frase: \"" + finalText + "\"" : p.isEmpty() ? "" : " · iniziato: \"" + p + "\""));
+                if (finalText != null) {
+                    // la frase detta di fila puo' continuare: si ascolta ancora, a meno che non sia gia' un comando completo
+                    speechStarted = true;
+                    lastPartial = "";
+                    if (!isComplete(finalText) || ListenTiming.startsLong(finalText)) finalText = null;
+                }
             }
 
             int zeroChunks = 0, reopened = 0;
@@ -204,7 +226,7 @@ public final class VoskStt implements SttEngine {
                 raw.add(buf, n);   // audio grezzo, prima del guadagno
                 agc.process(buf, n);
                 if (rg != null) {
-                    if (rg.acceptWaveForm(buf, n)) { String g = field(rg.getResult(), "text"); if (!g.isEmpty()) gText = g; }
+                    if (rg.acceptWaveForm(buf, n)) { String g = field(rg.getResult(), "text"); if (!g.isEmpty()) gText = join(gText, g); }
                 }
                 final float level = rms(buf, n);
                 post(() -> { if (l != null) l.onRms(level); });
@@ -212,7 +234,13 @@ public final class VoskStt implements SttEngine {
                 long now = System.currentTimeMillis();
                 if (rz.acceptWaveForm(buf, n)) {
                     String txt = field(rz.getResult(), "text");
-                    if (!txt.isEmpty()) { finalText = txt; break; }
+                    if (!txt.isEmpty()) {
+                        heardSoFar = join(heardSoFar, txt);
+                        lastPartial = "";
+                        lastChange = now;
+                        final String hs = heardSoFar;
+                        post(() -> { if (l != null) l.onPartial(hs); });
+                    }
                 } else {
                     final String p = field(rz.getPartialResult(), "partial");
                     if (!p.equals(lastPartial)) {
@@ -223,33 +251,47 @@ public final class VoskStt implements SttEngine {
                                 speechStarted = true;
                                 post(() -> { if (l != null) l.onBeginningOfSpeech(); });
                             }
-                            post(() -> { if (l != null) l.onPartial(p); });
+                            final String shown = join(heardSoFar, p);
+                            post(() -> { if (l != null) l.onPartial(shown); });
                         }
                     }
                 }
                 if (stopRequested) break;
                 if (!speechStarted && now - start > noSpeechMs) break;
-                // 0.9.0: se quello sentito finora e' gia' un comando completo, basta meno silenzio per chiudere
-                // (risposta circa mezzo secondo prima); con un numero in fondo si aspetta (es. "ventuno... punto cinque")
-                if (!lastPartial.equals(completeChecked)) {
-                    completeChecked = lastPartial;
-                    complete = isComplete(lastPartial);
+                String sofar = join(heardSoFar, lastPartial);
+                if (!longMode && ListenTiming.startsLong(sofar)) {
+                    longMode = true;
+                    com.mg4.voice.svc.Diag.event("stt", "frase lunga (\"" + sofar + "\"): ascolto fino a "
+                            + ListenTiming.MAX_UTTERANCE_LONG_MS / 1000 + " s");
                 }
-                long endQuiet = complete ? 450 : 900;
-                if (speechStarted && now - lastChange > (complete ? 900 : TRAILING_SILENCE_MS)) break;
+                // 0.9.0: se quello sentito finora e' gia' un comando completo, basta meno silenzio per chiudere
+                // (risposta circa mezzo secondo prima); con un numero in fondo si aspetta (es. "ventuno... punto cinque").
+                // 1.0.0-beta.8: non vale per le frasi lunghe (chiamate e numeri)
+                if (!sofar.equals(completeChecked)) {
+                    completeChecked = sofar;
+                    complete = !longMode && isComplete(sofar);
+                }
+                boolean number = longMode && com.mg4.voice.nlu.Nlu.spokenDigits(sofar).length() >= 2;
+                long endSilence = complete ? ListenTiming.END_SILENCE_COMPLETE_MS
+                        : number ? ListenTiming.END_SILENCE_NUMBER_MS : ListenTiming.END_SILENCE_MS;
+                long endQuiet = complete ? ListenTiming.END_QUIET_COMPLETE_MS : endSilence;
+                if (speechStarted && now - lastChange > endSilence) break;
                 if (quiet > 0 && speechStarted) {
                     if (chunkPeak < quiet) { if (quietSince == 0) quietSince = now; else if (now - quietSince > endQuiet) break; }
                     else quietSince = 0;
                 }
-                if (now - start > MAX_UTTERANCE_MS) break;
+                if (now - start > (longMode ? ListenTiming.MAX_UTTERANCE_LONG_MS : ListenTiming.MAX_UTTERANCE_MS)) {
+                    com.mg4.voice.svc.Diag.event("stt", "tempo massimo della frase raggiunto");
+                    break;
+                }
             }
 
             com.mg4.voice.svc.Diag.event("stt", "audio: picco grezzo " + rawPeak + ", guadagno finale "
                     + String.format(java.util.Locale.ROOT, "%.1f", agc.gain()) + "x, durata "
                     + (System.currentTimeMillis() - start) + " ms");
             if (cancelRequested) return;
-            if (finalText == null) finalText = field(rz.getFinalResult(), "text");
-            if (rg != null) { String g = field(rg.getFinalResult(), "text"); if (!g.isEmpty()) gText = g; }
+            if (finalText == null) finalText = join(heardSoFar, field(rz.getFinalResult(), "text"));
+            if (rg != null) { String g = field(rg.getFinalResult(), "text"); if (!g.isEmpty()) gText = join(gText, g); }
             lastFree = finalText;
             lastGrammar = gText.replace("[unk]", "").trim();
             com.mg4.voice.svc.Diag.event("stt", "libero \"" + finalText + "\" · guidato \"" + lastGrammar + "\"");
@@ -348,6 +390,12 @@ public final class VoskStt implements SttEngine {
         double r = Math.sqrt(sum / Math.max(1, n)) / 32768.0;
         double db = 20 * Math.log10(Math.max(r, 1e-6));
         return (float) Math.max(0, Math.min(1, (db + 50) / 40));
+    }
+
+    private static String join(String a, String b) {
+        if (a == null || a.isEmpty()) return b == null ? "" : b.trim();
+        if (b == null || b.trim().isEmpty()) return a;
+        return a + " " + b.trim();
     }
 
     private static String field(String json, String key) {

@@ -86,16 +86,48 @@ public final class Car {
                 return "Sintonizzo " + mhz(khz) + ".";
             }
             case "radio.name": {
+                lastSuggestions = new java.util.ArrayList<>();
                 MediaApi.Station st = findStation(arg);
-                if (st == null) return "Non trovo " + arg + " tra le stazioni.";
+                if (st == null) {
+                    // 1.0.0-beta.8 (log: "lei", "p lei" → non trovata): le 2-3 stazioni piu' simili, da proporre
+                    lastSuggestions = similarStations(arg, 3);
+                    if (lastSuggestions.isEmpty()) return "Non trovo " + arg + " tra le stazioni.";
+                    StringBuilder sb = new StringBuilder();
+                    for (int i = 0; i < lastSuggestions.size(); i++) {
+                        if (i > 0) sb.append(i == lastSuggestions.size() - 1 ? com.mg4.voice.i18n.Tr.or() : ", ");
+                        sb.append(lastSuggestions.get(i).label());
+                    }
+                    return "Non trovo " + arg + ". Intendi " + sb + "?";
+                }
                 media.tune(st);
                 return "Metto " + (st.name.isEmpty() ? arg : st.name) + ".";
+            }
+            case "radio.tune": {   // stazione scelta tra quelle proposte
+                int i = Integer.parseInt(arg);
+                if (lastSuggestions == null || i < 0 || i >= lastSuggestions.size()) return "Non trovo la stazione.";
+                MediaApi.Station st = lastSuggestions.get(i);
+                media.tune(st);
+                return "Metto " + st.label() + ".";
             }
             case "radio.fav": {
                 List<MediaApi.Station> fav = media.last().favorites;
                 if (fav == null || fav.isEmpty()) return "Non ci sono stazioni preferite.";
                 media.tune(fav.get(0));
                 return "Metto " + fav.get(0).label() + ".";
+            }
+            case "radio.fav.next": case "radio.fav.prev": {
+                // 1.0.0-beta.8: "un'altra preferita" = la preferita dopo quella in onda (non si salva niente)
+                MediaApi.State ms = media.last();
+                List<MediaApi.Station> fav = ms.favorites;
+                if (fav == null || fav.isEmpty()) return "Non ci sono stazioni preferite.";
+                int cur = currentFavorite(ms);
+                int n = fav.size();
+                int next = cur < 0 ? 0 : ("radio.fav.next".equals(op) ? (cur + 1) % n : (cur - 1 + n) % n);
+                Diag.event("auto", "preferita " + ("radio.fav.next".equals(op) ? "successiva" : "precedente") + ": da "
+                        + (cur < 0 ? "nessuna" : fav.get(cur).label()) + " a " + fav.get(next).label() + " (" + n + " preferite)");
+                if (n == 1 && cur == 0) return "C'è solo una stazione preferita.";
+                media.tune(fav.get(next));
+                return "Metto " + fav.get(next).label() + ".";
             }
             case "media.next": media.skip(true); return "Avanti.";
             case "media.prev": media.skip(false); return "Indietro.";
@@ -170,8 +202,57 @@ public final class Car {
         return best;
     }
 
+    /** Stazioni proposte dopo "Non trovo ... Intendi ...?" (1.0.0-beta.8). */
+    public volatile List<MediaApi.Station> lastSuggestions = new java.util.ArrayList<>();
+
+    /** Posizione della stazione in onda tra le preferite, oppure -1. */
+    private static int currentFavorite(MediaApi.State ms) {
+        List<MediaApi.Station> fav = ms.favorites;
+        for (int i = 0; i < fav.size(); i++) {
+            MediaApi.Station f = fav.get(i);
+            if (!ms.stationKey.isEmpty() && ms.stationKey.equals(f.key)) return i;
+        }
+        for (int i = 0; i < fav.size(); i++) {
+            MediaApi.Station f = fav.get(i);
+            if (f.band != 4 && ms.radioKhz > 0 && f.khz == ms.radioKhz) return i;
+            if (!f.name.isEmpty() && norm(f.name).equals(norm(ms.title))) return i;
+        }
+        return -1;
+    }
+
+    /** Le stazioni (preferite ed elenco) con il nome piu' simile a quello detto, senza doppioni. */
+    private List<MediaApi.Station> similarStations(String name, int max) {
+        String q = norm(name);
+        List<MediaApi.Station> out = new java.util.ArrayList<>();
+        if (q.isEmpty()) return out;
+        MediaApi.State ms = media.last();
+        java.util.Map<String, Double> score = new java.util.HashMap<>();
+        java.util.Map<String, MediaApi.Station> byName = new java.util.LinkedHashMap<>();
+        for (List<MediaApi.Station> l : new List[]{ms.favorites, ms.stations}) {
+            if (l == null) continue;
+            for (MediaApi.Station st : l) {
+                String n = norm(st.name);
+                if (n.isEmpty() || byName.containsKey(n)) continue;
+                double sc = com.mg4.voice.nlu.Nlu.similarity(q, n);
+                // nomi lunghi ("radioitalia" dentro "radioitaliasolomusicaitaliana"): conta anche l'inizio
+                if (n.length() > q.length()) sc = Math.max(sc, com.mg4.voice.nlu.Nlu.similarity(q, n.substring(0, q.length())) * 0.9);
+                if (sc < 0.34) continue;
+                byName.put(n, st);
+                score.put(n, sc + (ms.favorites.contains(st) ? 0.05 : 0));
+            }
+        }
+        List<String> keys = new java.util.ArrayList<>(byName.keySet());
+        java.util.Collections.sort(keys, (a, b) -> Double.compare(score.get(b), score.get(a)));
+        for (String k : keys) { if (out.size() >= max) break; out.add(byName.get(k)); }
+        Diag.event("auto", "stazioni simili a \"" + name + "\": " + keys.subList(0, Math.min(keys.size(), max)));
+        return out;
+    }
+
     /** Cerca il numero nella rubrica Android (se il telefono la sincronizza li'). */
     private String lookupNumber(String name) {
+        // 1.0.0-beta.6: senza il permesso della rubrica lo si concede subito (app firmata con la chiave di sistema)
+        if (ctx.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            com.mg4.voice.svc.Perms.grantAll(ctx);
         try {
             Uri uri = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(name));
             try (Cursor c = ctx.getContentResolver().query(uri,

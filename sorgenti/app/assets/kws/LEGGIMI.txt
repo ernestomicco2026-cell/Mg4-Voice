@@ -1,0 +1,2 @@
+sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01 (k2-fsa, Apache License 2.0), versione int8.
+Parole chiave di MG4 Voice in keywords.txt (Ehi MG / Ciao MG come si pronunciano).

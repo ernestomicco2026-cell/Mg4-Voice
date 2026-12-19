@@ -82,9 +82,26 @@ public final class Vr {
     private volatile IBinder binder;
     private boolean bound;
 
+    /** 1.0.0-beta.5: avvisa quando VrSpeechService si collega (again = si e' riavviato, per esempio dopo un crash). */
+    public interface ConnListener { void onVrConnected(boolean again); }
+    private volatile ConnListener connListener;
+    private volatile boolean everConnected;
+    public void setConnListener(ConnListener l) { connListener = l; }
+
     private final ServiceConnection conn = new ServiceConnection() {
-        @Override public void onServiceConnected(ComponentName n, IBinder b) { binder = b; }
-        @Override public void onServiceDisconnected(ComponentName n) { binder = null; }
+        @Override public void onServiceConnected(ComponentName n, IBinder b) {
+            binder = b;
+            boolean again = everConnected;
+            everConnected = true;
+            com.mg4.voice.svc.Diag.event("vr", again ? "servizio vocale SAIC di nuovo collegato (si era riavviato)"
+                    : "servizio vocale SAIC collegato");
+            ConnListener l = connListener;
+            if (l != null) try { l.onVrConnected(again); } catch (Throwable ignored) {}
+        }
+        @Override public void onServiceDisconnected(ComponentName n) {
+            binder = null;
+            com.mg4.voice.svc.Diag.event("vr", "servizio vocale SAIC scollegato");
+        }
     };
 
     public Vr(Context c) { this.ctx = c.getApplicationContext(); }

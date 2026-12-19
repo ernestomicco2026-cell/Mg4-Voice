@@ -1,0 +1,466 @@
+# MG4 Voice: traduzioni dall'italiano (generato da tools/i18n/frasi.py, non modificare a mano)
+Non ho capito.	Je n'ai pas compris.
+Non ho capito. Puoi ripetere?	Je n'ai pas compris. Vous pouvez répéter ?
+Non ho capito, puoi ripetere?	Je n'ai pas compris, vous pouvez répéter ?
+Non ho capito: dimmi sì o no.	Je n'ai pas compris : dites oui ou non.
+Non ho capito quale. Dimmi il nome, oppure no.	Je n'ai pas compris lequel. Dites le nom, ou non.
+Non ho capito. Riprova quando vuoi.	Je n'ai pas compris. Réessayez quand vous voulez.
+A dopo.	À plus tard.
+Di nulla!	Je vous en prie !
+Bene! A dopo.	Très bien ! À plus tard.
+Scusa, ho capito male. Ripeti pure.	Pardon, j'ai mal compris. Répétez.
+Va bene, non faccio niente.	D'accord, je ne fais rien.
+Era una frase lunga: dimmi solo il comando, per esempio: accendi il clima.	C'était une phrase longue : dites seulement la commande, par exemple : allume la climatisation.
+Ciao! Dimmi pure.	Bonjour ! Je vous écoute.
+Tutto bene, pronta a guidare con te.	Tout va bien, prête à rouler avec vous.
+Fatto.	C'est fait.
+Va bene.	D'accord.
+Va bene, non chiamo.	D'accord, je n'appelle pas.
+Va bene, lascio stare.	D'accord, je laisse tomber.
+Cosa vuoi accendere?	Qu'est-ce que vous voulez allumer ?
+Cosa vuoi spegnere?	Qu'est-ce que vous voulez éteindre ?
+Cosa vuoi aprire?	Qu'est-ce que vous voulez ouvrir ?
+Cosa vuoi chiudere?	Qu'est-ce que vous voulez fermer ?
+Cosa vuoi alzare?	Qu'est-ce que vous voulez monter ?
+Cosa vuoi abbassare?	Qu'est-ce que vous voulez baisser ?
+D'accordo: quando dici {0} intendo {1}.	D'accord : quand vous dites {0}, je comprends {1}.
+Non conosco il comando "{0}", quindi non posso collegarlo.	Je ne connais pas la commande « {0} », je ne peux donc pas l'associer.
+Ciao, sono il tuo assistente MG. Mi senti bene?	Bonjour, je suis votre assistant MG. Vous m'entendez bien ?
+Prova della voce italiana. La temperatura è di ventuno gradi.	Essai de la voix. La température est de vingt et un degrés.
+In questo momento non è disponibile.	Ce n'est pas disponible pour le moment.
+È già così.	C'est déjà le cas.
+La sorgente audio non è disponibile.	La source audio n'est pas disponible.
+L'app necessaria non e' installata.	L'application nécessaire n'est pas installée.
+La luminosità è in automatico e non si può regolare.	La luminosité est en automatique et ne peut pas être réglée.
+Il numero non è valido.	Le numéro n'est pas valide.
+Il telefono non è collegato.	Le téléphone n'est pas connecté.
+È oltre la temperatura massima.	C'est au-dessus de la température maximale.
+È sotto la temperatura minima.	C'est en dessous de la température minimale.
+Non ho trovato il brano.	Je n'ai pas trouvé le morceau.
+Non ho trovato il contatto.	Je n'ai pas trouvé le contact.
+Questa funzione non e' disponibile sull'auto.	Cette fonction n'est pas disponible sur la voiture.
+Non riesco a leggere il dato ora.	Je n'arrive pas à lire la donnée pour le moment.
+Non riesco a eseguire il comando ora.	Je n'arrive pas à exécuter la commande pour le moment.
+Comando non ancora supportato.	Commande pas encore prise en charge.
+Su questa versione della radio questa funzione non è disponibile.	Sur cette version de la radio, cette fonction n'est pas disponible.
+Clima acceso.	Climatisation allumée.
+Clima spento.	Climatisation éteinte.
+Imposto {0} gradi.	Je règle sur {0} degrés.
+Alzo la temperatura.	J'augmente la température.
+Abbasso la temperatura.	Je baisse la température.
+Alzo un po' la temperatura.	J'augmente un peu la température.
+Abbasso un po' la temperatura.	Je baisse un peu la température.
+Temperatura al massimo.	Température au maximum.
+Temperatura al minimo.	Température au minimum.
+La temperatura impostata e' {0} gradi.	La température réglée est de {0} degrés.
+Ventola al massimo.	Ventilation au maximum.
+Ventola al minimo.	Ventilation au minimum.
+Ventola al livello {0}.	Ventilation au niveau {0}.
+Aumento la ventola.	J'augmente la ventilation.
+Riduco la ventola.	Je réduis la ventilation.
+Aria al viso.	Air vers le visage.
+Aria ai piedi.	Air vers les pieds.
+Aria al parabrezza.	Air vers le pare-brise.
+Aria al viso e ai piedi.	Air vers le visage et les pieds.
+Aria ai piedi e al parabrezza.	Air vers les pieds et le pare-brise.
+Sbrinamento acceso.	Dégivrage allumé.
+Sbrinamento spento.	Dégivrage éteint.
+Lo sbrinamento è già acceso.	Le dégivrage est déjà allumé.
+Lo sbrinamento è già spento.	Le dégivrage est déjà éteint.
+Clima in automatico.	Climatisation en automatique.
+Il clima è già in automatico.	La climatisation est déjà en automatique.
+Il clima automatico è già spento.	La climatisation automatique est déjà désactivée.
+Tolgo il clima automatico.	Je désactive la climatisation automatique.
+Attivo il ricircolo.	J'active le recyclage de l'air.
+Prendo aria da fuori.	Je prends l'air extérieur.
+Il ricircolo è già attivo.	Le recyclage de l'air est déjà actif.
+Sto già prendendo aria da fuori.	Je prends déjà l'air extérieur.
+Non riesco a leggere il ricircolo.	Je n'arrive pas à lire le recyclage de l'air.
+Non ho capito la temperatura.	Je n'ai pas compris la température.
+Non riesco a leggere la temperatura del clima.	Je n'arrive pas à lire la température de la climatisation.
+Non ho capito il livello.	Je n'ai pas compris le niveau.
+Non riesco a leggere la temperatura ora.	Je n'arrive pas à lire la température pour le moment.
+Su questa auto i sedili e il volante riscaldati non ci sono.	Cette voiture n'a pas de sièges ni de volant chauffants.
+Su questa auto i sedili riscaldati non si possono comandare dall'assistente.	Sur cette voiture, les sièges chauffants ne peuvent pas être commandés par l'assistant.
+Premo il riscaldamento del sedile {0}.	J'appuie sur le chauffage du siège {0}.
+Il sedile {0} è già al livello {1}.	Le siège {0} est déjà au niveau {1}.
+Il sedile {0} è già spento.	Le siège {0} est déjà éteint.
+Sedile {0} al livello {1}.	Siège {0} au niveau {1}.
+Spengo il sedile {0}.	J'éteins le siège {0}.
+guidatore	conducteur
+passeggero	passager
+Su questa auto il volante riscaldato non si può comandare dall'assistente.	Sur cette voiture, le volant chauffant ne peut pas être commandé par l'assistant.
+Accendo il volante riscaldato.	J'allume le volant chauffant.
+Spengo il volante riscaldato.	J'éteins le volant chauffant.
+Il volante riscaldato è già spento.	Le volant chauffant est déjà éteint.
+Il volante è già riscaldato.	Le volant est déjà chauffé.
+Accendo i fendinebbia.	J'allume les antibrouillards.
+Spengo i fendinebbia.	J'éteins les antibrouillards.
+I fendinebbia sono già accesi.	Les antibrouillards sont déjà allumés.
+I fendinebbia sono già spenti.	Les antibrouillards sont déjà éteints.
+Accendo il retronebbia.	J'allume le feu antibrouillard arrière.
+Spengo il retronebbia.	J'éteins le feu antibrouillard arrière.
+Il retronebbia è già acceso.	Le feu antibrouillard arrière est déjà allumé.
+Il retronebbia è già spento.	Le feu antibrouillard arrière est déjà éteint.
+Vuoi aprire o chiudere il finestrino?	Vous voulez ouvrir ou fermer la fenêtre ?
+Apro il finestrino.	J'ouvre la fenêtre.
+Chiudo il finestrino.	Je ferme la fenêtre.
+Apro il finestrino del passeggero.	J'ouvre la fenêtre passager.
+Chiudo il finestrino del passeggero.	Je ferme la fenêtre passager.
+Vuoi aprire o chiudere il tetto?	Vous voulez ouvrir ou fermer le toit ?
+Apro il tetto.	J'ouvre le toit.
+Chiudo il tetto.	Je ferme le toit.
+Muto.	Son coupé.
+Tolgo il muto.	Je remets le son.
+Volume al massimo.	Volume au maximum.
+Volume al minimo.	Volume au minimum.
+Alzo il volume.	Je monte le volume.
+Abbasso il volume.	Je baisse le volume.
+Luminosita' al massimo.	Luminosité au maximum.
+Luminosita' al minimo.	Luminosité au minimum.
+Aumento la luminosita'.	J'augmente la luminosité.
+Riduco la luminosita'.	Je réduis la luminosité.
+Accendo la radio.	J'allume la radio.
+Passo alla radio AM.	Je passe à la radio AM.
+Salvo la stazione nei preferiti.	J'enregistre la station dans les favoris.
+Tolgo la stazione dai preferiti.	Je retire la station des favoris.
+Metto {0}.	Je mets {0}.
+Sintonizzo {0}.	Je règle sur {0}.
+Non trovo {0} tra le stazioni.	Je ne trouve pas {0} parmi les stations.
+Non trovo {0}. Intendi {1}?	Je ne trouve pas {0}. Vous voulez dire {1} ?
+Non trovo la stazione.	Je ne trouve pas la station.
+Non ci sono stazioni preferite.	Il n'y a pas de stations favorites.
+C'è solo una stazione preferita.	Il n'y a qu'une seule station favorite.
+Metto la musica.	Je mets la musique.
+Metto in pausa.	Je mets en pause.
+Prossimo brano.	Morceau suivant.
+Brano precedente.	Morceau précédent.
+Riproduzione casuale.	Lecture aléatoire.
+Ripeto tutti i brani.	Je répète tous les morceaux.
+Ripeto questo brano.	Je répète ce morceau.
+Aggiungo il brano ai preferiti.	J'ajoute le morceau aux favoris.
+Tolgo il brano dai preferiti.	Je retire le morceau des favoris.
+Metto i brani preferiti.	Je mets les morceaux favoris.
+Su questa radio non posso cercare un brano o un artista.	Sur cette radio, je ne peux pas chercher un morceau ou un artiste.
+Posso mettere la musica, andare avanti o indietro.	Je peux mettre la musique, avancer ou revenir en arrière.
+Rispondere e riagganciare a voce non è possibile su questa radio: usa il tasto del telefono al volante.	Répondre et raccrocher à la voix n'est pas possible sur cette radio : utilisez la touche téléphone du volant.
+Ecco le chiamate perse.	Voici les appels manqués.
+Richiamo l'ultima chiamata ricevuta.	Je rappelle le dernier appel reçu.
+Richiamo l'ultimo numero.	Je rappelle le dernier numéro.
+Chiamo {0}.	J'appelle {0}.
+Chiamo il numero.	J'appelle le numéro.
+Chiamo.	J'appelle.
+il numero	le numéro
+Vuoi chiamare {0}?	Vous voulez appeler {0} ?
+Vuoi chiamare questo contatto?	Vous voulez appeler ce contact ?
+Ho trovato {0}. Quale?	J'ai trouvé {0}. Lequel ?
+Ho trovato più contatti simili. Quale?	J'ai trouvé plusieurs contacts semblables. Lequel ?
+Non trovo {0} in rubrica. Dimmi il numero.	Je ne trouve pas {0} dans le répertoire. Dites-moi le numéro.
+Non ho trovato il contatto in rubrica. Dimmi il numero.	Je n'ai pas trouvé le contact dans le répertoire. Dites-moi le numéro.
+Il numero è {0}. Lo chiamo?	Le numéro est le {0}. J'appelle ?
+Non ho capito il numero. Ripetilo, cifra per cifra.	Je n'ai pas compris le numéro. Répétez-le chiffre par chiffre.
+Non ho capito il numero.	Je n'ai pas compris le numéro.
+Non riesco a chiamare dal sistema dell'auto.	Je n'arrive pas à appeler depuis le système de la voiture.
+Dimmi il numero	Dites-moi le numéro
+Hai circa {0} chilometri di autonomia.	Il vous reste environ {0} kilomètres d'autonomie.
+La batteria e' al {0} per cento.	La batterie est à {0} pour cent.
+Ecco lo stato della batteria.	Voici l'état de la batterie.
+Non riesco a leggere la batteria ora.	Je n'arrive pas à lire la batterie pour le moment.
+Non riesco a leggere l'autonomia ora.	Je n'arrive pas à lire l'autonomie pour le moment.
+Apro le impostazioni.	J'ouvre les réglages.
+Cerco {0} sul navigatore.	Je cherche {0} dans le GPS.
+La navigazione non è disponibile su questa auto.	La navigation n'est pas disponible sur cette voiture.
+Prova a dire:	Essayez de dire :
+Prova a dire	Essayez de dire
+di' grazie per chiudere	dites merci pour fermer
+Parla pure · di' "grazie" o "basta" per chiudere	Je vous écoute · dites « merci » ou « c'est tout » pour fermer
+Clima	Clim
+Sedile	Siège
+Volante	Volant
+Radio	Radio
+Autonomia	Autonomie
+In ascolto...	J'écoute...
+Ti ascolto...	Je vous écoute...
+Tocca la sfera per parlare	Touchez la sphère pour parler
+Tocca un comando rapido	Touchez une commande rapide
+Premi il tasto vocale al volante per parlare	Appuyez sur le bouton vocal du volant pour parler
+MG4 Voice attivo	MG4 Voice actif
+Sto ancora preparando il riconoscimento vocale, riprova tra qualche secondo	Je prépare encore la reconnaissance vocale, réessayez dans quelques secondes
+Riconoscimento vocale non disponibile ({0})	Reconnaissance vocale indisponible ({0})
+Il microfono è usato da un'altra app, riprova tra poco	Le micro est utilisé par une autre application, réessayez dans un instant
+Non ho sentito nulla	Je n'ai rien entendu
+Errore del riconoscimento: {0}	Erreur de reconnaissance : {0}
+Annulla	Annuler
+Chiudi	Fermer
+Sì	Oui
+No	Non
+Cancella	Supprimer
+Cancella tutte	Tout supprimer
+Aggiungi	Ajouter
+Installa	Installer
+Scarica	Télécharger
+Più tardi	Plus tard
+Errore	Erreur
+Sinonimi	Synonymes
+Frasi imparate	Phrases apprises
+Quando non capisce e tu ripeti, l'assistente ricorda come ti ha sentito la prima volta.	Quand il ne comprend pas et que vous répétez, l'assistant retient comment il vous a entendu la première fois.
+Tocca una riga per cancellarla.	Touchez une ligne pour la supprimer.
+(nessuna frase imparata)	(aucune phrase apprise)
+Cancellare questa frase?	Supprimer cette phrase ?
+“{0}” non verrà più capito come “{1}”.	« {0} » ne sera plus compris comme « {1} ».
+Cancellare tutte le frasi imparate?	Supprimer toutes les phrases apprises ?
+I sinonimi scelti da te e la taratura del microfono restano.	Les synonymes que vous avez choisis et le réglage du micro sont conservés.
+Aggiornamenti	Mises à jour
+Versione installata: {0}	Version installée : {0}
+Controllo…	Vérification…
+Hai già l'ultima versione ({0}).	Vous avez déjà la dernière version ({0}).
+Nuova versione {0}	Nouvelle version {0}
+Controllo non riuscito: {0}	Échec de la vérification : {0}
+(serve internet)	(internet nécessaire)
+Scarico {0}…	Téléchargement de {0}…
+Scarico {0}… {1}%	Téléchargement de {0}… {1} %
+Installo {0}… (l'assistente si riavvia)	Installation de {0}… (l'assistant redémarre)
+Aggiornamento non riuscito: {0}	Échec de la mise à jour : {0}
+Installazione non riuscita: {0}	Échec de l'installation : {0}
+download non riuscito (HTTP {0})	échec du téléchargement (HTTP {0})
+file danneggiato (controllo non riuscito), riprova	fichier endommagé (vérification échouée), réessayez
+impossibile installare il pacchetto	impossible d'installer le paquet
+nessuna versione pubblicata	aucune version publiée
+Esempio: quando dico "freschino" intendo "più freddo". Anche a voce: {0}	Exemple : quand je dis « fraîcheur », je veux dire « plus froid ». Aussi à la voix : {0}
+quando dico X intendo Y	quand je dis X je veux dire Y
+quando dico…	quand je dis…
+intendo… (un comando, es. accendi il clima)	je veux dire… (une commande, ex. allume la climatisation)
+(nessun sinonimo)	(aucun synonyme)
+Comando non capito	Commande non comprise
+"{0}" non è un comando che conosco. Prova con una frase dell'elenco dei comandi.	« {0} » n'est pas une commande que je connais. Essayez une phrase de la liste des commandes.
+Nuova voce disponibile	Nouvelle voix disponible
+C'è una versione nuova della lingua con la voce {0}, più naturale. Il download è di {1} MB. Scaricarla adesso?	Une nouvelle version de la langue avec la voix {0}, plus naturelle, est disponible. Le téléchargement fait {1} Mo. La télécharger maintenant ?
+Comandi	Commandes
+Cosa puoi dire	Ce que vous pouvez dire
+Sono esempi: capisce anche varianti come "mi puoi accendere il clima" o "accendi l'aria per favore".	Ce sont des exemples : il comprend aussi des variantes comme « tu peux allumer la clim » ou « mets la clim s'il te plaît ».
+Dopo la risposta continua ad ascoltare: di' "grazie" o "basta" per chiudere.	Après la réponse, il continue d'écouter : dites « merci » ou « c'est tout » pour fermer.
+Assistente attivo	Assistant activé
+Usa il nostro assistente in italiano al posto dell'originale.	Utilise notre assistant à la place de l'original.
+Blocca l'assistente originale	Bloquer l'assistant d'origine
+Guida a destra	Conduite à droite
+Conversazione	Conversation
+Abbassa radio e musica mentre parlo	Baisser la radio et la musique pendant que je parle
+Impara da ogni sessione	Apprendre de chaque session
+Contribuisci all'allenamento	Contribuer à l'entraînement
+Salva le registrazioni dei comandi	Enregistrer les commandes vocales
+Prova l'assistente	Essayer l'assistant
+Lingua e voce: {0}	Langue et voix : {0}
+Configurazione iniziale	Configuration initiale
+Aggiornamenti · {0}	Mises à jour · {0}
+Elenco dei comandi	Liste des commandes
+Salva e invia il log	Enregistrer et envoyer le journal
+Log salvato	Journal enregistré
+"Ehi MG" con sherpa-onnx (in prova)	« Hé MG » avec sherpa-onnx (en test)
+Parola di attivazione "Ehi MG" / "Hey MG" / "Ciao MG"	Mot d'activation « Hé MG » / « Salut MG »
+Dì:	Dites :
+Non ho capito bene. Ripeti:	Je n'ai pas bien compris. Répétez :
+Frase: "{0}"	Phrase : « {0} »
+Dì: "{0}"	Dites : « {0} »
+Leggila: se capisce male la riprovi, poi impara la correzione	Lisez-la : s'il comprend mal, vous la répétez, puis il apprend la correction
+Riepilogo	Résumé
+Cosa ha imparato	Ce qu'il a appris
+capita	comprise
+non ho sentito nulla	je n'ai rien entendu
+Microfono	Micro
+Parla per 3 secondi	Parlez pendant 3 secondes
+Parla normalmente per 3 secondi…	Parlez normalement pendant 3 secondes…
+Rumore di fondo	Bruit de fond
+5 secondi di silenzio	5 secondes de silence
+Livello della tua voce	Niveau de votre voix
+5 secondi di parlato	5 secondes de parole
+Impara "Ehi MG" / "Hey MG" / "Ciao MG"	Apprendre « Hé MG » / « Salut MG »
+Ognuna {0} volte, quando te lo chiede	Chacune {0} fois, quand il vous le demande
+Prova attivazione	Test d'activation
+Dì "Ehi MG", "Hey MG" e "Ciao MG"	Dites « Hé MG » et « Salut MG »
+Dì "Ehi MG" oppure "Ciao MG"	Dites « Hé MG » ou « Salut MG »
+Dì ad alta voce: "Ehi MG" (hai 15 secondi)	Dites à voix haute : « Hé MG » (15 secondes)
+Falsi allarmi (60 s)	Fausses alertes (60 s)
+Parla normalmente o tieni la radio accesa, SENZA dire Ehi MG	Parlez normalement ou laissez la radio allumée, SANS dire Hé MG
+Riconoscimento vocale	Reconnaissance vocale
+Parola di attivazione	Mot d'activation
+riconosciuta in {0} s	reconnue en {0} s
+non riconosciuta	non reconnue
+nessuna frase riconosciuta	aucune phrase reconnue
+sentito: "{0}"{1}	entendu : « {0} »{1}
+Hai sentito la frase in italiano?	Avez-vous entendu la phrase ?
+Ascolta una frase e conferma	Écoutez une phrase et confirmez
+Voce italiana	Voix
+Tasto vocale al volante	Bouton vocal du volant
+Premi BREVEMENTE il tasto vocale al volante (hai 20 secondi)	Appuyez BRIÈVEMENT sur le bouton vocal du volant (20 secondes)
+Quando compare la sfera dì: "che temperatura c'è"	Quand la sphère apparaît, dites : « quelle est la température »
+Dì "che temperatura c'è"	Dites « quelle est la température »
+Riconoscimento	Reconnaissance
+Italiano	Italiano
+accendi il clima	allume la climatisation
+spegni il clima	éteins la climatisation
+accendi l'aria condizionata	allume l'air conditionné
+spegni l'aria condizionata	éteins l'air conditionné
+più caldo	plus chaud
+più freddo	plus froid
+temperatura al massimo	température au maximum
+temperatura al minimo	température au minimum
+che temperatura c'è	quelle est la température
+alza la ventola	augmente la ventilation
+abbassa la ventola	baisse la ventilation
+ventola al massimo	ventilation au maximum
+ventola al minimo	ventilation au minimum
+aria al viso	air sur le visage
+aria ai piedi	air aux pieds
+aria al parabrezza	air sur le pare-brise
+aria al viso e ai piedi	air sur le visage et les pieds
+aria ai piedi e al parabrezza	air aux pieds et le pare-brise
+sbrinamento	dégivrage
+accendi lo sbrinamento	allume le dégivrage
+spegni lo sbrinamento	éteins le dégivrage
+attiva il ricircolo	active le recyclage
+aria esterna	air extérieur
+clima automatico	climatisation automatique
+scalda il sedile	chauffe le siège
+scalda il sedile del passeggero	chauffe le siège passager
+spegni i sedili	éteins les sièges chauffants
+spegni il sedile	éteins le siège chauffant
+accendi il volante riscaldato	allume le volant chauffant
+spegni il volante riscaldato	éteins le volant chauffant
+accendi i fendinebbia	allume les antibrouillards
+spegni i fendinebbia	éteins les antibrouillards
+alza il volume	monte le volume
+abbassa il volume	baisse le volume
+volume al massimo	volume au maximum
+volume al minimo	volume au minimum
+muto	coupe le son
+togli il muto	remets le son
+aumenta la luminosità	augmente la luminosité
+riduci la luminosità	baisse la luminosité
+luminosità al massimo	luminosité au maximum
+luminosità al minimo	luminosité au minimum
+metti la radio	mets la radio
+spegni la radio	éteins la radio
+prossima stazione	station suivante
+stazione precedente	station précédente
+stazione preferita	station favorite
+salva questa stazione	enregistre cette station
+metti la musica	mets de la musique
+pausa	pause
+prossima canzone	chanson suivante
+canzone precedente	chanson précédente
+riproduzione casuale	lecture aléatoire
+ripeti questa canzone	répète cette chanson
+ripeti tutte le canzoni	répète toutes les chansons
+metti le canzoni preferite	mets mes chansons préférées
+chiamate perse	appels manqués
+richiama l'ultimo numero	rappelle le dernier numéro
+apri il finestrino	ouvre la fenêtre
+chiudi il finestrino	ferme la fenêtre
+apri il finestrino del passeggero	ouvre la fenêtre passager
+chiudi il finestrino del passeggero	ferme la fenêtre passager
+quanta autonomia ho	quelle est mon autonomie
+a che percentuale è la batteria	quel est le niveau de la batterie
+mostra lo stato della batteria	affiche l'état de la batterie
+apri le impostazioni	ouvre les réglages
+grazie	merci
+ciao	salut
+metti ventuno gradi	mets vingt et un degrés
+metti ventitré gradi	mets vingt-trois degrés
+imposta diciotto gradi	règle sur dix-huit degrés
+metti 21 gradi	mets 21 degrés
+ventola al tre	ventilation au trois
+ventola al sei	ventilation au six
+sedile al livello due	siège au niveau deux
+Attivazione	Activation
+Ehi MG · Hey MG · Ciao MG	Hé MG · Salut MG
+apre l'assistente (anche il tasto vocale al volante o il tocco sulla sfera)	ouvre l'assistant (aussi le bouton vocal du volant ou un toucher sur la sphère)
+grazie · basta · niente · chiudi	merci · c'est tout · rien · stop
+chiude la conversazione	ferme la conversation
+no, hai capito male	non, tu as mal compris
+dimentica l'ultima cosa imparata da sola	oublie la dernière chose apprise toute seule
+accendi il clima · spegni il clima	allume la climatisation · éteins la climatisation
+acceso / spento	allumée / éteinte
+metti ventuno gradi · imposta la temperatura a 22	mets vingt et un degrés · règle la température sur 22
+temperatura precisa (16-30)	température précise (16-30)
+più caldo · più freddo	plus chaud · plus froid
+un grado su / giù	un degré de plus / de moins
+ho freddo · ho caldo	j'ai froid · j'ai chaud
+alza / abbassa di un grado	monte / baisse d'un degré
+temperatura al massimo · al minimo	température au maximum · au minimum
+estremi	extrêmes
+legge la temperatura impostata	lit la température réglée
+ventola al tre · alza la ventola · abbassa la ventola	ventilation au trois · augmente la ventilation · baisse la ventilation
+velocità 1-11	vitesse 1-11
+ventola al massimo · al minimo	ventilation au maximum · au minimum
+estremi della ventola	extrêmes de la ventilation
+aria al viso · ai piedi · al parabrezza · al viso e ai piedi	air sur le visage · aux pieds · sur le pare-brise · visage et pieds
+direzione dell'aria	direction de l'air
+sbrinamento · spegni lo sbrinamento	dégivrage · éteins le dégivrage
+parabrezza	pare-brise
+attiva il ricircolo · aria esterna	active le recyclage · air extérieur
+ricircolo	recyclage
+modalità AUTO	mode AUTO
+Sedili, volante, luci	Sièges, volant, feux
+scalda il sedile · scalda il sedile del passeggero	chauffe le siège · chauffe le siège passager
+riscaldamento al livello 3	chauffage au niveau 3
+sedile al livello uno	siège au niveau un
+livello 1-3	niveau 1-3
+spegni il sedile · spegni i sedili	éteins le siège · éteins les sièges
+spento	éteint
+accendi il volante riscaldato · spegni il volante	allume le volant chauffant · éteins le volant chauffant
+volante riscaldato	volant chauffant
+accendi i fendinebbia · spegni i fendinebbia	allume les antibrouillards · éteins les antibrouillards
+fendinebbia (se l'auto lo permette)	antibrouillards (si la voiture le permet)
+Finestrini	Fenêtres
+apri il finestrino · chiudi il finestrino	ouvre la fenêtre · ferme la fenêtre
+(serve sempre apri o chiudi)	(il faut toujours dire ouvre ou ferme)
+senza verbo chiede cosa fare, non muove nulla	sans verbe il demande quoi faire, rien ne bouge
+Audio e schermo	Audio et écran
+alza il volume · abbassa il volume	monte le volume · baisse le volume
+volume	volume
+volume al massimo · al minimo	volume au maximum · au minimum
+muto · togli il muto	coupe le son · remets le son
+silenzia	coupe le son
+aumenta la luminosità · riduci la luminosità	augmente la luminosité · baisse la luminosité
+schermo	écran
+metti la radio · spegni la radio	mets la radio · éteins la radio
+radio	radio
+metti cento uno punto cinque	mets cent un virgule cinq
+sintonizza una frequenza FM	règle une fréquence FM
+metti radio Zeta	mets Radio Nova
+stazione per nome (tra quelle trovate dalla radio)	station par son nom (parmi celles trouvées par la radio)
+prossima stazione · cambia stazione · stazione precedente	station suivante · change de station · station précédente
+scorre le stazioni	fait défiler les stations
+stazione preferita · salva questa stazione	station favorite · enregistre cette station
+preferiti	favoris
+passa alla radio AM	passe à la radio AM
+onde medie	ondes moyennes
+Musica	Musique
+metti la musica · pausa	mets de la musique · pause
+riproduzione	lecture
+prossima canzone · canzone precedente	chanson suivante · chanson précédente
+brani	morceaux
+riproduzione casuale · ripeti questa canzone	lecture aléatoire · répète cette chanson
+modalità	mode
+metti le canzoni preferite · aggiungi questa canzone ai preferiti	mets mes chansons préférées · ajoute cette chanson aux favoris
+Telefono	Téléphone
+chiama Mario	appelle Marie
+cerca in rubrica e chiama	cherche dans le répertoire et appelle
+chiama il 3 3 3 1 2 3 4 5 6 7	appelle le 06 12 34 56 78
+chiama un numero	appelle un numéro
+chiamate perse · richiama l'ultimo numero	appels manqués · rappelle le dernier numéro
+registro chiamate	journal des appels
+Informazioni	Informations
+quanta autonomia ho · quanti chilometri mi restano	quelle est mon autonomie · combien de kilomètres il me reste
+autonomia	autonomie
+batteria	batterie
+apre la pagina batteria	ouvre la page batterie
+impostazioni della radio	réglages de la radio
+Non disponibili su questa radio	Non disponible sur cette radio
+rispondi · riaggancia	réponds · raccroche
+usa il tasto del telefono al volante	utilisez la touche téléphone du volant
+metti una canzone di …	mets une chanson de …
+la radio non permette la ricerca dei brani	la radio ne permet pas de chercher les morceaux
+Navigazione	Navigation
+naviga verso via Roma 10	navigue vers 10 rue de Rivoli
+apre il navigatore con la destinazione	ouvre le GPS avec la destination

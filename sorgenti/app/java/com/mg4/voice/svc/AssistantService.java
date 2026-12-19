@@ -34,6 +34,13 @@ import com.mg4.voice.ui.SphereView;
  */
 public final class AssistantService extends Service implements OverlayController.Callback {
 
+    /** 1.0.0-beta.8: risorse e risposte nella lingua scelta per l'assistente. */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        com.mg4.voice.i18n.Tr.init(base);
+        super.attachBaseContext(com.mg4.voice.i18n.Tr.wrap(base));
+    }
+
     public static final String ACTION_OPEN = "com.mg4.voice.OPEN";          // apri sessione (dal tasto / da settings)
     public static final String ACTION_APPLY_PREFS = "com.mg4.voice.APPLY";  // rileggi interruttori
     public static final String ACTION_SPEAK = "com.mg4.voice.SPEAK";        // prova voce (extra "text")
@@ -59,6 +66,7 @@ public final class AssistantService extends Service implements OverlayController
     /** Conversazione: dopo la risposta si riascolta, finche' non dici "grazie"/"basta" o resti in silenzio. */
     private boolean conversing;
     private boolean followUp;          // l'ascolto in corso e' un seguito della conversazione
+    private boolean retryListen;       // 1.0.0-beta.8: l'ascolto in corso e' una risposta o una ripetizione chiesta
     private boolean closeAfterSpeak;   // dopo questa risposta si chiude
     private int misses;                // frasi non capite di fila
     // impara da ogni sessione: ultima frase non capita e ultima correzione imparata in automatico
@@ -67,7 +75,21 @@ public final class AssistantService extends Service implements OverlayController
     private String lastAutoLearned;
     /** Memoria della conversazione: ultima cosa comandata, azione in sospeso (0.8.1). */
     private final com.mg4.voice.nlu.Nlu.Context convCtx = new com.mg4.voice.nlu.Nlu.Context();
-    private static final long FOLLOW_UP_SILENCE_MS = 6000;
+    // 1.0.0-beta.8: tempi di ascolto in com.mg4.voice.audio.ListenTiming
+
+    /**
+     * 1.0.0-beta.8: domanda in sospeso nella conversazione: conferma di una chiamata ("Vuoi chiamare Alice?"),
+     * scelta tra contatti simili ("Quale?") o tra stazioni simili ("Intendi Radio Italia?"). Vale 30 s.
+     */
+    private static final class Pending {
+        String kind;                                     // "call", "choice", "station"
+        final java.util.List<String[]> options = new java.util.ArrayList<>();   // {nome, numero o indice}
+        long until;
+        int unclear;
+    }
+    private volatile Pending pending;
+    /** Il prossimo ascolto e' una risposta a una domanda o una ripetizione chiesta: non si chiude in silenzio. */
+    private volatile boolean answerNext;
     /** Audio detto subito dopo "Ehi MG" (stessa frase): passato al primo ascolto. */
     private short[] pendingTail;
     private boolean sessionFromWake, sessionFromWakeNext;
@@ -105,6 +127,11 @@ public final class AssistantService extends Service implements OverlayController
         ((PiperTts) s.tts).setVoice(v);
         if (sample) s.main.postDelayed(() -> s.tts.speak("Ciao, sono il tuo assistente MG. Mi senti bene?"), 300);
     }
+    /** 1.0.0-beta.7: dalla configurazione, prima di usare il microfono. */
+    public static void reassertFocusNow(String why) {
+        AssistantService s = instance;
+        if (s != null) s.main.post(() -> s.reassertFocus(why, true));
+    }
     public static void closeOverlay() { AssistantService s = instance; if (s != null) s.closeSession(); }
 
     // ---- parola di attivazione
@@ -114,7 +141,7 @@ public final class AssistantService extends Service implements OverlayController
     public static void holdMic(long ms) {
         micHoldUntil = System.currentTimeMillis() + ms;
         AssistantService s = instance;
-        if (s != null) s.wake.stop();
+        if (s != null) { s.wake.stop(); s.kwsWake.stop(); }
     }
     /** Addestramento di "Ehi MG": ascolta con la grammatica data e restituisce il JSON del risultato. */
     public static String listenGrammar(String grammarJson, long ms) {
@@ -122,8 +149,9 @@ public final class AssistantService extends Service implements OverlayController
         if (s == null || !(s.stt instanceof VoskStt)) return "";
         return ((VoskStt) s.stt).listenGrammar(grammarJson, ms);
     }
-    public static boolean wakeRunning() { AssistantService s = instance; return s != null && s.wake.isRunning(); }
+    public static boolean wakeRunning() { AssistantService s = instance; return s != null && (s.wake.isRunning() || s.kwsWake.isRunning()); }
     private final com.mg4.voice.audio.WakeWord wake = new com.mg4.voice.audio.WakeWord();
+    private final com.mg4.voice.audio.KwsWake kwsWake = new com.mg4.voice.audio.KwsWake();
     private String wakeBlock = "";
     private volatile long sessionStartMs;
 
@@ -132,16 +160,29 @@ public final class AssistantService extends Service implements OverlayController
         @Override public void run() {
             String block = wakeBlockReason();
             boolean want = block == null;
-            if (want && !wake.isRunning()) {
-                wake.start(((VoskStt) stt).model(), (phrase, tail) -> {
-                    lastWakeMs = System.currentTimeMillis();
-                    wake.stop();
-                    pendingTail = tail;   // "Ciao MG accendi l'aria" detto di fila
-                    sessionFromWakeNext = true;
-                    openSession(true);
-                });
-            } else if (!want && wake.isRunning()) {
+            // 1.0.0-beta.8: metodo in prova (sherpa-onnx) scelto nelle impostazioni; si cambia al volo
+            boolean kws = prefs.wakeKws() && com.mg4.voice.audio.KwsWake.available(AssistantService.this);
+            if (kws && wake.isRunning()) wake.stop();
+            if (!kws && kwsWake.isRunning()) kwsWake.stop();
+            com.mg4.voice.audio.WakeWord.Listener onWake = (phrase, tail) -> {
+                lastWakeMs = System.currentTimeMillis();
                 wake.stop();
+                kwsWake.stop();
+                pendingTail = tail;   // "Ciao MG accendi l'aria" detto di fila
+                sessionFromWakeNext = true;
+                openSession(true);
+            };
+            if (want && kws && !kwsWake.isRunning()) kwsWake.start(AssistantService.this, ((VoskStt) stt).model(), onWake);
+            else if (want && !kws && !wake.isRunning()) wake.start(((VoskStt) stt).model(), onWake);
+            else if (!want) { if (wake.isRunning()) wake.stop(); if (kwsWake.isRunning()) kwsWake.stop(); }
+            // 1.0.0-beta.4: il volume torna su anche se la scheda si e' chiusa da sola o qualcosa e' andato storto
+            if (com.mg4.voice.audio.Ducker.isActive()) {
+                boolean idle = !sessionOpen || overlay == null || !overlay.isShowing();
+                if ((idle && !(tts != null && tts.isSpeaking())) || "telefonata".equals(block)
+                        || com.mg4.voice.audio.Ducker.activeForMs() > com.mg4.voice.audio.Ducker.MAX_MS) {
+                    com.mg4.voice.audio.Ducker.end(AssistantService.this, "telefonata".equals(block) ? "telefonata"
+                            : idle ? "scheda chiusa" : "tempo massimo");
+                }
             }
             String b = block == null ? "" : block;
             if (!b.equals(wakeBlock)) { wakeBlock = b; Diag.put("wake.stato", b.isEmpty() ? "in ascolto" : "fermo: " + b); }
@@ -160,6 +201,7 @@ public final class AssistantService extends Service implements OverlayController
         if (System.currentTimeMillis() - sessionStartMs < 4000) return "assistente in apertura";
         if (tts != null && tts.isSpeaking()) return "voce in corso";
         if (System.currentTimeMillis() < micHoldUntil) return "microfono riservato a una prova";
+        if (Phone.inCall(this)) return "telefonata";   // 1.0.0-beta.8: anche chiamata in uscita (TelecomManager)
         try {
             android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
             int mode = am != null ? am.getMode() : 0;
@@ -208,6 +250,8 @@ public final class AssistantService extends Service implements OverlayController
         Training.attach(this);
         com.mg4.voice.car.Firmware.init(this);
         com.mg4.voice.audio.Mic.init(this);
+        Perms.grantAll(this);
+        com.mg4.voice.car.CarAudio.get(this);   // 1.0.0-beta.7: collega subito il servizio audio dell'auto   // 1.0.0-beta.6: rubrica, microfono, chiamate senza finestre di richiesta
         TrainingLog.init(this);
         Diag.put("firmware", com.mg4.voice.car.Firmware.version() + " · " + (com.mg4.voice.car.Firmware.hasVrService()
                 ? "con assistente SAIC (SWI68/SWI133)" : "senza assistente SAIC (SWI69/SWI132)"));
@@ -215,9 +259,27 @@ public final class AssistantService extends Service implements OverlayController
         prefs = new Prefs(this);
         nlu = new Nlu();
         vr = new Vr(this);
-        if (com.mg4.voice.car.Firmware.hasVrService()) vr.bind();   // SWI69/SWI132: l'assistente SAIC non c'e'
+        if (com.mg4.voice.car.Firmware.hasVrService()) {
+            // 1.0.0-beta.5 (log 29/10, auto b10e6cee): il servizio SAIC si era riavviato dopo un crash e non sapeva del
+            // nostro focus, quindi il tasto apriva l'assistente originale. A ogni (ri)collegamento si riafferma il focus.
+            vr.setConnListener(again -> {
+                main.postDelayed(() -> reassertFocus(again ? "servizio SAIC riavviato" : "servizio SAIC pronto", true), 3000);
+                main.postDelayed(() -> reassertFocus("servizio SAIC, secondo controllo", true), 10_000);
+            });
+            vr.bind();
+        }   // SWI69/SWI132: l'assistente SAIC non c'e'
         focus = new VoiceFocus(this, msg -> { lastFocusMsg = msg; Diag.event("focus", msg); });
         focus.connect();
+        // 1.0.0-beta.4 (log 29/10): se il focus arriva prima che il servizio SAIC sia pronto, SAIC non lo sa e la
+        // sua parola di attivazione tiene il microfono. Si riafferma il focus dopo l'avvio e quando il microfono e' occupato.
+        com.mg4.voice.audio.Mic.busyListener = new com.mg4.voice.audio.Mic.BusyListener() {
+            @Override public void onBusy(String who, String holders) {
+                main.post(() -> reassertFocus("microfono occupato (" + who + ": " + holders + ")"));
+            }
+            @Override public void onFree(String who) { reassertStreak = 0; }
+        };
+        main.postDelayed(() -> reassertFocus("controllo 20 s dopo l'avvio"), 20_000);
+        main.postDelayed(() -> reassertFocus("controllo 60 s dopo l'avvio"), 60_000);
         overlay = new OverlayController(this, this);
 
         initTts();
@@ -270,6 +332,7 @@ public final class AssistantService extends Service implements OverlayController
     private final Runnable updateCheck = new Runnable() {
         @Override public void run() {
             Updater.autoCheck(AssistantService.this, () -> !overlayShowing() && !speaking() && !Updater.busy());
+            Notice.check(AssistantService.this, () -> !overlayShowing() && !speaking() && !Updater.busy());   // 1.0.0-beta.9
             main.postDelayed(this, 6 * 3600_000L);
         }
     };
@@ -383,9 +446,43 @@ public final class AssistantService extends Service implements OverlayController
         return sb.toString();
     }
 
+    private long lastReassertMs;
+    private int reassertStreak;
+
+    /**
+     * Rilascia e richiede di nuovo il focus vocale, cosi' VrSpeechService riceve l'avviso e ferma la sua parola di
+     * attivazione (che tiene il microfono). Solo con l'assistente SAIC (SWI68/SWI133) e l'interruttore acceso.
+     * Al massimo ogni 15 s; dopo 3 tentativi senza che il microfono si liberi, ogni 2 minuti.
+     */
+    private void reassertFocus(String why) { reassertFocus(why, false); }
+
+    /** force = il servizio SAIC si e' appena (ri)collegato: si riafferma comunque (al massimo ogni 2 s). */
+    private void reassertFocus(String why, boolean force) {
+        if (focus == null || !prefs.enabled() || !prefs.suppressOriginal()) return;
+        if (!com.mg4.voice.car.Firmware.hasVrService()) return;
+        if (!focus.isConnected()) {   // CarService non ancora pronto: si riprova tra poco
+            if (force) main.postDelayed(() -> reassertFocus(why, true), 2000);
+            return;
+        }
+        long now = android.os.SystemClock.elapsedRealtime();
+        long gap = force ? 2_000 : reassertStreak < 3 ? 15_000 : 120_000;
+        if (lastReassertMs != 0 && now - lastReassertMs < gap) return;
+        lastReassertMs = now;
+        reassertStreak++;
+        Diag.event("focus", "riaffermo il focus vocale (" + reassertStreak + "): " + why);
+        focus.abandon();
+        main.postDelayed(() -> { if (prefs.enabled() && prefs.suppressOriginal()) focus.request(); }, 400);
+    }
+
     /** Applica l'interruttore: con l'assistente attivo richiede il focus vocale (blocca l'originale). */
     private void applyPrefs() {
         main.post(() -> {
+            // 1.0.0-beta.5: con l'assistente attivo e "Blocca l'originale" acceso, l'app originale viene disattivata
+            // (non si apre piu' e non tiene il microfono); spegnendo uno dei due interruttori torna com'era
+            String orig = OriginalAssistant.apply(this, !(prefs.enabled() && prefs.suppressOriginal()));
+            if (orig != null) Diag.event("originale", orig);
+            Diag.put("originale.stato", !OriginalAssistant.installed(this) ? "non presente su questa auto"
+                    : OriginalAssistant.enabled(this) ? "attivo" : "disattivato");
             if (prefs.enabled() && prefs.suppressOriginal()) {
                 if (focus.isConnected()) focus.request();
                 else main.postDelayed(() -> focus.request(), 1500);
@@ -402,6 +499,8 @@ public final class AssistantService extends Service implements OverlayController
         if (!prefs.enabled()) return;
         sessionStartMs = System.currentTimeMillis();
         wake.stop();   // libera il microfono per l'ascolto del comando
+        kwsWake.stop();
+        com.mg4.voice.audio.Ducker.begin(this, prefs.duckVolume());   // 1.0.0-beta.4: radio e musica piu' basse
         main.post(() -> {
             sessionOpen = true;
             conversing = conv && Training.conversation && !dryRunNext;
@@ -410,6 +509,8 @@ public final class AssistantService extends Service implements OverlayController
             followUp = false;
             closeAfterSpeak = false;
             misses = 0;
+            pending = null;
+            answerNext = false;
             lastUnknownText = null;
             lastAutoLearned = null;
             convCtx.clear();
@@ -427,9 +528,13 @@ public final class AssistantService extends Service implements OverlayController
         if (!sessionOpen) return;
         if (closeAfterSpeak || !conversing) { overlay.autoCloseAfter(closeAfterSpeak ? 1200 : 2200); return; }
         overlay.cancelAutoClose();
+        final boolean answer = answerNext;
+        answerNext = false;
         main.postDelayed(() -> {
             if (!sessionOpen) return;
-            followUp = true;
+            // 1.0.0-beta.8: dopo una domanda o "puoi ripetere?" non e' un ascolto di seguito qualsiasi
+            followUp = !answer;
+            retryListen = answer;
             startListening();
         }, 350);
     }
@@ -440,9 +545,12 @@ public final class AssistantService extends Service implements OverlayController
             sessionOpen = false;
             conversing = false;
             followUp = false;
+            retryListen = false;
+            pending = null;
             if (stt != null) stt.cancel();
             if (tts != null) tts.stop();
             overlay.hide();
+            com.mg4.voice.audio.Ducker.end(this, "fine conversazione");
         });
     }
 
@@ -451,31 +559,43 @@ public final class AssistantService extends Service implements OverlayController
         if (stt != null && stt.isAvailable()) {
             final long t0 = System.currentTimeMillis();
             final boolean follow = followUp;
+            final boolean retry = retryListen;
+            retryListen = false;
             Diag.event("stt", (follow ? "continuo ad ascoltare" : "ascolto") + " con " + stt.name());
             overlay.cancelAutoClose();
             overlay.setState(SphereView.State.LISTENING);
-            overlay.setHeard(follow ? "Ti ascolto..." : "In ascolto...");
+            overlay.setHeard(com.mg4.voice.i18n.Tr.t(follow ? "Ti ascolto..." : "In ascolto..."));
             SttEngine.Listener sl = new SttEngine.Listener() {
                 @Override public void onReady() {}
                 @Override public void onBeginningOfSpeech() {}
                 @Override public void onRms(float level) { overlay.setLevel(level); }
                 @Override public void onPartial(String text) { overlay.setHeard(text); }
                 @Override public void onFinal(String textIn) {
-                    String text = chooseText(textIn);
+                    // 1.0.0-beta.6: dopo "Dimmi il numero" le cifre vanno lette dal riconoscimento libero, prima di
+                    // tutto il resto (il guidato, fatto per i comandi, le tagliava: "quattro quattro", log 29/10)
+                    boolean awaitingNumber = pendingNumberUntil > System.currentTimeMillis()
+                            && com.mg4.voice.nlu.Nlu.spokenDigits(textIn).length() >= 3;
+                    String text = awaitingNumber ? textIn : chooseText(textIn);
+                    if (awaitingNumber) Diag.event("telefono", "attesa del numero: uso il riconoscimento libero \"" + textIn + "\"");
                     Diag.event("stt", "capito \"" + text + "\" in " + (System.currentTimeMillis() - t0) + " ms");
                     lastHeard = text;
                     lastHeardMs = System.currentTimeMillis();
                     // calibrazione automatica solo nell'uso vero: nell'addestramento si parla piu' forte (log 23/10)
                     if (conversing) Training.observeSpeech(VoskStt.lastRawPeak);
                     overlay.setHeard(text);
-                    handle(text);
+                    // 1.0.0-beta.9: un errore nell'interpretazione non deve mai chiudere l'app (crash della beta.8, 108)
+                    try { handle(text); }
+                    catch (Throwable e) {
+                        Diag.error("comando", "errore nell'interpretazione di \"" + text + "\"", e);
+                        try { respond("Non ho capito, puoi ripetere?"); } catch (Throwable ignored) {}
+                    }
                 }
                 @Override public void onError(String message) {
                     if (!follow && sessionFromWake) {
                         // aperto da "Ehi MG" e poi nessuno parla: probabile falso allarme
                         Training.nudgeWake(+0.02f, "attivato da \"Ehi MG\" ma nessuno ha parlato");
                     }
-                    if (follow) {
+                    if (follow || retry) {
                         // silenzio dopo una risposta: la conversazione e' finita, si chiude senza dire nulla
                         Diag.event("sessione", "fine conversazione (silenzio)");
                         closeSession();
@@ -483,7 +603,7 @@ public final class AssistantService extends Service implements OverlayController
                     }
                     Diag.error("stt", message + " dopo " + (System.currentTimeMillis() - t0) + " ms");
                     overlay.setState(SphereView.State.IDLE);
-                    overlay.setHeard("Tocca la sfera per parlare");
+                    overlay.setHeard(com.mg4.voice.i18n.Tr.t("Tocca la sfera per parlare"));
                     overlay.setReply(message);
                     overlay.autoCloseAfter(6000);
                 }
@@ -491,12 +611,15 @@ public final class AssistantService extends Service implements OverlayController
             };
             short[] pre = pendingTail;
             pendingTail = null;
-            if (stt instanceof VoskStt) ((VoskStt) stt).start(sl, follow ? FOLLOW_UP_SILENCE_MS : 7000, follow ? null : pre);
+            // 1.0.0-beta.8: dopo "Dimmi il numero" l'ascolto e' lungo (15 s, 2,5 s di silenzio)
+            VoskStt.nextLong = pendingNumberUntil > System.currentTimeMillis();
+            if (stt instanceof VoskStt) ((VoskStt) stt).start(sl, follow ? com.mg4.voice.audio.ListenTiming.FOLLOW_UP_MS
+                    : com.mg4.voice.audio.ListenTiming.NO_SPEECH_MS, follow ? null : pre);
             else stt.start(sl);
         } else {
             // nessun riconoscitore: si usa l'input a mano nell'overlay
             overlay.setState(SphereView.State.IDLE);
-            overlay.setHeard("Tocca un comando rapido");
+            overlay.setHeard(com.mg4.voice.i18n.Tr.t("Tocca un comando rapido"));
             overlay.setReply("(riconoscitore vocale non disponibile su questa radio)");
             Diag.error("stt", "nessun riconoscitore disponibile");
         }
@@ -509,6 +632,10 @@ public final class AssistantService extends Service implements OverlayController
         public String text, what, reply, detail = "";
         public boolean ok;
         public VoiceCommand.Kind kind;
+        /** 1.0.0-beta.8: nessun comando vero (per l'ascolto di seguito discreto). */
+        public boolean noCommand;
+        /** 1.0.0-beta.8: risposta solo scritta (chiamata partita: la voce non deve parlare sopra la telefonata). */
+        public boolean silent;
     }
 
     /** Per la prova voce: la prossima frase riconosciuta viene solo interpretata, non eseguita. */
@@ -553,8 +680,18 @@ public final class AssistantService extends Service implements OverlayController
 
     /** Esegue il comando e scrive esito e risposta in r (bloccante). */
     private void executeInto(VoiceCommand cmd, PhraseResult r) {
+        // 1.0.0-beta.4: prima di un comando sul volume si rimette il volume com'era, altrimenti il ripristino
+        // a fine conversazione annullerebbe la scelta dell'utente
+        String act = cmd.intent != null ? cmd.intent.getAction() : null;
+        if (act != null && (act.contains("audio.volume") || act.contains("audio.mute"))) {
+            com.mg4.voice.audio.Ducker.end(this, "comando sul volume");
+        }
         switch (cmd.kind) {
             case ACTION: case QUERY: {
+                if ("phone.call.num".equals(act == null ? "" : act.replace(Vr.ACTION, ""))) {
+                    dialInto("il numero", cmd.intent.getStringExtra(Vr.EXTRA + "phone_contacts_num"), r);
+                    break;
+                }
                 if (!com.mg4.voice.car.Firmware.hasVrService()) {
                     // SWI69/SWI132: niente VrSpeechService, si esegue con i client dell'auto e con Android
                     LocalActions.Result lr = LocalActions.run(this, cmd.intent, cmd.reply);
@@ -597,33 +734,38 @@ public final class AssistantService extends Service implements OverlayController
                     r.ok = true; r.reply = cmd.reply;
                     break;
                 }
+                // 1.0.0-beta.8: chiamate con conferma, navigazione, stazione scelta tra quelle proposte
+                if ("call.name".equals(cmd.op) || "call.maybe".equals(cmd.op)) { callByName(cmd.arg, "call.maybe".equals(cmd.op), r); break; }
+                if ("call.num".equals(cmd.op)) { callNumberAsk(cmd.arg, r); break; }
+                if ("nav".equals(cmd.op)) {
+                    // in francese e polacco la destinazione con le lettere originali (es. "Mokotów", "Châtelet")
+                    String dest = com.mg4.voice.nlu.LangRules.lastDestination != null ? com.mg4.voice.nlu.LangRules.lastDestination : cmd.arg;
+                    String app = Nav.open(this, dest);
+                    r.ok = app != null;
+                    r.detail = app == null ? "nessun navigatore" : "navigatore " + app;
+                    r.reply = app != null ? "Cerco " + dest + " sul navigatore." : "La navigazione non è disponibile su questa auto.";
+                    if (app != null) closeAfterSpeak = true;
+                    break;
+                }
                 try {
                     if ((cmd.op.startsWith("seat") || cmd.op.startsWith("wheel")) && !com.mg4.voice.car.Firmware.seatsHeated()) {
                         r.ok = false; r.reply = "Su questa auto i sedili e il volante riscaldati non ci sono.";
                         break;
                     }
                     String res = car.run(cmd.op, cmd.arg);
-                    if ("call.name".equals(cmd.op)) {
-                        if (res == null || !res.startsWith("num:")) {
-                            pendingNumberUntil = System.currentTimeMillis() + 60_000;
-                            r.ok = false; r.reply = "Non trovo " + cmd.arg + " in rubrica. Dimmi il numero.";
-                            break;
-                        }
-                        android.content.Intent i = Vr.action("phone.call.num");
-                        i.putExtra(Vr.EXTRA + "phone_contacts_num", res.substring(4));
-                        if (!com.mg4.voice.car.Firmware.hasVrService()) {
-                            LocalActions.Result lr = LocalActions.run(this, i, cmd.reply);
-                            r.detail = lr.detail; r.ok = lr.ok; r.reply = lr.reply;
-                            break;
-                        }
-                        VrCall.Outcome o = VrCall.action(vr, i, "voce", 1500);
-                        r.detail = o.describe();
-                        r.ok = o.result == null || o.result.success;
-                        r.reply = r.ok ? cmd.reply : errorPhrase(o.result.errorCode, cmd.reply);
-                        break;
-                    }
                     r.ok = true;
                     r.reply = res != null ? res : (cmd.reply != null ? cmd.reply : "Fatto.");
+                    // 1.0.0-beta.8: stazione non trovata ma ce ne sono di simili: "Intendi ...?" e si aspetta la risposta
+                    if ("radio.name".equals(cmd.op) && res != null && res.startsWith("Non trovo") && !car.lastSuggestions.isEmpty()) {
+                        Pending p = new Pending();
+                        p.kind = "station";
+                        for (int k = 0; k < car.lastSuggestions.size(); k++)
+                            p.options.add(new String[]{car.lastSuggestions.get(k).label(), String.valueOf(k)});
+                        p.until = System.currentTimeMillis() + 30_000;
+                        pending = p;
+                        answerNext = true;
+                        r.ok = false;
+                    }
                 } catch (Throwable e) {
                     Diag.error("auto", "comando " + cmd.op, e);
                     r.ok = false; r.reply = "Non riesco a eseguire il comando ora.";
@@ -635,11 +777,178 @@ public final class AssistantService extends Service implements OverlayController
         }
     }
 
+    // ------------------------------------------------------------ 1.0.0-beta.8: chiamate
+
+    /** Chiamata per nome: contatto piu' somigliante; conferma se non e' sicuro, scelta se ce ne sono due simili. */
+    private void callByName(String spoken, boolean maybe, PhraseResult r) {
+        java.util.List<Contacts.Match> m = Contacts.find(this, spoken);
+        if (m.isEmpty()) {
+            if (maybe) {   // "ciao giorgio" senza Giorgio in rubrica: non era una chiamata
+                r.ok = false; r.noCommand = true; r.kind = VoiceCommand.Kind.UNKNOWN;
+                r.reply = "Non ho capito. Puoi ripetere?";
+                return;
+            }
+            pendingNumberUntil = System.currentTimeMillis() + 60_000;
+            answerNext = true;
+            r.ok = false; r.reply = "Non trovo " + spoken + " in rubrica. Dimmi il numero.";
+            return;
+        }
+        Contacts.Match a = m.get(0);
+        if (maybe && a.score < 0.8) {   // "ma ..." o "ciao ..." con un nome poco simile: non era una chiamata
+            r.ok = false; r.noCommand = true; r.kind = VoiceCommand.Kind.UNKNOWN;
+            r.reply = "Non ho capito. Puoi ripetere?";
+            return;
+        }
+        boolean twoClose = m.size() > 1 && m.get(1).score >= a.score - Contacts.CLOSE_GAP;
+        Pending p = new Pending();
+        p.until = System.currentTimeMillis() + 30_000;
+        if (twoClose) {
+            p.kind = "choice";
+            StringBuilder names = new StringBuilder();
+            for (int i = 0; i < m.size(); i++) {
+                if (m.get(i).score < a.score - Contacts.CLOSE_GAP) break;
+                p.options.add(new String[]{m.get(i).name, m.get(i).number});
+                if (i > 0) names.append(i == m.size() - 1 || m.get(Math.min(i + 1, m.size() - 1)).score < a.score - Contacts.CLOSE_GAP ? com.mg4.voice.i18n.Tr.and() : ", ");
+                names.append(m.get(i).name);
+            }
+            pending = p;
+            answerNext = true;
+            r.ok = true; r.reply = "Ho trovato " + names + ". Quale?";
+            Diag.event("telefono", "contatti simili, chiedo quale: " + names);
+            return;
+        }
+        if (maybe || a.score < Contacts.SURE_SCORE) {
+            p.kind = "call";
+            p.options.add(new String[]{a.name, a.number});
+            pending = p;
+            answerNext = true;
+            r.ok = true; r.reply = "Vuoi chiamare " + a.name + "?";
+            return;
+        }
+        dialInto(a.name, a.number, r);
+    }
+
+    /** Numero detto a voce: si ripete per conferma prima di chiamare. */
+    private void callNumberAsk(String digits, PhraseResult r) {
+        String d = digits == null ? "" : digits;
+        int len = d.replace("+", "").length();
+        if (len < 6 || len > 15) {
+            Diag.event("telefono", "numero non valido: " + len + " cifre (" + d + ")");
+            pendingNumberUntil = System.currentTimeMillis() + 60_000;
+            answerNext = true;
+            r.ok = false; r.reply = "Non ho capito il numero. Ripetilo, cifra per cifra.";
+            return;
+        }
+        Pending p = new Pending();
+        p.kind = "call";
+        p.options.add(new String[]{"il numero", d});
+        p.until = System.currentTimeMillis() + 30_000;
+        pending = p;
+        answerNext = true;
+        Diag.event("telefono", "numero da confermare: " + d + " (" + len + " cifre)");
+        r.ok = true; r.reply = "Il numero è " + com.mg4.voice.nlu.Nlu.digitsForSpeech(d) + ". Lo chiamo?";
+    }
+
+    /** Chiama davvero e risponde "Chiamo ..." solo se la chiamata e' partita (bloccante). */
+    private void dialInto(String label, String number, PhraseResult r) {
+        Phone.Outcome o = Phone.dial(this, number);
+        if (!o.started && com.mg4.voice.car.Firmware.hasVrService() && o.why.indexOf("già una chiamata") < 0) {
+            // SWI68/SWI133: ultimo tentativo con il servizio vocale SAIC
+            try {
+                android.content.Intent i = Vr.action("phone.call.num");
+                i.putExtra(Vr.EXTRA + "phone_contacts_num", number.replaceAll("[^0-9+]", ""));
+                VrCall.Outcome vo = VrCall.action(vr, i, "voce", 1500);
+                if (Phone.waitStart(this)) { o.started = true; o.method = "servizio vocale SAIC"; }
+                else o.why += " servizio vocale SAIC: " + vo.describe();
+            } catch (Throwable e) { o.why += " servizio vocale SAIC: " + e; }
+        }
+        if (o.started) {
+            Diag.event("telefono", "chiamata partita (" + o.method + ")");
+            r.ok = true; r.silent = true; r.detail = "chiamata con " + o.method;
+            r.reply = "Chiamo " + label + ".";
+            closeAfterSpeak = true;
+        } else {
+            Diag.error("telefono", "chiamata non partita: " + o.why);
+            r.ok = false; r.detail = o.why;
+            r.reply = "Non riesco a chiamare dal sistema dell'auto.";
+        }
+    }
+
+    /**
+     * Risposta a una domanda in sospeso. true = gestita; false = non era una risposta (si interpreta come comando nuovo).
+     * Bloccante solo per la chiamata (in un thread a parte).
+     */
+    private boolean handlePending(final String text) {
+        final Pending p = pending;
+        pending = null;
+        if (p == null || System.currentTimeMillis() > p.until) return false;
+        String t = com.mg4.voice.nlu.Nlu.normalizeForMatch(com.mg4.voice.nlu.Nlu.stripWake(text));
+        boolean yes = t.matches("^(si|sì|certo|esatto|ok|okay|va bene|chiama|chiamalo|chiamala|chiamami|confermo|giusto|vai|procedi|perfetto|metti|mettila|quella)( .*)?$");
+        boolean no = t.matches("^(no|annulla|lascia stare|lascia perdere|non chiamare|niente|nessuno|nessuna|stop|basta)( .*)?$");
+        int pick = pickOption(t, p.options);
+        Diag.event("conversazione", "risposta a \"" + p.kind + "\": \"" + text + "\" → " + (no ? "no" : yes ? "sì" : pick >= 0 ? "scelta " + (pick + 1) : "non chiara"));
+        if (no) {
+            closeAfterSpeak = true;
+            respond("call".equals(p.kind) || "choice".equals(p.kind) ? "Va bene, non chiamo." : "Va bene.");
+            return true;
+        }
+        final String[] chosen = "call".equals(p.kind) && yes ? p.options.get(0)
+                : pick >= 0 ? p.options.get(pick)
+                : "station".equals(p.kind) && yes ? p.options.get(0) : null;
+        if (chosen != null) {
+            new Thread(() -> {
+                PhraseResult r = new PhraseResult();
+                r.text = text;
+                if ("station".equals(p.kind)) {
+                    r.ok = true;
+                    r.reply = car.run("radio.tune", chosen[1]);
+                } else dialInto(chosen[0], chosen[1], r);
+                lastResult = r;
+                respondResult(r);
+            }, "esegui").start();
+            return true;
+        }
+        // non chiaro: se e' un comando nuovo vale quello, altrimenti si chiede una volta sola
+        VoiceCommand c = nlu.parse(text);
+        boolean command = c.kind == VoiceCommand.Kind.ACTION || c.kind == VoiceCommand.Kind.QUERY || c.kind == VoiceCommand.Kind.LOCAL;
+        if (command) return false;
+        if (p.unclear == 0) {
+            p.unclear = 1;
+            p.until = System.currentTimeMillis() + 30_000;
+            pending = p;
+            answerNext = true;
+            respond("call".equals(p.kind) ? "Non ho capito: dimmi sì o no." : "Non ho capito quale. Dimmi il nome, oppure no.");
+            return true;
+        }
+        closeAfterSpeak = true;
+        respond("Va bene, lascio stare.");
+        return true;
+    }
+
+    /** "il primo", "la seconda", oppure il nome piu' simile tra quelli proposti; -1 se niente. */
+    private static int pickOption(String t, java.util.List<String[]> options) {
+        if (options.isEmpty() || t.isEmpty()) return -1;
+        String[][] ord = {{"primo", "prima", "uno"}, {"secondo", "seconda", "due"}, {"terzo", "terza", "tre"}};
+        for (int i = 0; i < ord.length && i < options.size(); i++)
+            for (String w : ord[i]) if ((" " + t + " ").contains(" " + w + " ")) return i;
+        int best = -1;
+        double bestSc = 0.6;
+        String q = t.replaceAll("^(chiama |metti |quella |quello |la |il |l |intendo |dico )+", "").trim();
+        for (int i = 0; i < options.size(); i++) {
+            String n = com.mg4.voice.nlu.Nlu.normalizeForMatch(options.get(i)[0]);
+            double sc = com.mg4.voice.nlu.Nlu.similarity(q, n);
+            for (String w : n.split(" ")) if (w.length() >= 3) sc = Math.max(sc, com.mg4.voice.nlu.Nlu.similarity(q, w) * 0.95);
+            if (sc > bestSc) { bestSc = sc; best = i; }
+        }
+        return best;
+    }
+
     /**
      * Riconoscimento libero o guidato dall'elenco comandi? Si usa il libero se l'interprete lo capisce,
      * altrimenti la versione guidata (se capita). Le correzioni dell'addestramento valgono per entrambi.
      */
     private String chooseText(String free) {
+        if (com.mg4.voice.i18n.Tr.active()) return free;   // 1.0.0-beta.8: guidato solo in italiano
         // capita grazie alla memoria della conversazione ("adesso puoi chiudere"): vale il libero
         if (convCtx.fresh() && nlu.parse(free).kind == VoiceCommand.Kind.UNKNOWN) {
             com.mg4.voice.nlu.Nlu.Context probe = new com.mg4.voice.nlu.Nlu.Context();
@@ -657,12 +966,41 @@ public final class AssistantService extends Service implements OverlayController
     /** Dopo "Dimmi il numero" (contatto non in rubrica): fino a questo istante un numero detto a voce chiama. */
     private volatile long pendingNumberUntil;
 
-    private void handle(final String text) {
+    private void handle(final String heard) {
+        // 1.0.0-beta.8: in francese e polacco la frase si riscrive nel comando italiano equivalente (LangRules)
+        String tx;
+        try { tx = com.mg4.voice.nlu.LangRules.toItalian(heard, prefs.lang()); }
+        catch (Throwable e) { Diag.error("lingua", "regole della lingua non applicate", e); tx = heard; }
+        final String text = tx;
+        if (com.mg4.voice.nlu.LangRules.last != null) Diag.event("lingua", com.mg4.voice.nlu.LangRules.last);
         overlay.setState(SphereView.State.THINKING);
+        final boolean follow = followUp && !dryRunNext;
+        // 1.0.0-beta.8: risposta a "Vuoi chiamare Alice?", "Quale?", "Intendi Radio Italia?"
+        if (pending != null && !dryRunNext && handlePending(text)) return;
         final String spokenNum = com.mg4.voice.nlu.Nlu.spokenDigits(text);
-        final boolean numberFollowUp = pendingNumberUntil > System.currentTimeMillis() && spokenNum.length() >= 6;
-        pendingNumberUntil = 0;
-        final VoiceCommand cmd = numberFollowUp ? com.mg4.voice.nlu.Nlu.callNumber(spokenNum) : nlu.parse(text, convCtx);
+        final boolean awaiting = pendingNumberUntil > System.currentTimeMillis();
+        final boolean numberFollowUp = awaiting && spokenNum.length() >= 6 && spokenNum.length() <= 15;
+        VoiceCommand parsed = numberFollowUp ? com.mg4.voice.nlu.Nlu.callNumber(spokenNum) : nlu.parse(text, convCtx);
+        if (awaiting) {
+            if (numberFollowUp) {
+                pendingNumberUntil = 0;
+                Diag.event("telefono", "numero detto a voce: \"" + text + "\" → " + spokenNum);
+            } else if (parsed.kind == VoiceCommand.Kind.UNKNOWN && spokenNum.length() > 0) {
+                // cifre poche o troppe: si chiede di nuovo, restando in attesa del numero
+                Diag.event("telefono", "numero non valido: \"" + text + "\" → " + spokenNum);
+                parsed = VoiceCommand.unknown("Non ho capito il numero. Ripetilo, cifra per cifra.");
+                answerNext = true;
+            } else if (parsed.kind != VoiceCommand.Kind.UNKNOWN) {
+                pendingNumberUntil = 0;   // l'utente ha cambiato discorso
+            }
+        }
+        // 1.0.0-beta.6: "spegni il clima e chiudi il finestrino" = due comandi, eseguiti uno dopo l'altro
+        if (!awaiting && !dryRunNext) {
+            java.util.List<String> pieces = new java.util.ArrayList<>();
+            java.util.List<VoiceCommand> many = nlu.parseCompound(text, pieces);
+            if (many != null) { runCompound(text, many, pieces); return; }
+        }
+        final VoiceCommand cmd = parsed;
         final boolean question = com.mg4.voice.nlu.Nlu.lastWasQuestion;
         if (cmd.kind != VoiceCommand.Kind.UNKNOWN) {
             String tg = com.mg4.voice.nlu.Nlu.contextOf(cmd);
@@ -685,19 +1023,74 @@ public final class AssistantService extends Service implements OverlayController
             return;
         }
         if (cmd.kind == VoiceCommand.Kind.END) closeAfterSpeak = true;
-        if (cmd.kind == VoiceCommand.Kind.UNKNOWN && !question) {
-            misses++;
-            if (misses >= 3 && conversing) closeAfterSpeak = true;   // tre volte di fila: meglio chiudere
-        } else misses = 0;
         new Thread(() -> {
             PhraseResult r = new PhraseResult();
             r.text = text; r.kind = cmd.kind; r.what = describe(cmd);
             executeInto(cmd, r);
             lastResult = r;
+            // 1.0.0-beta.8 (log SWI132: 54 "Non ho capito" in tre giorni per "pasta", "problema"...): nell'ascolto di
+            // seguito una frase senza comando chiude in silenzio, senza "Non ho capito" e senza imparare niente
+            boolean generic = cmd.kind == VoiceCommand.Kind.UNKNOWN && !question && (cmd.reply == null
+                    || cmd.reply.matches("^Non ho capito[.,].*") || cmd.reply.startsWith("Era una frase lunga"));
+            boolean noCommand = r.noCommand || generic || cmd.kind == VoiceCommand.Kind.SMALLTALK;
+            if (follow && noCommand && pending == null) {
+                Diag.event("sessione", "ascolto di seguito: \"" + text + "\" non è un comando, chiudo in silenzio");
+                closeSession();
+                return;
+            }
+            boolean unknown = generic || r.noCommand;
+            if (unknown) {
+                // dopo la parola di attivazione o il tasto: al massimo un "Non ho capito, puoi ripetere?", poi si chiude
+                misses++;
+                if (misses >= 2 || !conversing) {
+                    Diag.event("sessione", "non capito per la seconda volta: chiudo");
+                    lastUnknownText = null;
+                    if (!conversing) { closeAfterSpeak = true; respond("Non ho capito."); return; }
+                    main.post(() -> { overlay.setReply("Non ho capito."); overlay.setState(SphereView.State.IDLE); });
+                    main.postDelayed(this::closeSession, 2500);
+                    return;
+                }
+                answerNext = true;
+                r.reply = "Non ho capito, puoi ripetere?";
+            } else if (!question) misses = 0;
             autoLearn(text, cmd, r);
-            String reply = r.reply;
-            if (cmd.kind == VoiceCommand.Kind.UNKNOWN && closeAfterSpeak) reply = "Non ho capito. Riprova quando vuoi.";
-            respond(reply);
+            respondResult(r);
+        }, "esegui").start();
+    }
+
+    /** Risposta di un comando: a voce, oppure solo scritta (chiamata partita). */
+    private void respondResult(PhraseResult r) {
+        if (r.silent) {
+            main.post(() -> {
+                overlay.setReply(r.reply);
+                overlay.setState(SphereView.State.IDLE);
+                Diag.event("risposta", "\"" + r.reply + "\" (solo scritta: chiamata in corso)");
+                main.postDelayed(this::closeSession, 1500);
+            });
+            return;
+        }
+        respond(r.reply);
+    }
+
+    /** Piu' comandi nella stessa frase: si eseguono in fila e si risponde con tutte le conferme. */
+    private void runCompound(final String text, final java.util.List<VoiceCommand> many, final java.util.List<String> pieces) {
+        StringBuilder d = new StringBuilder();
+        for (int i = 0; i < many.size(); i++) d.append(i > 0 ? " + " : "").append('"').append(pieces.get(i)).append("\" → ").append(describe(many.get(i)));
+        Diag.event("nlu", "comando doppio: " + d);
+        misses = 0;
+        new Thread(() -> {
+            StringBuilder reply = new StringBuilder();
+            PhraseResult last = null;
+            for (int i = 0; i < many.size(); i++) {
+                if (i > 0) try { Thread.sleep(600); } catch (InterruptedException ignored) {}
+                PhraseResult r = new PhraseResult();
+                r.text = pieces.get(i); r.kind = many.get(i).kind; r.what = describe(many.get(i));
+                executeInto(many.get(i), r);
+                if (r.reply != null && !r.reply.isEmpty()) reply.append(reply.length() > 0 ? " " : "").append(r.reply);
+                last = r;
+            }
+            lastResult = last;
+            respond(reply.length() > 0 ? reply.toString() : "Fatto.");
         }, "esegui").start();
     }
 
@@ -773,10 +1166,27 @@ public final class AssistantService extends Service implements OverlayController
     private void respond(final String phrase) {
         main.post(() -> {
             overlay.setReply(phrase);
-            Diag.event("risposta", "\"" + phrase + "\"" + (ttsItalian ? "" : " (solo testo, voce non pronta)"));
-            if (ttsItalian) tts.speak(phrase);
+            String spoken = spokenForm(phrase);
+            Diag.event("risposta", "\"" + phrase + "\"" + (spoken.equals(phrase) ? "" : " · detta \"" + spoken + "\"")
+                    + (ttsItalian ? "" : " (solo testo, voce non pronta)"));
+            if (ttsItalian) tts.speak(spoken);
             else { overlay.setState(SphereView.State.IDLE); main.postDelayed(this::afterReply, 1500); }
         });
+    }
+
+    /**
+     * 1.0.0-beta.7: con le voci registrate (Sara, Nicola) il nome del contatto non si pronuncia (resta scritto sullo
+     * schermo): cosi' tutta la frase ha la stessa voce, invece del nome detto dalla voce maschile di riserva.
+     */
+    private String spokenForm(String phrase) {
+        if (phrase == null || "piper".equals(prefs.voice())) return phrase;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^Non trovo (.+) in rubrica\\. Dimmi il numero\\.$").matcher(phrase);
+        if (m.find()) return "Non ho trovato il contatto in rubrica. Dimmi il numero.";
+        // 1.0.0-beta.8: conferme e scelte delle chiamate, il nome resta scritto sullo schermo
+        if (phrase.matches("^Vuoi chiamare (?!il numero).+\\?$")) return "Vuoi chiamare questo contatto?";
+        if (phrase.matches("^Ho trovato .+\\. Quale\\?$")) return "Ho trovato più contatti simili. Quale?";
+        if (phrase.matches("^Chiamo (?!il numero).+\\.$")) return "Chiamo.";
+        return phrase;
     }
 
     // -------------------------------------------------- callback overlay
@@ -786,7 +1196,7 @@ public final class AssistantService extends Service implements OverlayController
         if (stt != null) stt.cancel();
         followUp = false;
         overlay.cancelAutoClose();
-        overlay.setHeard(phrase);
+        overlay.setHeard(com.mg4.voice.i18n.Tr.t(phrase));
         handle(phrase);
     }
 
@@ -820,8 +1230,8 @@ public final class AssistantService extends Service implements OverlayController
         Notification.Builder nb = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
                 ? new Notification.Builder(this, CH_ID)
                 : new Notification.Builder(this);
-        Notification n = nb.setContentTitle("MG4 Voice attivo")
-                .setContentText("Premi il tasto vocale al volante per parlare")
+        Notification n = nb.setContentTitle(com.mg4.voice.i18n.Tr.t("MG4 Voice attivo"))
+                .setContentText(com.mg4.voice.i18n.Tr.t("Premi il tasto vocale al volante per parlare"))
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
                 .setOngoing(true)
                 .build();
@@ -837,11 +1247,14 @@ public final class AssistantService extends Service implements OverlayController
         main.removeCallbacks(wakeWatch);
         main.removeCallbacks(updateCheck);
         wake.stop();
+        kwsWake.stop();
         try { unregisterReceiver(keyReceiver); } catch (Exception ignored) {}
         try { unregisterReceiver(usbReceiver); } catch (Exception ignored) {}
         if (stt != null) stt.shutdown();
         if (tts != null) tts.shutdown();
         if (focus != null) focus.abandon();
+        com.mg4.voice.audio.Ducker.end(this, "servizio fermato");
+        com.mg4.voice.audio.Mic.busyListener = null;
         if (vr != null) vr.unbind();
         if (overlay != null) overlay.hide();
         super.onDestroy();

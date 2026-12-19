@@ -14,6 +14,13 @@ import com.mg4.voice.nlu.CommandGuide;
 /** Pagina "Comandi": cosa si puo' dire, a sezioni, in due colonne a caratteri grandi. */
 public final class CommandsActivity extends Activity {
 
+    /** 1.0.0-beta.8: risorse e scritte nella lingua scelta per l'assistente (non quella del sistema). */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        com.mg4.voice.i18n.Tr.init(base);
+        super.attachBaseContext(com.mg4.voice.i18n.Tr.wrap(base));
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         Immersive.apply(this);
@@ -66,6 +73,7 @@ public final class CommandsActivity extends Activity {
             (i < half ? c1 : c2).addView(card, lp);
         }
         setContentView(sv);
+        com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
     }
 
     private LinearLayout col() {

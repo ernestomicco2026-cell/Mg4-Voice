@@ -113,6 +113,48 @@ public final class ClipVoice {
         return parts;
     }
 
+    /**
+     * 1.0.0-beta.6: frase quasi tutta registrata (per esempio "Chiamo Mamma."): i pezzi registrati con la voce
+     * scelta e le parole mancanti (nomi di contatti, stazioni...) come testo da generare al momento con Piper.
+     * Elementi: nome del file .ogg, oppure "piper:" + testo. null se mancano piu' di 3 parole o non c'e' nulla di registrato.
+     */
+    List<String> planMixed(String text) {
+        String k = key(text);
+        if (k.isEmpty()) return null;
+        String[] w = k.split(" ");
+        int n = w.length;
+        final int MISS = 100;   // una parola mancante costa piu' di qualsiasi scomposizione registrata
+        int[] best = new int[n + 1], from = new int[n + 1];
+        boolean[] miss = new boolean[n + 1];
+        java.util.Arrays.fill(best, Integer.MAX_VALUE);
+        best[0] = 0;
+        for (int i = 0; i < n; i++) {
+            if (best[i] == Integer.MAX_VALUE) continue;
+            if (best[i] + MISS < best[i + 1]) { best[i + 1] = best[i] + MISS; from[i + 1] = i; miss[i + 1] = true; }
+            StringBuilder sb = new StringBuilder();
+            for (int j = i; j < n && j - i < maxWords; j++) {
+                if (j > i) sb.append(' ');
+                sb.append(w[j]);
+                if (index.containsKey(sb.toString()) && best[i] + 1 < best[j + 1]) { best[j + 1] = best[i] + 1; from[j + 1] = i; miss[j + 1] = false; }
+            }
+        }
+        if (best[n] / MISS > 3 || best[n] % MISS == 0) return null;
+        List<String> parts = new ArrayList<>();
+        for (int e = n; e > 0; e = from[e]) {
+            StringBuilder sb = new StringBuilder();
+            for (int j = from[e]; j < e; j++) { if (j > from[e]) sb.append(' '); sb.append(w[j]); }
+            if (miss[e]) {
+                // parole mancanti vicine: un solo pezzo di Piper
+                if (!parts.isEmpty() && parts.get(0).startsWith("piper:")) parts.set(0, "piper:" + sb + " " + parts.get(0).substring(6));
+                else parts.add(0, "piper:" + sb);
+            } else parts.add(0, index.get(sb.toString()));
+        }
+        return parts;
+    }
+
+    /** Decodifica un pezzo registrato (per la frase mista). */
+    short[] decodePart(String file, int[] rateOut) { return decode(file, rateOut); }
+
     /** Audio pronto da suonare: campioni float e frequenza; null se non si puo' dire con le registrazioni. */
     public float[][] render(String text, int[] rateOut) {
         List<String> files = plan(text);

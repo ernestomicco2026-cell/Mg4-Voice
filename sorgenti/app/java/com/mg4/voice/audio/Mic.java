@@ -36,6 +36,13 @@ public final class Mic {
 
     public static void init(Context c) { app = c.getApplicationContext(); }
 
+    /** 1.0.0-beta.4: avvisa il servizio quando il microfono e' occupato o di nuovo libero (riafferma il focus vocale). */
+    public interface BusyListener {
+        void onBusy(String who, String holders);
+        void onFree(String who);
+    }
+    public static volatile BusyListener busyListener;
+
     /** Nome leggibile della sorgente. */
     public static String name(int s) {
         switch (s) {
@@ -67,6 +74,8 @@ public final class Mic {
                         Diag.event(who, "microfono aperto con " + name(s) + (fails.length() > 0 ? " (prima: " + fails + ")" : ""));
                     }
                     lastGood = s;
+                    BusyListener bl = busyListener;
+                    if (bl != null) try { bl.onFree(who); } catch (Throwable ignored) {}
                     return r;
                 }
                 fails.append(name(s)).append(" occupato; ");
@@ -77,6 +86,8 @@ public final class Mic {
             }
         }
         if (!quietLog) logWho(who);
+        BusyListener bl = busyListener;
+        if (bl != null) try { bl.onBusy(who, holders()); } catch (Throwable ignored) {}
         return null;
     }
 

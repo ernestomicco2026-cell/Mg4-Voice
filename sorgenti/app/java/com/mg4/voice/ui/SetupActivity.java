@@ -43,6 +43,13 @@ import java.util.concurrent.atomic.AtomicReference;
  */
 public final class SetupActivity extends Activity implements GuidedCheck.Host {
 
+    /** 1.0.0-beta.8: risorse e scritte nella lingua scelta per l'assistente (non quella del sistema). */
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        com.mg4.voice.i18n.Tr.init(base);
+        super.attachBaseContext(com.mg4.voice.i18n.Tr.wrap(base));
+    }
+
     private enum Page { WELCOME, LANG, DOWNLOAD, VOICE, SHARE, MIC, WAKE, TRAIN, READY }
 
     private static final int BG1 = 0xFF05070F, BG2 = 0xFF0E1230, WHITE = 0xFFFFFFFF, SUB = 0xB3FFFFFF, DIM = 0x66FFFFFF;
@@ -71,7 +78,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         super.onCreate(b);
         Immersive.apply(this);
         prefs = new Prefs(this);
-        lang = prefs.setupDone() ? prefs.lang() : Packs.defaultLang();
+        lang = prefs.setupDone() || getSharedPreferences("mg4voice", MODE_PRIVATE).contains("lang") ? prefs.lang() : Packs.defaultLang();
         voice = prefs.voice();
 
         FrameLayout root = new FrameLayout(this);
@@ -104,14 +111,20 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         row.addView(sc, new LinearLayout.LayoutParams(0, -1, 0.62f));
 
         setContentView(root);
+
+        com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
         ensureService();
         exec.execute(() -> {
             Packs.Catalog c = Packs.fetchCatalog(this);
             main.post(() -> { catalog = c; if (page == Page.LANG || page == Page.VOICE) show(page); });
         });
         only = getIntent().getStringExtra("only");
-        onlyVoice = "voice".equals(only);
-        show(onlyVoice ? Page.VOICE : only != null ? Page.TRAIN : Page.WELCOME);
+        // 1.0.0-beta.8: "voice" e "lang" = cambia lingua (la voce e' quella della lingua); "update" = scarica la
+        // versione nuova del pacchetto della lingua (es. Serena al posto delle voci registrate)
+        onlyVoice = "voice".equals(only) || "lang".equals(only) || "update".equals(only);
+        String startPage = getIntent().getStringExtra("page");
+        show(startPage != null ? Page.valueOf(startPage) : "update".equals(only) ? Page.DOWNLOAD
+                : onlyVoice ? Page.LANG : only != null ? Page.TRAIN : Page.WELCOME);
     }
 
     /** Aperta dalle impostazioni solo per cambiare voce: dopo la scelta si chiude. */
@@ -203,7 +216,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
                     runPage(R.string.s_train_title, getString(R.string.s_train_sub), () -> procs().quickTraining(), Page.READY, "quick".equals(only));
                 break;
             case READY:
-                if (onlyVoice) { finish(); return; }
+                if (onlyVoice) { restartService(); finish(); return; }
                 if (only != null) {   // fine di un allenamento aperto dalla schermata principale
                     title(R.string.s_ready_title, 56);
                     if (lastSummary != null) sub(lastSummary);
@@ -224,7 +237,11 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         sub(getString(R.string.s_lang_sub));
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
-        for (String[] l : Packs.LANGS) {
+        // 1.0.0-beta.8: prima le lingue disponibili, poi quelle "presto disponibile"
+        List<String[]> order = new ArrayList<>();
+        for (String[] l : Packs.LANGS) if (available(l[0])) order.add(l);
+        for (String[] l : Packs.LANGS) if (!available(l[0])) order.add(l);
+        for (String[] l : order) {
             final String code = l[0];
             boolean avail = available(code);
             TextView t = text(l[1] + (avail ? "" : "  ·  " + getString(R.string.s_lang_soon)), 24, avail ? WHITE : DIM, code.equals(lang));
@@ -243,8 +260,19 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         }
         primary(getString(R.string.s_continue_), v -> {
             if (!available(lang)) return;
+            boolean changed = !lang.equals(prefs.lang());
             prefs.setLang(lang);
-            show(langReady(lang) ? Page.VOICE : Page.DOWNLOAD);
+            if (changed) {
+                // 1.0.0-beta.8: scritte e risposte nella nuova lingua
+                com.mg4.voice.i18n.Tr.init(this);
+                Diag.event("configurazione", "lingua cambiata: " + lang);
+            }
+            if (langReady(lang)) {
+                if (changed) restartService();
+                if (onlyVoice) { finish(); return; }   // solo cambio di lingua dalle impostazioni
+                if (changed) { recreateOn(Page.SHARE); return; }
+                show(Page.SHARE);
+            } else show(Page.DOWNLOAD);
         });
     }
 
@@ -255,7 +283,17 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
     }
 
     private boolean langReady(String code) {
-        return Packs.installed(this, "lang-" + code) || ("it".equals(code) && com.mg4.voice.audio.VoskStt.isBundled(this));
+        boolean inst = Packs.installed(this, "lang-" + code) || ("it".equals(code) && com.mg4.voice.audio.VoskStt.isBundled(this));
+        // 1.0.0-beta.8: anche aggiornato all'ultima versione del catalogo (lang-it v3 = voce Serena)
+        Packs.Pack p = catalog == null ? null : catalog.langPack(code);
+        if (inst && p != null && Packs.installed(this, "lang-" + code) && !p.version.equals(Packs.installedVersion(this, "lang-" + code))) return false;
+        return inst;
+    }
+
+    /** Dopo il cambio di lingua: la schermata si ricrea con le scritte nuove e riparte dalla pagina indicata. */
+    private void recreateOn(Page p) {
+        startActivity(new Intent(this, SetupActivity.class).putExtra("page", p.name()));
+        finish();
     }
 
     // ---- download della lingua
@@ -269,7 +307,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
             return;
         }
         sub(getString(R.string.s_dl_sub, langName(lang), (int) (p.size / (1024 * 1024))));
-        download(p, Page.VOICE);
+        download(p, onlyVoice ? Page.READY : Page.SHARE);
     }
 
     /** Scarica un pacchetto mostrando l'avanzamento; alla fine va alla pagina next. */
@@ -289,7 +327,12 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
             try {
                 Packs.install(this, p, (percent, what) -> main.post(() -> { bar.setProgress(percent); pct.setText(percent + "%"); }));
                 running = false;
-                main.post(() -> { restartService(); show(next); });
+                main.post(() -> {
+                    restartService();
+                    // 1.0.0-beta.8: lingua appena scaricata e diversa da quella delle scritte: si ricrea la schermata
+                    String shown = getResources().getConfiguration().getLocales().get(0).getLanguage();
+                    if (!onlyVoice && !lang.startsWith(shown)) recreateOn(next); else show(next);
+                });
             } catch (Exception e) {
                 running = false;
                 Diag.error("configurazione", "download " + p.id + ": " + e);

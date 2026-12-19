@@ -94,11 +94,24 @@ final class Procedures {
         return p;
     }
 
+    /**
+     * 1.0.0-beta.7 (log 29/10: "0/6 sentite" e "voce 0, picco 0" su tre auto): prima di un passo con il microfono si
+     * controlla che registri davvero. Se resta occupato il passo si salta, con la spiegazione, invece di fallire.
+     */
+    private String micCheck(GuidedCheck.Host h) {
+        h.prompt("Microfono", "Controllo il microfono…");
+        String r = Training.micReady();
+        h.hidePrompt();
+        return r == null ? null : r + " · passo saltato: rifallo più tardi dal pulsante Allenamenti";
+    }
+
     /** Rumore di fondo: 5 s di silenzio (anche nella configurazione iniziale). */
     GuidedCheck.Step noiseStep() {
         return new GuidedCheck.Step("Rumore di fondo", "5 secondi di silenzio", (s, h) -> {
             AssistantService.holdMic(9000);
             Thread.sleep(400);
+            String busy = micCheck(h);
+            if (busy != null) { s.detail = busy; return GuidedCheck.Status.SKIP; }
             h.prompt("Rumore di fondo", "Resta in SILENZIO per 5 secondi (clima e ventola come li usi di solito)…");
             int[] m = Training.measure(5000);
             h.hidePrompt();
@@ -113,6 +126,8 @@ final class Procedures {
         return new GuidedCheck.Step("Livello della tua voce", "5 secondi di parlato", (s, h) -> {
             AssistantService.holdMic(9000);
             Thread.sleep(400);
+            String busy = micCheck(h);
+            if (busy != null) { s.detail = busy; return GuidedCheck.Status.SKIP; }
             h.prompt("Livello della voce", "Leggi ad alta voce, con il tono che userai in auto:\n\n"
                     + "\"Ciao MG, metti ventuno gradi e alza il volume della radio\"");
             int[] m = Training.measure(5000);
@@ -201,6 +216,9 @@ final class Procedures {
             StringBuilder d = new StringBuilder();
             float minScore = 1f;
             int heard = 0, tot = 0;
+            AssistantService.holdMic(9000);
+            String busy = micCheck(h);
+            if (busy != null) { s.detail = busy; return GuidedCheck.Status.SKIP; }
             com.mg4.voice.audio.WakeWord.trainingMode = true;
             try {
                 AssistantService.holdMic(300);   // riavvia l'ascolto in modalita' addestramento
@@ -740,7 +758,7 @@ final class Procedures {
                     {"riproduzione casuale", "music.play.random"}, {"ripeti questa canzone", "music.play.cycle.single"},
                     {"aggiungi questa canzone ai preferiti", "music.fav"}, {"metti le canzoni preferite", "music.play.fav.list"}},
             {{"Telefono e varie"},
-                    {"chiama mario rossi", "local:call.name(Mario Rossi"}, {"chiama zero due uno due tre quattro", "phone.call.num"},
+                    {"chiama mario rossi", "local:call.name(Mario Rossi"}, {"chiama zero due uno due tre quattro", "local:call.num(021234"},
                     {"chiamate perse", "phone.missed.call"}, {"richiama l'ultimo numero", "phone.redial"},
                     {"apri il finestrino", "window.main.open"}, {"chiudi il finestrino del passeggero", "window.sub.close"},
                     {"apri le impostazioni", "open.settings"}, {"quanta autonomia ho", "get.mileage"},

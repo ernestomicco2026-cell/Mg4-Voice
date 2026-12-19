@@ -164,15 +164,15 @@ public final class OverlayController {
     }
 
     public void setReply(String text) {
-        ui.post(() -> showBubble(replyView, text));
+        ui.post(() -> showBubble(replyView, com.mg4.voice.i18n.Tr.t(text)));   // 1.0.0-beta.8: nella lingua scelta
     }
 
     /** Riga piccola sotto i fumetti (es. "di' grazie per chiudere"); null = nascosta. */
     public void setHint(String text) {
         ui.post(() -> {
-            hint = text;
+            hint = com.mg4.voice.i18n.Tr.t(text);
             if (hintView == null) return;
-            hintView.setText(text == null ? "" : text);
+            hintView.setText(hint == null ? "" : hint);
             hintView.setVisibility(text == null ? View.GONE : View.VISIBLE);
         });
     }
@@ -287,7 +287,7 @@ public final class OverlayController {
         TextView label = new GlassText(ctx, 0x1AFFFFFF, dp(32));
         label.setBackground(null);
         label.setGravity(Gravity.CENTER);
-        label.setText("Prova a dire:");
+        label.setText(com.mg4.voice.i18n.Tr.t("Prova a dire:"));
         label.setTextColor(0xC0FFFFFF);
         label.setTextSize(26);
         label.setShadowLayer(dp(6), 0, 0, 0xE6000000);
@@ -297,7 +297,7 @@ public final class OverlayController {
         tips.addView(label, llp);
         for (final String[] q : QUICK) {
             TextView chip = new GlassText(ctx, 0x22FFFFFF, dp(32));
-            chip.setText(q[0]);
+            chip.setText(com.mg4.voice.i18n.Tr.t(q[0]));
             chip.setTextColor(0xFFE6FAFF);
             chip.setShadowLayer(dp(5), 0, dp(1), 0xB3000000);
             chip.setTextSize(26);
@@ -382,7 +382,7 @@ public final class OverlayController {
 
     private TextView roundGlassButton(String label) {
         TextView b = new TextView(ctx);
-        b.setText(label);
+        b.setText(com.mg4.voice.i18n.Tr.t(label));
         b.setTextColor(Color.WHITE);
         b.setTextSize(20);
         b.setGravity(Gravity.CENTER);
