@@ -403,6 +403,7 @@ public final class SettingsActivity extends Activity implements GuidedCheck.Host
 
     @Override public Context ctx() { return this; }
     @Override public boolean cancelled() { return cancel; }
+    @Override public void abort() { cancel = true; }
 
     @Override
     public Boolean ask(String title, String question) {

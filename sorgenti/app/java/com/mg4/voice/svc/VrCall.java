@@ -63,11 +63,33 @@ public final class VrCall {
             if (!done.await(timeoutMs, TimeUnit.MILLISECONDS) && o.result == null)
                 o.error = "nessuna callback entro " + timeoutMs + " ms (comando forse eseguito comunque)";
         } catch (Throwable e) {
-            o.error = e.getClass().getSimpleName() + ": " + e.getMessage();
+            if (isNoStation(i.getAction(), e)) o.result = noStation();
+            else o.error = e.getClass().getSimpleName() + ": " + e.getMessage();
         }
         o.ms = System.currentTimeMillis() - t0;
         log(origin, "action", i, o);
         return o;
+    }
+
+    /**
+     * 1.0.0-beta.14 (log di 6 auto, fino al 01/12): senza una stazione corrente il servizio radio SAIC risponde a
+     * get.radio.is.saved con una NullPointerException su RadioBean.isCollection(). Non e' un errore: non c'e' nessuna
+     * stazione. Solo Java puro, provata nella build.
+     */
+    public static boolean isNoStation(String action, Throwable e) {
+        if (action == null || !action.endsWith("get.radio.is.saved") || !(e instanceof NullPointerException)) return false;
+        String m = e.getMessage();
+        return m == null || m.contains("RadioBean") || m.contains("isCollection");
+    }
+
+    /** Risposta al posto dell'eccezione: lettura riuscita, "nessuna stazione". */
+    private static Vr.Result noStation() {
+        Vr.Result r = new Vr.Result();
+        r.success = true;
+        r.errorCode = 0;
+        r.data = new Bundle();
+        r.data.putString("is_saved", "nessuna stazione");
+        return r;
     }
 
     static void log(String origin, String kind, Intent i, Outcome o) {

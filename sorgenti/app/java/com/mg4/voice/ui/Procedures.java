@@ -79,7 +79,7 @@ final class Procedures {
         p.steps.add(wakeLearn(4));
         p.steps.add(wakeTest());
         p.steps.add(falseAlarms());
-        for (final String[] t : TRAIN) p.steps.add(trainPhrase(t[0], t[1]));
+        for (int k = 0; k < TRAIN.length; k++) p.steps.add(trainPhrase(TRAIN[k][0], TRAIN[k][1], k + 1, TRAIN.length));
         p.steps.add(new GuidedCheck.Step("Riepilogo", "Cosa ha imparato", (s, h) -> {
             s.detail = Training.summary(ctx);
             return GuidedCheck.Status.OK;
@@ -99,17 +99,32 @@ final class Procedures {
      * controlla che registri davvero. Se resta occupato il passo si salta, con la spiegazione, invece di fallire.
      */
     private String micCheck(GuidedCheck.Host h) {
-        h.prompt("Microfono", "Controllo il microfono…");
+        // 1.0.0-beta.14 (issue #1, log cc6ff357 30/11): con il microfono tenuto da un altro programma dell'auto la
+        // beta.13 aspettava fino a 2 minuti a OGNI passo, con la schermata senza frase. Ora si aspetta una volta sola
+        // (30 s), poi si spiega cosa fare e si chiede se riprovare; con "No" l'allenamento si ferma.
+        if (micBlockedRecently()) return "microfono occupato (già segnalato da poco)";
+        h.prompt("Microfono", com.mg4.voice.i18n.Tr.t("Controllo il microfono…"));
         String r = Training.micReady();
-        // 1.0.0-beta.13 (log 21-25/11, 3 auto nuove): subito dopo l'installazione il microfono resta occupato per
-        // qualche minuto (fino a 6) e i passi venivano saltati uno dopo l'altro. Ora si aspetta che si liberi.
         long t0 = System.currentTimeMillis();
-        while (r != null && !h.cancelled() && System.currentTimeMillis() - t0 < MIC_WAIT_MS) {
-            long left = (MIC_WAIT_MS - (System.currentTimeMillis() - t0)) / 1000;
-            h.prompt("Microfono", "Il microfono è ancora usato da un'altra app (di solito succede nei primi minuti dopo "
-                    + "l'installazione).\n\nAspetto che si liberi, al massimo " + left + " secondi…");
+        while (r != null && !h.cancelled()) {
+            long waited = System.currentTimeMillis() - t0;
+            if (waited >= MIC_WAIT_MS) {
+                com.mg4.voice.svc.Diag.event("allenamento", "microfono occupato dopo " + waited / 1000 + " s di attesa: " + r);
+                Boolean again = h.ask(com.mg4.voice.i18n.Tr.t("Microfono occupato"), com.mg4.voice.i18n.Tr.t(MIC_BUSY_TEXT)
+                        + "\n\n" + com.mg4.voice.i18n.Tr.t("Vuoi riprovare adesso?"));
+                if (!Boolean.TRUE.equals(again)) {
+                    micBlockedMs = System.currentTimeMillis();
+                    com.mg4.voice.svc.Diag.event("allenamento", "fermato: microfono occupato, l'utente non riprova");
+                    h.abort();
+                    break;
+                }
+                t0 = System.currentTimeMillis();
+                waited = 0;
+            }
+            h.prompt("Microfono", com.mg4.voice.i18n.Tr.t("Il microfono è usato da un altro programma dell'auto. Aspetto che si liberi…")
+                    + " (" + (MIC_WAIT_MS - waited) / 1000 + " s)");
             AssistantService.holdMic(20_000);   // "Ehi MG" resta fermo: altrimenti il microfono lo prende lui
-            try { Thread.sleep(5000); } catch (InterruptedException e) { break; }
+            try { Thread.sleep(3000); } catch (InterruptedException e) { break; }
             r = Training.micReady();
         }
         h.hidePrompt();
@@ -118,8 +133,38 @@ final class Procedures {
         return r == null ? null : r + " · passo saltato: rifallo più tardi dal pulsante Allenamenti";
     }
 
-    /** Attesa massima del microfono libero in un passo della configurazione (ms). */
-    static final long MIC_WAIT_MS = 120_000;
+    /**
+     * 1.0.0-beta.14: quando l'utente ha detto di non riprovare, per 60 s gli altri passi non aspettano di nuovo il
+     * microfono (dopo si ricontrolla: magari nel frattempo si e' liberato).
+     */
+    private volatile long micBlockedMs;
+
+    boolean micBlockedRecently() { return micBlockedMs > 0 && System.currentTimeMillis() - micBlockedMs < 60_000; }
+
+    /** Attesa del microfono libero prima di chiedere all'utente (ms). Beta.13: 120 s a ogni passo. */
+    static final long MIC_WAIT_MS = 30_000;
+
+    static final String MIC_BUSY_TEXT = "Il microfono è tenuto da un altro programma dell'auto (di solito l'assistente "
+            + "originale, nei primi tempi dopo l'installazione di MG4 Voice). Spegni l'auto, aspetta che lo schermo si spenga "
+            + "del tutto, riaccendila e rifai l'allenamento.";
+
+    /**
+     * 1.0.0-beta.14: perche' un allenamento non puo' partire (null = puo' partire). Solo Java puro, provata nella build.
+     * Con la schermata vuota non si capiva niente (issue #1).
+     */
+    static String cannotStart(boolean sttReady, String sttName, int steps) {
+        if (!sttReady) return "riconoscimento offline non pronto (" + sttName + ")";
+        if (steps <= 0) return "nessuna frase da leggere";
+        return null;
+    }
+
+    /** Testo per l'utente, dal motivo di cannotStart. */
+    static String cannotStartText(String why) {
+        if (why != null && why.startsWith("nessuna frase"))
+            return "Non ci sono frasi da leggere in questo allenamento. Riavvia l'app; se succede ancora, scrivilo nel gruppo.";
+        return "Il riconoscimento vocale non è ancora pronto: serve il pacchetto della lingua, che si scarica da internet. "
+                + "Collega l'auto a internet, aspetta qualche minuto e riprova.";
+    }
 
     /** Rumore di fondo: 5 s di silenzio (anche nella configurazione iniziale). */
     GuidedCheck.Step noiseStep() {
@@ -163,7 +208,7 @@ final class Procedures {
 
     List<GuidedCheck.Step> quickTraining() {
         List<GuidedCheck.Step> l = new ArrayList<>();
-        for (String[] q : QUICK) l.add(trainPhrase(q[0], q[1]));
+        for (int k = 0; k < QUICK.length; k++) l.add(trainPhrase(QUICK[k][0], QUICK[k][1], k + 1, QUICK.length));
         return l;
     }
 
@@ -176,9 +221,8 @@ final class Procedures {
      */
     Procedure addestramentoComandi() {
         Procedure p = new Procedure("Addestramento comandi (tutti)", "Leggi tutti i comandi dell'elenco, uno alla volta (circa 10 minuti). Auto ferma; puoi fermarti quando vuoi");
-        for (String phrase : com.mg4.voice.nlu.CommandPhrases.trainingList()) {
-            p.steps.add(trainPhrase(phrase, null));
-        }
+        List<String> list = com.mg4.voice.nlu.CommandPhrases.trainingList();
+        for (int k = 0; k < list.size(); k++) p.steps.add(trainPhrase(list.get(k), null, k + 1, list.size()));
         p.steps.add(new GuidedCheck.Step("Riepilogo", "Cosa ha imparato", (s, h) -> {
             s.detail = Training.summary(ctx);
             return GuidedCheck.Status.OK;
@@ -191,42 +235,55 @@ final class Procedures {
      * se anche la seconda va male, si impara la correzione "come la sento" → "cosa volevi dire".
      * expected = pezzo che deve comparire nella descrizione del comando; null = quello della frase stessa.
      */
-    private GuidedCheck.Step trainPhrase(final String phrase, final String expected) {
+    private GuidedCheck.Step trainPhrase(final String phrase, final String expected, final int idx, final int tot) {
         return new GuidedCheck.Step("Frase: \"" + phrase + "\"", "Leggila: se capisce male la riprovi, poi impara la correzione", (s, h) -> {
-            // 1.0.0-beta.13: se il microfono era occupato poco fa si aspetta che si liberi (prima: "non ho sentito nulla")
-            if (com.mg4.voice.audio.Mic.busyRecently(60_000)) {
-                AssistantService.holdMic(9000);
-                Thread.sleep(400);
-                String busy = micCheck(h);
-                if (busy != null) { s.detail = busy; return GuidedCheck.Status.SKIP; }
+            // 1.0.0-beta.14: una riga per frase con indice ed esito (issue #1)
+            GuidedCheck.Status st = GuidedCheck.Status.FAIL;
+            try {
+                st = trainPhraseRun(s, h, phrase, expected, idx == 1);
+                return st;
+            } finally {
+                com.mg4.voice.svc.Diag.event("allenamento", "frase " + idx + "/" + tot + " \"" + phrase + "\" → " + st);
             }
-            String want = expected != null ? expected : AssistantService.runPhrase(phrase, false, false).what;
-            String lastHeardFree = null;
-            for (int attempt = 1; attempt <= 2; attempt++) {
-                AssistantService.PhraseResult r = listenDry(h, (attempt == 1 ? "Dì:" : "Non ho capito bene. Ripeti:") + "\n\n\"" + phrase + "\"");
-                String free = VoskStt.lastFree == null ? "" : VoskStt.lastFree.trim();
-                com.mg4.voice.svc.TrainingLog.phrase("comando", phrase, want, free, VoskStt.lastGrammar, r == null ? null : r.what,
-                        r != null && r.what != null && want != null && r.what.contains(want), attempt, false);
-                if (r != null && r.what != null && want != null && r.what.contains(want)) {
-                    s.detail = (attempt == 1 ? "capita" : "capita al 2° tentativo") + ": sentito \"" + free + "\""
-                            + (VoskStt.lastGrammar.isEmpty() ? "" : " · guidato \"" + VoskStt.lastGrammar + "\"");
-                    return GuidedCheck.Status.OK;
-                }
-                if (!free.isEmpty()) lastHeardFree = free;
-            }
-            if (lastHeardFree == null) { s.detail = "non ho sentito nulla"; return GuidedCheck.Status.FAIL; }
-            // si impara solo se quello che ha sentito non e' gia' un altro comando valido
-            AssistantService.PhraseResult other = AssistantService.runPhrase(lastHeardFree, false, false);
-            if (other.kind != com.mg4.voice.nlu.VoiceCommand.Kind.UNKNOWN
-                    && other.kind != com.mg4.voice.nlu.VoiceCommand.Kind.SMALLTALK) {
-                s.detail = "confusa con un altro comando: sentito \"" + lastHeardFree + "\" → " + other.what + " (non imparata)";
-                return GuidedCheck.Status.FAIL;
-            }
-            Training.addCorrection(ctx, lastHeardFree, phrase);
-            com.mg4.voice.svc.TrainingLog.markLearned();
-            s.detail = "imparato: \"" + lastHeardFree + "\" = \"" + phrase + "\"";
-            return GuidedCheck.Status.OK;
         });
+    }
+
+    private GuidedCheck.Status trainPhraseRun(GuidedCheck.Step s, GuidedCheck.Host h, String phrase, String expected,
+                                              boolean first) throws Exception {
+        // 1.0.0-beta.13: se il microfono era occupato poco fa si aspetta che si liberi (prima: "non ho sentito nulla");
+        // 1.0.0-beta.14: alla prima frase si controlla sempre (anche il microfono "a zero", che si apre ma non registra)
+        if (first || micBlockedRecently() || com.mg4.voice.audio.Mic.busyRecently(60_000)) {
+            AssistantService.holdMic(9000);
+            Thread.sleep(400);
+            String busy = micCheck(h);
+            if (busy != null) { s.detail = busy; return GuidedCheck.Status.SKIP; }
+        }
+        String want = expected != null ? expected : AssistantService.runPhrase(phrase, false, false).what;
+        String lastHeardFree = null;
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            AssistantService.PhraseResult r = listenDry(h, (attempt == 1 ? "Dì:" : "Non ho capito bene. Ripeti:") + "\n\n\"" + phrase + "\"");
+            String free = VoskStt.lastFree == null ? "" : VoskStt.lastFree.trim();
+            com.mg4.voice.svc.TrainingLog.phrase("comando", phrase, want, free, VoskStt.lastGrammar, r == null ? null : r.what,
+                    r != null && r.what != null && want != null && r.what.contains(want), attempt, false);
+            if (r != null && r.what != null && want != null && r.what.contains(want)) {
+                s.detail = (attempt == 1 ? "capita" : "capita al 2° tentativo") + ": sentito \"" + free + "\""
+                        + (VoskStt.lastGrammar.isEmpty() ? "" : " · guidato \"" + VoskStt.lastGrammar + "\"");
+                return GuidedCheck.Status.OK;
+            }
+            if (!free.isEmpty()) lastHeardFree = free;
+        }
+        if (lastHeardFree == null) { s.detail = "non ho sentito nulla"; return GuidedCheck.Status.FAIL; }
+        // si impara solo se quello che ha sentito non e' gia' un altro comando valido
+        AssistantService.PhraseResult other = AssistantService.runPhrase(lastHeardFree, false, false);
+        if (other.kind != com.mg4.voice.nlu.VoiceCommand.Kind.UNKNOWN
+                && other.kind != com.mg4.voice.nlu.VoiceCommand.Kind.SMALLTALK) {
+            s.detail = "confusa con un altro comando: sentito \"" + lastHeardFree + "\" → " + other.what + " (non imparata)";
+            return GuidedCheck.Status.FAIL;
+        }
+        Training.addCorrection(ctx, lastHeardFree, phrase);
+        com.mg4.voice.svc.TrainingLog.markLearned();
+        s.detail = "imparato: \"" + lastHeardFree + "\" = \"" + phrase + "\"";
+        return GuidedCheck.Status.OK;
     }
 
     /**

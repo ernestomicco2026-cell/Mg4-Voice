@@ -46,6 +46,17 @@ T = [
 ("È già al massimo.", "C'est déjà au maximum.", "Już jest na maksimum."),
 # 1.0.0-beta.11
 ("Dimmi.", "Je vous écoute.", "Słucham."),
+# 1.0.0-beta.14
+("Preparo il riconoscimento vocale…", "Je prépare la reconnaissance vocale…", "Przygotowuję rozpoznawanie mowy…"),
+("Controllo il microfono…", "Je vérifie le micro…", "Sprawdzam mikrofon…"),
+("Microfono occupato", "Micro occupé", "Mikrofon zajęty"),
+("Il microfono è tenuto da un altro programma dell'auto (di solito l'assistente originale, nei primi tempi dopo l'installazione di MG4 Voice). Spegni l'auto, aspetta che lo schermo si spenga del tutto, riaccendila e rifai l'allenamento.",
+ "Le micro est utilisé par un autre programme de la voiture (en général l'assistant d'origine, peu après l'installation de MG4 Voice). Éteins la voiture, attends que l'écran s'éteigne complètement, rallume-la et refais l'entraînement.",
+ "Mikrofon jest zajęty przez inny program samochodu (zwykle oryginalnego asystenta, krótko po instalacji MG4 Voice). Wyłącz samochód, poczekaj, aż ekran całkiem zgaśnie, włącz go ponownie i powtórz trening."),
+("Vuoi riprovare adesso?", "Tu veux réessayer maintenant ?", "Chcesz spróbować teraz?"),
+("Il microfono è usato da un altro programma dell'auto. Aspetto che si liberi…", "Le micro est utilisé par un autre programme de la voiture. J'attends qu'il se libère…", "Mikrofon jest używany przez inny program samochodu. Czekam, aż się zwolni…"),
+("Non ci sono frasi da leggere in questo allenamento. Riavvia l'app; se succede ancora, scrivilo nel gruppo.", "Il n'y a aucune phrase à lire dans cet entraînement. Redémarre l'appli ; si ça recommence, écris-le dans le groupe.", "W tym treningu nie ma zdań do przeczytania. Uruchom aplikację ponownie; jeśli to się powtórzy, napisz o tym w grupie."),
+("Il riconoscimento vocale non è ancora pronto: serve il pacchetto della lingua, che si scarica da internet. Collega l'auto a internet, aspetta qualche minuto e riprova.", "La reconnaissance vocale n'est pas encore prête : il faut le pack de langue, qui se télécharge sur internet. Connecte la voiture à internet, attends quelques minutes et réessaie.", "Rozpoznawanie mowy nie jest jeszcze gotowe: potrzebny jest pakiet języka, który pobiera się z internetu. Podłącz samochód do internetu, poczekaj kilka minut i spróbuj ponownie."),
 # 1.0.0-beta.13
 ("Vuoi alzare o abbassare il volume?", "Vous voulez monter ou baisser le volume ?", "Chcesz zgłośnić czy ściszyć?"),
 ("La modalità di guida si cambia dal menu dell'auto: io non posso farlo.", "Le mode de conduite se change dans le menu de la voiture : je ne peux pas le faire.", "Tryb jazdy zmienia się w menu samochodu: ja nie mogę tego zrobić."),

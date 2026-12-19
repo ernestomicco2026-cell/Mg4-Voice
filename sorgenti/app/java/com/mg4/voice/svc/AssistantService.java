@@ -115,6 +115,11 @@ public final class AssistantService extends Service implements OverlayController
         if (s.stt instanceof VoskStt) return ((VoskStt) s.stt).isLoaded();
         return s.stt.isAvailable();
     }
+    /** 1.0.0-beta.14: gli allenamenti servono il riconoscimento offline (Vosk) caricato, non quello di sistema. */
+    public static boolean trainingReady() {
+        AssistantService s = instance;
+        return s != null && s.stt instanceof VoskStt && ((VoskStt) s.stt).isLoaded();
+    }
     public static String sttName() { AssistantService s = instance; return s != null && s.stt != null ? s.stt.name() : "-"; }
     public static boolean focusOwned() { AssistantService s = instance; return s != null && s.focus != null && s.focus.isOwning(); }
     public static boolean focusConnected() { AssistantService s = instance; return s != null && s.focus != null && s.focus.isConnected(); }
@@ -155,8 +160,30 @@ public final class AssistantService extends Service implements OverlayController
     private String wakeBlock = "";
     /** 1.0.0-beta.11: quando la sfera e' stata aperta subito dopo "Ehi MG" (prima di onWake). */
     private volatile long earlyShowMs;
+    /** 1.0.0-beta.14: dopo la sfera aperta da "Ehi MG", per quanto l'ascolto della parola non va fermato (ms). */
+    static final long WAKE_FINISH_MS = 6000;
+    /** 1.0.0-beta.14: nei primi ms dopo Ducker.begin la sessione si sta ancora aprendo: il volume non si rialza. */
+    static final long OPEN_GRACE_MS = 5000;
     /** 1.0.0-beta.10: Android Auto / CarPlay attivo e in pausa per lui ("Android Auto", "CarPlay"), altrimenti null. */
     private volatile String projectionPaused;
+
+    /**
+     * 1.0.0-beta.14: cosa sta suonando, per il log del volume (issue #1: "a volte la musica non si abbassa").
+     * Android Auto / CarPlay se attivi, altrimenti l'ultima sorgente dell'app Media dell'auto; in piu' se Android
+     * vede musica in riproduzione (la radio FM puo' non risultare: passa dall'amplificatore dell'auto).
+     */
+    private String playingSource() {
+        try {
+            String p = projection();
+            String m = Diag.get("media.attiva");
+            String s = p != null ? p + (m != null ? " (Media: " + m + ")" : "") : m != null ? m : "non nota";
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am != null) s += am.isMusicActive() ? " · Android: musica in riproduzione" : " · Android: nessuna musica";
+            return s;
+        } catch (Throwable e) {
+            return "non nota";
+        }
+    }
 
     /** "Android Auto" / "CarPlay" se c'e' una sessione attiva (stato di Allgo letto ogni secondo da MediaClient), altrimenti null. */
     private String projection() {
@@ -227,11 +254,22 @@ public final class AssistantService extends Service implements OverlayController
             };
             if (want && kws && !kwsWake.isRunning()) kwsWake.start(AssistantService.this, ((VoskStt) stt).model(), onWake);
             else if (want && !kws && !wake.isRunning()) wake.start(((VoskStt) stt).model(), onWake);
-            else if (!want) { if (wake.isRunning()) wake.stop(); if (kwsWake.isRunning()) kwsWake.stop(); }
+            // 1.0.0-beta.14 (log 18/11-01/12: 43 "Ehi MG" su 111 senza ascolto del comando): dalla beta.11 la sfera si
+            // apre appena la parola e' riconosciuta, ma l'ascolto parte solo 1,4-1,7 s dopo, a fine registrazione della
+            // coda. In mezzo questo controllo vedeva "assistente aperto" e fermava l'ascolto: niente comando, la sfera
+            // restava vuota per 6 s. Ora, finche' l'avvio e' in corso, l'ascolto non si tocca.
+            long early = earlyShowMs;
+            boolean wakeFinishing = early > 0 && !sessionOpen && System.currentTimeMillis() - early < WAKE_FINISH_MS
+                    && ("assistente aperto".equals(block) || "assistente in apertura".equals(block));
+            if (!want && !wakeFinishing) { if (wake.isRunning()) wake.stop(); if (kwsWake.isRunning()) kwsWake.stop(); }
             // 1.0.0-beta.4: il volume torna su anche se la scheda si e' chiusa da sola o qualcosa e' andato storto
             if (com.mg4.voice.audio.Ducker.isActive()) {
                 boolean idle = !sessionOpen || overlay == null || !overlay.isShowing();
-                if ((idle && !(tts != null && tts.isSpeaking())) || "telefonata".equals(block)
+                // 1.0.0-beta.14 (log 18/11-01/12: 31 volte su 163): la sessione si apre in due tempi (Ducker.begin, poi
+                // sessionOpen e sfera sul thread principale); se il controllo cadeva in mezzo, il volume tornava su
+                // subito ("scheda chiusa, dopo 0 s") e la musica restava alta per tutto l'ascolto
+                boolean opening = com.mg4.voice.audio.Ducker.activeForMs() < OPEN_GRACE_MS;
+                if ((idle && !opening && !(tts != null && tts.isSpeaking())) || "telefonata".equals(block)
                         || com.mg4.voice.audio.Ducker.activeForMs() > com.mg4.voice.audio.Ducker.MAX_MS) {
                     com.mg4.voice.audio.Ducker.end(AssistantService.this, "telefonata".equals(block) ? "telefonata"
                             : idle ? "scheda chiusa" : "tempo massimo");
@@ -570,7 +608,7 @@ public final class AssistantService extends Service implements OverlayController
         earlyShowMs = 0;
         wake.stop();   // libera il microfono per l'ascolto del comando
         kwsWake.stop();
-        com.mg4.voice.audio.Ducker.begin(this, prefs.duckVolume());   // 1.0.0-beta.4: radio e musica piu' basse
+        com.mg4.voice.audio.Ducker.begin(this, prefs.duckVolume(), playingSource());   // 1.0.0-beta.4: radio e musica piu' basse
         main.post(() -> {
             sessionOpen = true;
             conversing = conv && Training.conversation && !dryRunNext;

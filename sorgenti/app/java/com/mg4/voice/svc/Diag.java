@@ -114,6 +114,9 @@ public final class Diag {
         if (!v.equals(old)) event("valore", key + " = " + v);
     }
 
+    /** 1.0.0-beta.14: ultimo valore registrato con put/putQuiet, null se non c'e'. */
+    public static synchronized String get(String key) { return VALUES.get(key); }
+
     /** Come put, ma senza registrare un evento (valori che cambiano di continuo). */
     public static void putQuiet(String key, Object value) {
         synchronized (Diag.class) { VALUES.put(key, Privacy.clean(String.valueOf(value))); }

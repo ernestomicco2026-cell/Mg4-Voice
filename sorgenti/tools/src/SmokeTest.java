@@ -142,6 +142,22 @@ public class SmokeTest {
         check(com.mg4.voice.audio.ListenTiming.END_SILENCE_MS == 1200 && com.mg4.voice.audio.ListenTiming.END_SILENCE_NUMBER_MS == 2500,
                 "tempi di fine frase");
         check(!com.mg4.voice.audio.Mic.busyRecently(60_000), "microfono: occupato senza motivo");
+        // ---- 1.0.0-beta.14
+        check(com.mg4.voice.svc.VrCall.isNoStation("com.saicmotor.voiceservice.action.get.radio.is.saved",
+                new NullPointerException("Attempt to invoke virtual method 'boolean com.saicmotor.sdk.radio.bean.RadioBean.isCollection()' on a null object reference")),
+                "radio senza stazione: NPE non riconosciuta");
+        check(!com.mg4.voice.svc.VrCall.isNoStation("com.saicmotor.voiceservice.action.get.radio.is.playing", new NullPointerException("RadioBean")),
+                "radio: NPE di un'altra lettura scambiata per 'nessuna stazione'");
+        check(!com.mg4.voice.svc.VrCall.isNoStation("x.get.radio.is.saved", new IllegalStateException("RadioBean")),
+                "radio: eccezione diversa da NPE scambiata per 'nessuna stazione'");
+        check(com.mg4.voice.ui.ProceduresProbe.cannotStart(false, "SpeechRecognizer di sistema", 70) != null, "allenamento senza Vosk: deve fermarsi");
+        check(com.mg4.voice.ui.ProceduresProbe.cannotStart(true, "Vosk", 0) != null, "allenamento senza frasi: deve fermarsi");
+        check(com.mg4.voice.ui.ProceduresProbe.cannotStart(true, "Vosk", 70) == null, "allenamento pronto: deve partire");
+        check(com.mg4.voice.ui.ProceduresProbe.text("nessuna frase da leggere").startsWith("Non ci sono frasi"), "testo senza frasi");
+        check(com.mg4.voice.ui.ProceduresProbe.MIC_WAIT_MS == 30_000, "attesa microfono 30 s");
+        check(com.mg4.voice.nlu.CommandPhrases.trainingList().size() >= 50, "elenco 'Tutti i comandi' troppo corto: "
+                + com.mg4.voice.nlu.CommandPhrases.trainingList().size());
+        System.out.println("    beta.14: 9 prove (radio senza stazione, allenamento che non parte, elenco dei comandi)");
         System.out.println("    beta.13: " + (acts.length + notActs.length + qs.length * 2 + 5) + " prove su frasi e tempi");
         System.out.println("    beta.10: privacy " + (priv.length + same.length) + " righe, volume " + vol.length + " casi, scritte tradotte " + done
                 + (fails == 0 ? ", nessun errore" : ", errori: " + fails));

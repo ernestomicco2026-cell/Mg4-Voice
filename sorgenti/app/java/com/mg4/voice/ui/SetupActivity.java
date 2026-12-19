@@ -443,9 +443,22 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
             cancel = false;
             exec.execute(() -> {
                 ensureService();
-                GuidedCheck.waitForQuiet(AssistantService::sttReady, 20000);
-                if (beginLog || !TrainingLog.active()) TrainingLog.begin(only == null ? "Configurazione iniziale" : getString(titleRes));
+                // 1.0.0-beta.14 (issue #1: "la schermata resta senza frase"): mentre si prepara il riconoscimento la
+                // schermata lo dice; se non e' pronto, o non ci sono frasi, si spiega perche' e non si parte
+                prompt(null, com.mg4.voice.i18n.Tr.t("Preparo il riconoscimento vocale…"));
+                GuidedCheck.waitForQuiet(AssistantService::trainingReady, 20000);
                 List<GuidedCheck.Step> l = steps.get();
+                String stop = Procedures.cannotStart(AssistantService.trainingReady(), AssistantService.sttName(), l.size());
+                if (stop != null) {
+                    Diag.event("allenamento", "\"" + getString(titleRes) + "\" non parte: " + stop);
+                    running = false;
+                    main.post(() -> {
+                        if (promptView != null) promptView.setText(com.mg4.voice.i18n.Tr.t(Procedures.cannotStartText(stop)));
+                        go.setVisibility(View.VISIBLE);
+                    });
+                    return;
+                }
+                if (beginLog || !TrainingLog.active()) TrainingLog.begin(only == null ? "Configurazione iniziale" : getString(titleRes));
                 for (int i = 0; i < l.size() && !cancel; i++) {
                     final int n = i + 1, tot = l.size();
                     GuidedCheck.Step st = l.get(i);
@@ -461,6 +474,8 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
                 for (GuidedCheck.Step st : l) if (st.status == GuidedCheck.Status.OK) okN++;
                 GuidedCheck.Step lastStep = l.isEmpty() ? null : l.get(l.size() - 1);
                 lastSummary = "essential".equals(only) && lastStep != null ? lastStep.detail : okN + " / " + l.size() + " ✓";
+                // 1.0.0-beta.14: fermato per il microfono occupato: alla fine resta scritto cosa fare
+                if (procs().micBlockedRecently()) lastSummary = com.mg4.voice.i18n.Tr.t(Procedures.MIC_BUSY_TEXT);
                 running = false;
                 main.post(() -> show(next));
             });
@@ -490,6 +505,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
 
     @Override public Context ctx() { return this; }
     @Override public boolean cancelled() { return cancel; }
+    @Override public void abort() { cancel = true; }
 
     @Override
     public void prompt(String title, String text) {

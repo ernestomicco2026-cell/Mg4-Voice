@@ -46,7 +46,13 @@ public final class Ducker {
     public static long activeForMs() { return active ? System.currentTimeMillis() - sinceMs : 0; }
 
     /** Inizio conversazione. lowerVolume = usa anche la riserva sul volume media. */
-    public static synchronized void begin(Context c, boolean lowerVolume) {
+    public static synchronized void begin(Context c, boolean lowerVolume) { begin(c, lowerVolume, null); }
+
+    /**
+     * 1.0.0-beta.14: source = cosa sta suonando ("radio", "Android Auto", "Bluetooth"...), solo per il log.
+     * Nel log ogni volta: sorgente, metodo (servizio usato) ed esito; lo stesso riassunto va nel valore audio.abbassa.
+     */
+    public static synchronized void begin(Context c, boolean lowerVolume, String source) {
         if (active) return;
         appCtx = c.getApplicationContext();
         AudioManager am = (AudioManager) c.getApplicationContext().getSystemService(Context.AUDIO_SERVICE);
@@ -69,9 +75,49 @@ public final class Ducker {
             focusRes = "errore " + e;
         }
         String volRes = "riserva spenta";
-        if (lowerVolume) volRes = lower(c, am);
-        Diag.event("audio", "abbasso radio e musica · focus " + focusRes + " · " + volRes);
+        String src = source == null || source.isEmpty() ? "non nota" : source;
+        if (lowerVolume) {
+            com.mg4.voice.car.CarAudio ca = null;
+            try { ca = com.mg4.voice.car.CarAudio.get(c); } catch (Throwable ignored) {}
+            if (ca != null && !ca.ready()) {
+                // 1.0.0-beta.14: subito dopo l'accensione il servizio del volume dell'auto non e' ancora collegato e il
+                // volume di Android non abbassa niente sull'MG4: si aspetta il servizio (al massimo 2,5 s) in disparte
+                volRes = "servizio del volume dell'auto non ancora pronto: aspetto";
+                lowerLater(c, am, src, focusRes);
+            } else {
+                volRes = lower(c, am);
+            }
+        }
+        report(src, focusRes, volRes, "");
     }
+
+    /** Riga del log e valore audio.abbassa: sorgente, metodo, esito. */
+    private static void report(String src, String focusRes, String volRes, String when) {
+        String line = "sorgente " + src + " · focus " + focusRes + " · " + volRes;
+        Diag.event("audio", "abbasso radio e musica" + when + " · " + line);
+        Diag.putQuiet("audio.abbassa", line);
+    }
+
+    /** Attesa del servizio del volume dell'auto, poi abbassa (se la conversazione e' ancora aperta). */
+    private static void lowerLater(final Context c, final AudioManager am, final String src, final String focusRes) {
+        final long mySince = sinceMs;
+        Thread t = new Thread(() -> {
+            long t0 = System.currentTimeMillis();
+            try {
+                com.mg4.voice.car.CarAudio ca = com.mg4.voice.car.CarAudio.get(c);
+                while (!ca.ready() && System.currentTimeMillis() - t0 < LATE_WAIT_MS) Thread.sleep(100);
+            } catch (Throwable ignored) {}
+            synchronized (Ducker.class) {
+                if (!active || sinceMs != mySince || savedVol >= 0) return;   // conversazione gia' finita o nuova
+                report(src, focusRes, lower(c, am), " (dopo " + (System.currentTimeMillis() - t0) + " ms)");
+            }
+        }, "ducker-late");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** Attesa massima del servizio del volume dell'auto all'inizio di una conversazione (ms). */
+    static final long LATE_WAIT_MS = 2500;
 
     /**
      * 1.0.0-beta.7 (log 30-31/10: "volume media 15 → 15", cioe' il volume di Android non cambia nulla sull'MG4):
@@ -90,16 +136,15 @@ public final class Ducker {
                 if (g < 0) g = com.mg4.voice.car.CarAudio.GROUP_DEFAULT;
                 int v = ca.volume(g), mn = ca.min(g), mx = ca.max(g);
                 int target = carTarget(v, mn);
-                String grp = "gruppo " + g + " (uso media), voce " + ga + (g == ga ? " (stesso gruppo: si abbassa anche la voce)" : "")
-                        + ", servizio " + ca.source();
+                String grp = "gruppo " + g + " (uso media), voce " + ga + (g == ga ? " (stesso gruppo: si abbassa anche la voce)" : "");
                 logGroups(ca);
                 if (v > target) {
                     ca.setVolume(g, target);
                     int now = ca.volume(g);
                     savedVol = v; setVol = now; carGroup = g;
-                    return "volume auto " + v + " → " + now + " (max " + mx + ", " + grp + ")";
+                    return "metodo " + ca.source() + " · volume auto " + v + " → " + now + " (max " + mx + ", " + grp + ")";
                 }
-                return "volume auto al minimo, non si abbassa (" + v + "/" + mx + ", " + grp + ")";
+                return "metodo " + ca.source() + " · volume auto al minimo, non si abbassa (" + v + "/" + mx + ", " + grp + ")";
             }
             why.append("servizio audio dell'auto non pronto; ");
         } catch (Throwable e) {
@@ -112,7 +157,7 @@ public final class Ducker {
                 am.setStreamVolume(STREAM, target, 0);
                 savedVol = v;
                 setVol = am.getStreamVolume(STREAM);
-                return why + "volume media Android " + v + " → " + setVol + " (max " + max + ")";
+                return why + "metodo volume media Android (sull'MG4 di solito non cambia niente) · volume " + v + " → " + setVol + " (max " + max + ")";
             }
             return why + "volume media Android gia' basso (" + v + "/" + max + ")";
         } catch (Throwable e) {

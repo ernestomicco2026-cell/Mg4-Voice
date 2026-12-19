@@ -41,6 +41,8 @@ final class GuidedCheck {
         void prompt(String title, String text);
         void hidePrompt();
         boolean cancelled();
+        /** 1.0.0-beta.14: ferma tutta la procedura (es. microfono tenuto da un altro programma dell'auto). */
+        void abort();
     }
 
     static final class Step {
