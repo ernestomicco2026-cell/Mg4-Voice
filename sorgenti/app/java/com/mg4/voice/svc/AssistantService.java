@@ -271,7 +271,8 @@ public final class AssistantService extends Service implements OverlayController
             int keycode = i.getIntExtra("android.intent.extra.hardkey.keycode", -1);
             boolean down = i.getBooleanExtra("android.intent.extra.hardkey.down", false);
             boolean longp = i.getBooleanExtra("android.intent.extra.hardkey.longpress", false);
-            Diag.event("tasto", "keycode=" + keycode + " down=" + down + " longpress=" + longp
+            // 1.0.0-beta.13: niente righe per i tasti del volume (24, 25, 164): erano il 3% del log, senza utilità
+            if (keycode != 24 && keycode != 25 && keycode != 164) Diag.event("tasto", "keycode=" + keycode + " down=" + down + " longpress=" + longp
                     + (keycode == VOICE_KEYCODE ? " (tasto vocale)" : ""));
             if (keycode != VOICE_KEYCODE) return;
             if (!down) lastVoiceKeyMs = System.currentTimeMillis();
@@ -1035,7 +1036,7 @@ public final class AssistantService extends Service implements OverlayController
         // capita grazie alla memoria della conversazione ("adesso puoi chiudere"): vale il libero
         if (convCtx.fresh() && nlu.parse(free).kind == VoiceCommand.Kind.UNKNOWN) {
             com.mg4.voice.nlu.Nlu.Context probe = new com.mg4.voice.nlu.Nlu.Context();
-            probe.target = convCtx.target; probe.pendingOp = convCtx.pendingOp; probe.ms = convCtx.ms;
+            probe.target = convCtx.target; probe.pendingOp = convCtx.pendingOp; probe.ms = convCtx.ms; probe.fromQuestion = convCtx.fromQuestion;
             VoiceCommand c = nlu.parse(free, probe);
             if (c.kind != VoiceCommand.Kind.UNKNOWN) return free;
         }
@@ -1096,6 +1097,13 @@ public final class AssistantService extends Service implements OverlayController
             String tg = com.mg4.voice.nlu.Nlu.contextOf(cmd);
             if (tg != null) { convCtx.target = tg; convCtx.ms = System.currentTimeMillis(); }
             convCtx.pendingOp = null;
+            convCtx.fromQuestion = false;
+        }
+        // 1.0.0-beta.13: "Vuoi aprire o chiudere il finestrino?" → la risposta "apri" va al finestrino
+        else if (question && com.mg4.voice.nlu.Nlu.questionTarget != null) {
+            convCtx.target = com.mg4.voice.nlu.Nlu.questionTarget;
+            convCtx.fromQuestion = true;
+            convCtx.ms = System.currentTimeMillis();
         }
         String concept = com.mg4.voice.nlu.Nlu.lastConcept;
         Diag.event("nlu", "\"" + (cmd.kind == VoiceCommand.Kind.UNKNOWN ? Privacy.utterance(text) : text) + "\" → " + describe(cmd)

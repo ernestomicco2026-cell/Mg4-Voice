@@ -152,6 +152,8 @@ public final class LangRules {
         // clima: temperatura
         fr("\\b(\\d{2})( degrés| degré)( et demi)?\\b", "metti $1 gradi");
         fr("^(mets|règle|régle|passe|monte|baisse) (la température |le chauffage |la clim )?(à |a |sur )?(\\d{2})$", "metti $4 gradi");
+        // 1.0.0-beta.13 (log del 25/11): "la clim sur 23", senza verbo
+        fr("^(la |le )?(clim|climatisation|température|temperature|chauffage) (à |a |sur )(\\d{2})( degrés| degres)?$", "metti $4 gradi");
         fr("\\btempérature (au )?(max|maximum)\\b|chauffage (à fond|au max)", "temperatura al massimo");
         fr("\\btempérature (au )?(min|minimum)\\b|clim (à fond|au max)", "temperatura al minimo");
         fr("^(quelle (est la )?température|il fait combien|quelle température fait il|combien de degrés)", "che temperatura c'è");

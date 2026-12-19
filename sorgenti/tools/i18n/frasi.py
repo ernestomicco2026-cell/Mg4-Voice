@@ -46,6 +46,9 @@ T = [
 ("È già al massimo.", "C'est déjà au maximum.", "Już jest na maksimum."),
 # 1.0.0-beta.11
 ("Dimmi.", "Je vous écoute.", "Słucham."),
+# 1.0.0-beta.13
+("Vuoi alzare o abbassare il volume?", "Vous voulez monter ou baisser le volume ?", "Chcesz zgłośnić czy ściszyć?"),
+("La modalità di guida si cambia dal menu dell'auto: io non posso farlo.", "Le mode de conduite se change dans le menu de la voiture : je ne peux pas le faire.", "Tryb jazdy zmienia się w menu samochodu: ja nie mogę tego zrobić."),
 # 1.0.0-beta.12
 ("Pausa con Android Auto", "Pause avec Android Auto", "Przerwa przy Android Auto"),
 ("Con Android Auto attivo, «Ehi MG» si ferma e il tasto al volante apre il suo assistente.", "Quand Android Auto est actif, « Hé MG » s'arrête et le bouton du volant ouvre son assistant.", "Gdy działa Android Auto, „Hej MG” się wyłącza, a przycisk na kierownicy otwiera jego asystenta."),

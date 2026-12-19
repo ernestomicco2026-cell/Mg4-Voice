@@ -33,6 +33,14 @@ public final class Mic {
     /** Sorgente che ha funzionato l'ultima volta (si riprova prima quella). */
     private static volatile int lastGood = MediaRecorder.AudioSource.MIC;
     private static volatile long lastWhoMs;
+    /** 1.0.0-beta.13: ultima volta (ms) in cui nessuna sorgente si e' aperta; 0 = mai, o di nuovo libero dopo. */
+    private static volatile long busySinceMs;
+
+    /** true se l'ultima apertura del microfono e' fallita (qualcun altro lo tiene) da meno di maxAgeMs. */
+    public static boolean busyRecently(long maxAgeMs) {
+        long t = busySinceMs;
+        return t > 0 && System.currentTimeMillis() - t < maxAgeMs;
+    }
 
     public static void init(Context c) { app = c.getApplicationContext(); }
 
@@ -74,6 +82,7 @@ public final class Mic {
                         Diag.event(who, "microfono aperto con " + name(s) + (fails.length() > 0 ? " (prima: " + fails + ")" : ""));
                     }
                     lastGood = s;
+                    busySinceMs = 0;
                     BusyListener bl = busyListener;
                     if (bl != null) try { bl.onFree(who); } catch (Throwable ignored) {}
                     return r;
@@ -85,6 +94,7 @@ public final class Mic {
                 if (r != null) try { r.release(); } catch (Throwable ignored) {}
             }
         }
+        busySinceMs = System.currentTimeMillis();
         if (!quietLog) logWho(who);
         BusyListener bl = busyListener;
         if (bl != null) try { bl.onBusy(who, holders()); } catch (Throwable ignored) {}
@@ -113,7 +123,8 @@ public final class Mic {
                 String pkg = (String) call(o, "getClientPackageName");
                 Object uid = call(o, "getClientUid");
                 Object src = call(o, "getClientAudioSource");
-                if (pkg == null && uid instanceof Integer) {
+                if (pkg != null && pkg.isEmpty()) pkg = null;   // Android 9 senza permesso: "" e uid -1
+                if (pkg == null && uid instanceof Integer && (Integer) uid >= 0) {
                     String[] p = c.getPackageManager().getPackagesForUid((Integer) uid);
                     if (p != null && p.length > 0) pkg = p[0];
                 }

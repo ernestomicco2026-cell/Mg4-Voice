@@ -162,6 +162,9 @@ public final class VoskStt implements SttEngine {
             String lastPartial = "";
             boolean speechStarted = false;
             String finalText = null;
+            // 1.0.0-beta.13: per misurare dove va il tempo (log 18-26/11: registrazione di circa 6 s per un comando breve)
+            long speechAt = 0;
+            String endWhy = "frase già completa";
 
             // comando detto di fila dopo "Ehi MG": prima l'audio gia' sentito, poi si continua col microfono
             if (pre != null && pre.length > 0) {
@@ -186,6 +189,7 @@ public final class VoskStt implements SttEngine {
                 }
                 if (finalText == null && !p.isEmpty()) {
                     speechStarted = true;
+                    speechAt = start;
                     lastPartial = p;
                     final String pp = p;
                     post(() -> { if (l != null) { l.onBeginningOfSpeech(); l.onPartial(pp); } });
@@ -195,6 +199,7 @@ public final class VoskStt implements SttEngine {
                 if (finalText != null) {
                     // la frase detta di fila puo' continuare: si ascolta ancora, a meno che non sia gia' un comando completo
                     speechStarted = true;
+                    speechAt = start;
                     lastPartial = "";
                     if (!isComplete(finalText) || ListenTiming.startsLong(finalText)) finalText = null;
                 }
@@ -249,6 +254,7 @@ public final class VoskStt implements SttEngine {
                         if (!p.isEmpty()) {
                             if (!speechStarted) {
                                 speechStarted = true;
+                                speechAt = now;
                                 post(() -> { if (l != null) l.onBeginningOfSpeech(); });
                             }
                             final String shown = join(heardSoFar, p);
@@ -256,8 +262,8 @@ public final class VoskStt implements SttEngine {
                         }
                     }
                 }
-                if (stopRequested) break;
-                if (!speechStarted && now - start > noSpeechMs) break;
+                if (stopRequested) { endWhy = "fermato"; break; }
+                if (!speechStarted && now - start > noSpeechMs) { endWhy = "nessuno ha parlato"; break; }
                 String sofar = join(heardSoFar, lastPartial);
                 if (!longMode && ListenTiming.startsLong(sofar)) {
                     longMode = true;
@@ -275,20 +281,26 @@ public final class VoskStt implements SttEngine {
                 long endSilence = complete ? ListenTiming.END_SILENCE_COMPLETE_MS
                         : number ? ListenTiming.END_SILENCE_NUMBER_MS : ListenTiming.END_SILENCE_MS;
                 long endQuiet = complete ? ListenTiming.END_QUIET_COMPLETE_MS : endSilence;
-                if (speechStarted && now - lastChange > endSilence) break;
+                String kind = complete ? "comando completo" : number ? "numero" : "frase";
+                if (speechStarted && now - lastChange > endSilence) { endWhy = kind + ", testo fermo da " + endSilence + " ms"; break; }
                 if (quiet > 0 && speechStarted) {
-                    if (chunkPeak < quiet) { if (quietSince == 0) quietSince = now; else if (now - quietSince > endQuiet) break; }
+                    if (chunkPeak < quiet) {
+                        if (quietSince == 0) quietSince = now;
+                        else if (now - quietSince > endQuiet) { endWhy = kind + ", silenzio da " + endQuiet + " ms"; break; }
+                    }
                     else quietSince = 0;
                 }
                 if (now - start > (longMode ? ListenTiming.MAX_UTTERANCE_LONG_MS : ListenTiming.MAX_UTTERANCE_MS)) {
                     com.mg4.voice.svc.Diag.event("stt", "tempo massimo della frase raggiunto");
+                    endWhy = "tempo massimo";
                     break;
                 }
             }
 
             com.mg4.voice.svc.Diag.event("stt", "audio: picco grezzo " + rawPeak + ", guadagno finale "
                     + String.format(java.util.Locale.ROOT, "%.1f", agc.gain()) + "x, durata "
-                    + (System.currentTimeMillis() - start) + " ms");
+                    + (System.currentTimeMillis() - start) + " ms"
+                    + (speechAt > 0 ? ", voce dopo " + (speechAt - start) + " ms" : "") + ", fine: " + (cancelRequested ? "annullato" : endWhy));
             if (cancelRequested) return;
             if (finalText == null) finalText = join(heardSoFar, field(rz.getFinalResult(), "text"));
             if (rg != null) { String g = field(rg.getFinalResult(), "text"); if (!g.isEmpty()) gText = join(gText, g); }

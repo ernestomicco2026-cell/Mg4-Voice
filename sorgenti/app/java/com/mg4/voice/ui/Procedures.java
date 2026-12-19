@@ -101,9 +101,25 @@ final class Procedures {
     private String micCheck(GuidedCheck.Host h) {
         h.prompt("Microfono", "Controllo il microfono…");
         String r = Training.micReady();
+        // 1.0.0-beta.13 (log 21-25/11, 3 auto nuove): subito dopo l'installazione il microfono resta occupato per
+        // qualche minuto (fino a 6) e i passi venivano saltati uno dopo l'altro. Ora si aspetta che si liberi.
+        long t0 = System.currentTimeMillis();
+        while (r != null && !h.cancelled() && System.currentTimeMillis() - t0 < MIC_WAIT_MS) {
+            long left = (MIC_WAIT_MS - (System.currentTimeMillis() - t0)) / 1000;
+            h.prompt("Microfono", "Il microfono è ancora usato da un'altra app (di solito succede nei primi minuti dopo "
+                    + "l'installazione).\n\nAspetto che si liberi, al massimo " + left + " secondi…");
+            AssistantService.holdMic(20_000);   // "Ehi MG" resta fermo: altrimenti il microfono lo prende lui
+            try { Thread.sleep(5000); } catch (InterruptedException e) { break; }
+            r = Training.micReady();
+        }
         h.hidePrompt();
+        if (r == null && System.currentTimeMillis() - t0 > 1000)
+            com.mg4.voice.svc.Diag.event("configurazione", "microfono libero dopo " + (System.currentTimeMillis() - t0) / 1000 + " s di attesa");
         return r == null ? null : r + " · passo saltato: rifallo più tardi dal pulsante Allenamenti";
     }
+
+    /** Attesa massima del microfono libero in un passo della configurazione (ms). */
+    static final long MIC_WAIT_MS = 120_000;
 
     /** Rumore di fondo: 5 s di silenzio (anche nella configurazione iniziale). */
     GuidedCheck.Step noiseStep() {
@@ -177,6 +193,13 @@ final class Procedures {
      */
     private GuidedCheck.Step trainPhrase(final String phrase, final String expected) {
         return new GuidedCheck.Step("Frase: \"" + phrase + "\"", "Leggila: se capisce male la riprovi, poi impara la correzione", (s, h) -> {
+            // 1.0.0-beta.13: se il microfono era occupato poco fa si aspetta che si liberi (prima: "non ho sentito nulla")
+            if (com.mg4.voice.audio.Mic.busyRecently(60_000)) {
+                AssistantService.holdMic(9000);
+                Thread.sleep(400);
+                String busy = micCheck(h);
+                if (busy != null) { s.detail = busy; return GuidedCheck.Status.SKIP; }
+            }
             String want = expected != null ? expected : AssistantService.runPhrase(phrase, false, false).what;
             String lastHeardFree = null;
             for (int attempt = 1; attempt <= 2; attempt++) {

@@ -403,12 +403,26 @@ public final class WakeWord {
     static synchronized void publishStats(String method) {
         StringBuilder sb = new StringBuilder();
         for (java.util.Map.Entry<String, Integer> e : STATS.entrySet()) sb.append(sb.length() > 0 ? ", " : "").append(e.getKey()).append(' ').append(e.getValue());
-        Diag.put("wake.taratura", "metodo " + method + " · confidenza " + f2(Training.wakeConf) + " · verifica " + f2(verifyThreshold())
+        String v = "metodo " + method + " · confidenza " + f2(Training.wakeConf) + " · verifica " + f2(verifyThreshold())
                 + " · pausa max " + String.format(Locale.ROOT, "%.1f", MAX_GAP) + " s · attivazioni " + hits
                 + " · frasi unite " + joinedAll + " (accettate " + joinedOk + ") · verificate su \"emmegi\" " + mgOnlyOk
                 + " · \"emmegi\" da solo " + (singleWord ? "accettati " + singleOk + ", scartati " + singleNo : "spento")
-                + " · scarti " + (sb.length() == 0 ? "0" : sb.toString()));
+                + " · scarti " + (sb.length() == 0 ? "0" : sb.toString());
+        // 1.0.0-beta.13: la riga si ripeteva a ogni scarto ed era il 20% del log (log 18-26/11). Ora va nel log solo
+        // quando cambiano le attivazioni o ogni 10 minuti; il valore aggiornato resta comunque tra i VALORI ATTUALI.
+        long now = System.currentTimeMillis();
+        if (hits != statsHitsLogged || now - statsLoggedMs >= STATS_EVERY_MS) {
+            statsHitsLogged = hits;
+            statsLoggedMs = now;
+            Diag.put("wake.taratura", v);
+        } else {
+            Diag.putQuiet("wake.taratura", v);
+        }
     }
+
+    static final long STATS_EVERY_MS = 10 * 60_000L;
+    private static int statsHitsLogged = -1;
+    private static long statsLoggedMs;
 
     /** Riascolta un pezzo di audio con il riconoscimento completo (vocabolario intero). */
     private static String freeText(Model model, short[] ring, long a, long b) {

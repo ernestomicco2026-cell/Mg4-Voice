@@ -157,18 +157,33 @@ public final class Nlu {
     public static final class Context {
         public String target;        // es. "finestrino del passeggero"
         public String pendingOp;     // es. "close"
+        /** 1.0.0-beta.13: target viene da una domanda appena fatta ("Vuoi aprire o chiudere il finestrino?"). */
+        public boolean fromQuestion;
         public long ms;
         public boolean fresh() { return System.currentTimeMillis() - ms < 60_000; }
-        public void clear() { target = null; pendingOp = null; }
+        public void clear() { target = null; pendingOp = null; fromQuestion = false; }
     }
 
     /** Ultima domanda fatta per un'azione senza oggetto (per non contarla come "non capito"). */
     public static volatile boolean lastWasQuestion;
+    /**
+     * 1.0.0-beta.13: la cosa su cui si e' appena fatta una domanda ("Vuoi aprire o chiudere il finestrino?"), cosi' la
+     * risposta "apri" va al finestrino. Prima la domanda non lasciava niente nel contesto e contava come "non capito".
+     */
+    public static volatile String questionTarget;
 
     /** Interpreta con la memoria della conversazione: prima da sola, poi completando la frase col contesto. */
     public VoiceCommand parse(String raw, Context ctx) {
         lastWasQuestion = false;
+        questionTarget = null;
         VoiceCommand v = parse(raw);
+        // 1.0.0-beta.13: "chiudi" da solo chiude la conversazione, ma come risposta a "Vuoi aprire o chiudere il
+        // finestrino?" vuol dire chiudere il finestrino (prima l'assistente salutava e non chiudeva niente)
+        if (v.kind == VoiceCommand.Kind.END && ctx != null && raw != null && ctx.fromQuestion && ctx.target != null
+                && ctx.fresh() && matches(normalize(raw), "^(chiudi|chiudilo|chiudila|chiudere)$")) {
+            VoiceCommand c = parse("chiudi " + ctx.target);
+            if (c.kind != VoiceCommand.Kind.UNKNOWN) { lastConcept = "chiudi " + ctx.target + " (risposta alla domanda)"; return c; }
+        }
         if (v.kind != VoiceCommand.Kind.UNKNOWN || ctx == null || raw == null) return v;
         String t = polite(normalize(applySynonyms(raw)));
         if (t.isEmpty() || t.split("\\s+").length > 10) return v;
@@ -200,6 +215,13 @@ public final class Nlu {
             }
         }
         return v;
+    }
+
+    /** Domanda su una cosa precisa: la cosa resta nel contesto per la risposta (1.0.0-beta.13). */
+    private static VoiceCommand question(String target, String q) {
+        lastWasQuestion = true;
+        questionTarget = target;
+        return VoiceCommand.unknown(q);
     }
 
     /** Cosa e' stato comandato, da ricordare per la frase dopo (null se niente da ricordare). */
@@ -301,6 +323,14 @@ public final class Nlu {
 
         // ---- 1.0.0-beta.11: comandi non capiti nei log del 10-17/11 ----
         t = t.replaceAll("^a bassa\\b", "abbassa").replaceAll("^al za\\b", "alza");          // "a bassa finestrino lato guida"
+
+        // ---- 1.0.0-beta.13: comandi non capiti nei log del 18-26/11 ----
+        // "avere il finestrino destro", "mg avere il finestrino": Vosk sente "avere" al posto di "apri"
+        t = t.replaceAll("^((mg|emmegi|emme gi) )?avere ((il |i |la |le )?(finestrin|vetr))", "apri $3");
+        t = t.replaceAll("\\bpasseggino\\b", "passeggero");                                   // "chiudi finestrino passeggino"
+        if (matches(t, "^(il )?volume$")) return question("volume", "Vuoi alzare o abbassare il volume?");
+        if (matches(t, "\\bmodalita'? (di )?guida\\b|\\b(modalita'?|guida) (eco|sport|normale|comfort|confort)\\b"))
+            return VoiceCommand.smalltalk("La modalità di guida si cambia dal menu dell'auto: io non posso farlo.");
         if (matches(t, "^((oh|ah|a|che|uh|mamma mia)\\s+)*(freddo|caldo)$"))                     // "freddo", "oh oh freddo"
             t = "ho " + t.replaceAll("^.*\\b(freddo|caldo)$", "$1");
         if (matches(t, "^(che ore sono|che ora e'|che ora è|che ora sono|mi dici l'ora|dimmi l'ora|sai che ore sono)$")) {
@@ -510,7 +540,8 @@ public final class Nlu {
             boolean close = matches(t, "\\b(chiud\\w*|alza|alzare|tira su|su)\\b");
             boolean open = matches(t, "\\b(apr\\w*|abbassa|abbassare|giu')\\b");
             // senza un verbo chiaro non si muove nulla: un finestrino aperto per errore e' peggio di una domanda
-            if (close == open) return VoiceCommand.unknown("Vuoi aprire o chiudere il finestrino?");
+            if (close == open) return question(matches(t, "(passeggero|destr)") ? "finestrino del passeggero" : "finestrino",
+                    "Vuoi aprire o chiudere il finestrino?");
             boolean sub = matches(t, "(passeggero|destr)");
             return VoiceCommand.action(act(sub ? (close ? "window.sub.close" : "window.sub.open")
                             : (close ? "window.main.close" : "window.main.open")),

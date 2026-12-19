@@ -114,9 +114,49 @@ public class SmokeTest {
         String[][] dk = {{"AiBox", "scatola AI"}, {"AutoKit-TBox Plus", "scatola AI"}, {"SmartBox_DD85", "scatola AI"},
             {"TBOX S", "scatola AI"}, {"Redmi 10C", "telefono"}, {"iPhone di Mario", "telefono"}, {"", "senza nome"}};
         for (String[] x : dk) check(com.mg4.voice.car.MediaApi.deviceKind(x[0]).equals(x[1]), "dispositivo \"" + x[0] + "\" → " + com.mg4.voice.car.MediaApi.deviceKind(x[0]));
+        // ---- 1.0.0-beta.13: frasi non capite nei log del 18-26/11
+        com.mg4.voice.nlu.Nlu nlu = new com.mg4.voice.nlu.Nlu();
+        String[] acts = {"avere il finestrino destro", "mg avere il finestrino", "chiudi finestrino passeggino",
+            "apri il finestrino", "alza il volume"};
+        for (String x : acts) check(isAction(nlu, x, null), "comando non eseguito: \"" + x + "\"");
+        String[] notActs = {"avere fame", "il volume", "finestrino"};
+        for (String x : notActs) check(!isAction(nlu, x, null), "non doveva essere un comando: \"" + x + "\"");
+        String[][] qs = {{"il volume", "volume", "alza"}, {"finestrino", "finestrino", "apri"}, {"finestrino del passeggero", "finestrino del passeggero", "chiudi"}};
+        for (String[] q : qs) {
+            com.mg4.voice.nlu.Nlu.Context ctx = new com.mg4.voice.nlu.Nlu.Context();
+            com.mg4.voice.nlu.VoiceCommand v = nlu.parse(q[0], ctx);
+            check(v.kind == com.mg4.voice.nlu.VoiceCommand.Kind.UNKNOWN && com.mg4.voice.nlu.Nlu.lastWasQuestion
+                    && q[1].equals(com.mg4.voice.nlu.Nlu.questionTarget), "domanda per \"" + q[0] + "\": " + com.mg4.voice.nlu.Nlu.questionTarget);
+            ctx.target = com.mg4.voice.nlu.Nlu.questionTarget;   // come AssistantService
+            ctx.fromQuestion = true;
+            ctx.ms = System.currentTimeMillis();
+            check(isAction(nlu, q[2], ctx), "risposta \"" + q[2] + "\" dopo \"" + q[0] + "\" non eseguita");
+        }
+        // "chiudi" da solo, senza una domanda prima, chiude ancora la conversazione
+        com.mg4.voice.nlu.Nlu.Context plain = new com.mg4.voice.nlu.Nlu.Context();
+        plain.target = "finestrino"; plain.ms = System.currentTimeMillis();
+        check(nlu.parse("chiudi", plain).kind == com.mg4.voice.nlu.VoiceCommand.Kind.END, "\"chiudi\" senza domanda");
+        check(nlu.parse("imposta modalità guida eco").kind == com.mg4.voice.nlu.VoiceCommand.Kind.SMALLTALK, "modalità di guida");
+        check("metti 23 gradi".equals(com.mg4.voice.nlu.LangRules.toItalian("la clim sur 23", "fr")),
+                "fr \"la clim sur 23\" → " + com.mg4.voice.nlu.LangRules.toItalian("la clim sur 23", "fr"));
+        check(com.mg4.voice.audio.ListenTiming.END_SILENCE_MS == 1200 && com.mg4.voice.audio.ListenTiming.END_SILENCE_NUMBER_MS == 2500,
+                "tempi di fine frase");
+        check(!com.mg4.voice.audio.Mic.busyRecently(60_000), "microfono: occupato senza motivo");
+        System.out.println("    beta.13: " + (acts.length + notActs.length + qs.length * 2 + 5) + " prove su frasi e tempi");
         System.out.println("    beta.10: privacy " + (priv.length + same.length) + " righe, volume " + vol.length + " casi, scritte tradotte " + done
                 + (fails == 0 ? ", nessun errore" : ", errori: " + fails));
         return fails;
+    }
+
+    /** true se la frase diventa un comando per l'auto (sul computer l'Intent finto di android.jar lancia "Stub!"). */
+    private static boolean isAction(com.mg4.voice.nlu.Nlu nlu, String phrase, com.mg4.voice.nlu.Nlu.Context ctx) {
+        try {
+            com.mg4.voice.nlu.VoiceCommand v = ctx == null ? nlu.parse(phrase) : nlu.parse(phrase, ctx);
+            return v.kind == com.mg4.voice.nlu.VoiceCommand.Kind.ACTION || v.kind == com.mg4.voice.nlu.VoiceCommand.Kind.LOCAL
+                    || v.kind == com.mg4.voice.nlu.VoiceCommand.Kind.QUERY;
+        } catch (Throwable e) {
+            return isStub(e);
+        }
     }
 
     private static boolean isStub(Throwable e) {

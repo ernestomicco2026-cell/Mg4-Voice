@@ -17,8 +17,12 @@ public final class ListenTiming {
     /** Durata massima dopo "chiama" o durante un numero (ms). */
     public static final long MAX_UTTERANCE_LONG_MS = 15_000;
 
-    /** Silenzio che chiude la frase (ms). */
-    public static final long END_SILENCE_MS = 2_000;
+    /**
+     * Silenzio che chiude la frase (ms). 1.0.0-beta.13: da 2 s a 1,2 s. Nei log del 18-26/11 la registrazione di un
+     * comando durava circa 6 s (mediana su 170): chi parla aspettava 2 s di silenzio a ogni frase che non sembrava
+     * ancora completa. Le pause dentro un numero restano a 2,5 s (END_SILENCE_NUMBER_MS).
+     */
+    public static final long END_SILENCE_MS = 1_200;
     /** Silenzio che chiude la frase durante un numero (ms). */
     public static final long END_SILENCE_NUMBER_MS = 2_500;
     /**
