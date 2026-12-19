@@ -1,6 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1.0.0-beta.17: icona sul modello comune delle app MG4 (come MG4 Energia), microfono e riga nel verde di Voice.
+     Generata da tools/icona/make_icon.py: non modificare a mano. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="48dp" android:height="48dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#3DDC97"
-        android:pathData="M12,2c5.52,0 10,4.48 10,10s-4.48,10 -10,10S2,17.52 2,12 6.48,2 12,2zM12,6c-1.1,0 -2,0.9 -2,2v4c0,1.1 0.9,2 2,2s2,-0.9 2,-2V8c0,-1.1 -0.9,-2 -2,-2zM7,12c0,2.76 2.24,5 5,5s5,-2.24 5,-5h-1.5c0,1.93 -1.57,3.5 -3.5,3.5S8.5,13.93 8.5,12H7z"/>
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="96" android:viewportHeight="96">
+    <path android:fillColor="#15171B" android:pathData="M20,0h56a20,20 0 0 1 20,20v56a20,20 0 0 1 -20,20h-56a20,20 0 0 1 -20,-20v-56a20,20 0 0 1 20,-20z"/>
+    <path android:fillColor="#3DDC97" android:pathData="M48,12a11,11 0 0 1 11,11v20a11,11 0 0 1 -22,0v-20a11,11 0 0 1 11,-11z"/>
+    <path android:strokeColor="#3DDC97" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M27,42a21,21 0 0 0 42,0"/>
+    <path android:fillColor="#3DDC97" android:pathData="M45,63h6v12h-6z"/>
+    <path android:fillColor="#3DDC97" android:pathData="M36,74h24a3,3 0 0 1 0,6h-24a3,3 0 0 1 0,-6z"/>
+    <path android:fillColor="#3DDC97" android:pathData="M20,86h56v4h-56z"/>
 </vector>

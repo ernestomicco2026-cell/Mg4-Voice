@@ -343,6 +343,22 @@ public final class AssistantService extends Service implements OverlayController
      * disponibile". La radio (verifica.radio) la scrive MediaClient; la direzione dell'aria si completa dopo 20 s,
      * quando il servizio clima ha risposto. Solo Java e servizi gia' usati: nessun comando all'auto.
      */
+    /**
+     * 1.0.0-beta.17: controllo dell'icona nuova (modello comune delle app MG4, 96 dp come MG4 Energia). Legge solo
+     * l'icona dell'app dal PackageManager: nessun comando all'auto.
+     */
+    private void selfCheck17() {
+        try {
+            android.graphics.drawable.Drawable d = getPackageManager().getApplicationIcon(getPackageName());
+            int dp = Math.round(d.getIntrinsicWidth() / getResources().getDisplayMetrics().density);
+            Diag.put("verifica.icona", dp == 96 && d instanceof android.graphics.drawable.VectorDrawable
+                    ? "✓ icona MG4 (riquadro scuro 96 dp, microfono e riga verdi)"
+                    : "✗ icona inattesa: " + dp + " dp, " + d.getClass().getSimpleName());
+        } catch (Throwable e) {
+            Diag.put("verifica.icona", "non disponibile: " + e.getClass().getSimpleName());
+        }
+    }
+
     private void selfCheck15() {
         try {
             Diag.put("verifica.rete", Diag.isNetwork(new java.io.IOException(new java.net.UnknownHostException("x")))
@@ -424,6 +440,7 @@ public final class AssistantService extends Service implements OverlayController
         // 1.0.0-beta.15: direzione dell'aria dal servizio clima quando il servizio vocale non sa nominarla
         VrCall.blowerMode = () -> car.vehicle.last().blowerMode;
         selfCheck15();
+        selfCheck17();
 
         IntentFilter f = new IntentFilter(HARDKEY);
         registerReceiver(keyReceiver, f);
