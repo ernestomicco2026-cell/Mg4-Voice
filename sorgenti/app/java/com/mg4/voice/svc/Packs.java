@@ -226,6 +226,11 @@ public final class Packs {
                 : "La voce non funziona: apri MG4 Voice per vedere cosa manca";
     }
 
+    /** 1.0.0-beta.22: le regole delle lingue servono solo per en, fr, pl. Funzione pura (SmokeTest); la usa AssistantService. */
+    public static boolean needsLangRules(String lang) {
+        return "en".equals(lang) || "fr".equals(lang) || "pl".equals(lang);
+    }
+
     /** verifica.lingua: pacchetto presente e integro. */
     public static String verify(Context c, String lang) {
         try {

@@ -73,6 +73,7 @@ public final class VoskStt implements SttEngine {
                 model = new Model(dir.getAbsolutePath());
                 loadError = null;
                 Log.i(TAG, "modello caricato in " + (System.currentTimeMillis() - t0) + " ms");
+                com.mg4.voice.svc.Diag.event("avvio", "riconoscimento: modello caricato in " + (System.currentTimeMillis() - t0) + " ms");   // 1.0.0-beta.22
             } catch (Throwable e) {
                 loadError = e.getClass().getSimpleName() + ": " + e.getMessage();
                 Log.e(TAG, "caricamento modello fallito", e);

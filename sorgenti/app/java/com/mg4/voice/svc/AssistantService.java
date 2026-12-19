@@ -253,8 +253,10 @@ public final class AssistantService extends Service implements OverlayController
                     }, 6000);
                 }
             };
+            boolean startWake = want && (kws ? !kwsWake.isRunning() : !wake.isRunning());
             if (want && kws && !kwsWake.isRunning()) kwsWake.start(AssistantService.this, ((VoskStt) stt).model(), onWake);
             else if (want && !kws && !wake.isRunning()) wake.start(((VoskStt) stt).model(), onWake);
+            if (startWake && !wakeReadyLogged) { wakeReadyLogged = true; logReady("\"Ehi MG\""); }   // 1.0.0-beta.22
             // 1.0.0-beta.14 (log 18/11-01/12: 43 "Ehi MG" su 111 senza ascolto del comando): dalla beta.11 la sfera si
             // apre appena la parola e' riconosciuta, ma l'ascolto parte solo 1,4-1,7 s dopo, a fine registrazione della
             // coda. In mezzo questo controllo vedeva "assistente aperto" e fermava l'ascolto: niente comando, la sfera
@@ -370,12 +372,7 @@ public final class AssistantService extends Service implements OverlayController
             try { new Nlu().parse("le finestre"); q = Nlu.lastWasQuestion; } catch (Throwable ignored) {}
             Diag.put("verifica.frasi", q ? "✓ domande di chiarimento attive" : "✗ \"le finestre\" senza domanda");
             String lang = prefs.lang();
-            if ("en".equals(lang)) {
-                boolean rules = "accendi il clima".equals(com.mg4.voice.nlu.LangRules.toItalian("turn on the air conditioning", "en"));
-                boolean tr = !"Fatto.".equals(com.mg4.voice.i18n.Tr.t("Fatto."));
-                Diag.put("verifica.inglese", rules && tr ? "✓ regole e traduzioni inglesi caricate"
-                        : "✗ inglese: regole " + (rules ? "ok" : "KO") + ", traduzioni " + (tr ? "ok" : "KO"));
-            } else Diag.put("verifica.inglese", "non disponibile (lingua " + lang + ")");
+            if (!"en".equals(lang)) Diag.put("verifica.inglese", "non disponibile (lingua " + lang + ")");   // 1.0.0-beta.22: in inglese la fa backgroundChecks
             Diag.put("verifica.impostazioni", "✓ " + getSharedPreferences("mg4voice", MODE_PRIVATE).getAll().size() + " valori conservati");
             main.postDelayed(() -> {
                 int m = -1;
@@ -392,6 +389,8 @@ public final class AssistantService extends Service implements OverlayController
     public void onCreate() {
         super.onCreate();
         instance = this;
+        appStartMs = android.os.SystemClock.elapsedRealtime();   // 1.0.0-beta.22: tempi di "pronto"
+        wakeReadyLogged = false;
         // 1.0.0-beta.18 (issue #3): ogni passo dell'avvio e' protetto (svc.Avvio): un errore scrive avvio.errore
         // (punto · classe) e il servizio parte comunque con quello che c'e', come nella beta.17 quando tutto va bene.
         Avvio.step("log", () -> Diag.init(this));
@@ -564,14 +563,55 @@ public final class AssistantService extends Service implements OverlayController
             Diag.put("verifica.disinstalla", ui && perm ? "✓ richiesta di Android disponibile" + (settings ? " · ripiego impostazioni disponibile" : "")
                     : (settings ? "✗ richiesta di Android " + (ui ? "senza permesso" : "assente") + " · si usa il ripiego (impostazioni dell'app)"
                     : "non disponibile: né richiesta né impostazioni dell'app"));
-            String lr = com.mg4.voice.nlu.LangRules.broken == 0 ? "tutte le regole caricate"
-                    : com.mg4.voice.nlu.LangRules.broken + " regole saltate (" + com.mg4.voice.nlu.LangRules.brokenFirst + ")";
-            Diag.put("lingua.regole", "en " + com.mg4.voice.nlu.LangRules.count("en") + " · fr " + com.mg4.voice.nlu.LangRules.count("fr")
-                    + " · pl " + com.mg4.voice.nlu.LangRules.count("pl") + " · " + lr);
-            Diag.put("verifica.allenamento", TrainingLog.check(this));
+            // 1.0.0-beta.22: le regole delle lingue e l'allenamento si controllano in sottofondo (backgroundChecks):
+            // qui, sul thread principale all'avvio, bloccavano l'app in media 16 s (fino a 65 s) dalla beta.18
+            backgroundChecks();
         } catch (Throwable e) {
             Diag.put("verifica.disinstalla", "non disponibile: " + e.getClass().getSimpleName());
         }
+    }
+
+    /**
+     * 1.0.0-beta.22 (pagella del 19/12): controlli che toccano le regole delle lingue (LangRules, centinaia di espressioni
+     * regolari) e il registro degli allenamenti. Prima giravano sul thread principale durante l'avvio, mentre Vosk e
+     * Piper caricano i modelli: 715 avvii beta.18/20 con il thread principale fermo in media 16 s, "Ehi MG" pronto dopo
+     * 23 s invece di 6-8 s. Ora girano in un thread a bassa priorità, 45 s dopo l'avvio; in italiano le regole non si caricano.
+     */
+    private void backgroundChecks() {
+        final String lang = prefs.lang();
+        Thread t = new Thread(() -> {
+            try {
+                Thread.sleep(45_000);
+                if (Packs.needsLangRules(lang)) {
+                    String lr = com.mg4.voice.nlu.LangRules.broken == 0 ? "tutte le regole caricate"
+                            : com.mg4.voice.nlu.LangRules.broken + " regole saltate (" + com.mg4.voice.nlu.LangRules.brokenFirst + ")";
+                    Diag.put("lingua.regole", "en " + com.mg4.voice.nlu.LangRules.count("en") + " · fr " + com.mg4.voice.nlu.LangRules.count("fr")
+                            + " · pl " + com.mg4.voice.nlu.LangRules.count("pl") + " · " + lr);
+                    if ("en".equals(lang)) {
+                        boolean rules = "accendi il clima".equals(com.mg4.voice.nlu.LangRules.toItalian("turn on the air conditioning", "en"));
+                        boolean tr = !"Fatto.".equals(com.mg4.voice.i18n.Tr.t("Fatto."));
+                        Diag.put("verifica.inglese", rules && tr ? "✓ regole e traduzioni inglesi caricate"
+                                : "✗ inglese: regole " + (rules ? "ok" : "KO") + ", traduzioni " + (tr ? "ok" : "KO"));
+                    }
+                } else Diag.put("lingua.regole", "non usate (lingua " + lang + ")");
+                Diag.put("verifica.allenamento", TrainingLog.check(AssistantService.this));
+            } catch (Throwable e) {
+                Diag.put("lingua.regole", "controllo non riuscito: " + e.getClass().getSimpleName());
+            }
+        }, "controlli-sottofondo");
+        t.setPriority(Thread.MIN_PRIORITY);
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** 1.0.0-beta.22: avvio del servizio (per i tempi di "pronto" nel log). */
+    static volatile long appStartMs;
+    private static volatile boolean wakeReadyLogged;
+
+    /** 1.0.0-beta.22: riga "[avvio] … pronto dopo N ms" (una volta per avvio), letta dalla pagella. */
+    static void logReady(String what) {
+        long t0 = appStartMs;
+        if (t0 > 0) Diag.event("avvio", what + " pronto dopo " + (android.os.SystemClock.elapsedRealtime() - t0) + " ms dall'avvio");
     }
 
     private static boolean setupShownThisRun;
@@ -681,6 +721,7 @@ public final class AssistantService extends Service implements OverlayController
                 Avvio.unmark(AssistantService.this, "voce");
                 ttsItalian = italianAvailable;
                 ttsSettled = true;
+                logReady("voce " + (piper ? "Piper" : "di sistema") + (italianAvailable ? "" : " (italiano assente)"));
                 Diag.put("motore.voce", tts.name() + (italianAvailable ? " (italiano ok)" : " (italiano ASSENTE)"));
             }
             @Override public void onSpeakStart() { overlay.setState(SphereView.State.SPEAKING); }
@@ -1039,7 +1080,7 @@ public final class AssistantService extends Service implements OverlayController
                 if ("call.num".equals(cmd.op)) { callNumberAsk(cmd.arg, r); break; }
                 if ("nav".equals(cmd.op)) {
                     // in francese e polacco la destinazione con le lettere originali (es. "Mokotów", "Châtelet")
-                    String dest = com.mg4.voice.nlu.LangRules.lastDestination != null ? com.mg4.voice.nlu.LangRules.lastDestination : cmd.arg;
+                    String dest = Packs.needsLangRules(prefs.lang()) && com.mg4.voice.nlu.LangRules.lastDestination != null ? com.mg4.voice.nlu.LangRules.lastDestination : cmd.arg;
                     String app = Nav.open(this, dest);
                     r.ok = app != null;
                     r.detail = app == null ? "nessun navigatore" : "navigatore " + app;
@@ -1291,11 +1332,15 @@ public final class AssistantService extends Service implements OverlayController
 
     private void handle(final String heard) {
         // 1.0.0-beta.8: in francese e polacco la frase si riscrive nel comando italiano equivalente (LangRules)
-        String tx;
-        try { tx = com.mg4.voice.nlu.LangRules.toItalian(heard, prefs.lang()); }
-        catch (Throwable e) { Diag.error("lingua", "regole della lingua non applicate", e); tx = heard; }
+        // 1.0.0-beta.22: in italiano le regole delle lingue non servono e non si caricano (vedi backgroundChecks)
+        final boolean rules = Packs.needsLangRules(prefs.lang());
+        String tx = heard;
+        if (rules) {
+            try { tx = com.mg4.voice.nlu.LangRules.toItalian(heard, prefs.lang()); }
+            catch (Throwable e) { Diag.error("lingua", "regole della lingua non applicate", e); tx = heard; }
+        }
         final String text = tx;
-        if (com.mg4.voice.nlu.LangRules.last != null) Diag.event("lingua", com.mg4.voice.nlu.LangRules.last);
+        if (rules && com.mg4.voice.nlu.LangRules.last != null) Diag.event("lingua", com.mg4.voice.nlu.LangRules.last);
         overlay.setState(SphereView.State.THINKING);
         final boolean follow = followUp && !dryRunNext;
         // 1.0.0-beta.11: "Ciao MG" detto dopo aver premuto il tasto non e' un comando (prima: "ciao <nome>" = chiamata)

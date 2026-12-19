@@ -296,12 +296,40 @@ public class SmokeTest {
             String lic = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "assets/licenze.txt")), StandardCharsets.UTF_8);
             for (String k : new String[]{"GNU General Public License", "eSpeak NG", "ed530aa113046142eb5115cf2fc9157854d0ffe1", "sherpa-onnx 1.13.6",
                     "Vosk", "JNA", "Kotlin", "ONNX Runtime", "Jenny (Dioco)", "committa", "CC BY-SA 4.0", "Kokoro-82M",
-                    "GNU GENERAL PUBLIC LICENSE", "Version 3, 29 June 2007", "Apache License", "Version 2.0, January 2004", "MIT License", "sorgenti-v"})
+                    "GNU GENERAL PUBLIC LICENSE", "Version 3, 29 June 2007", "Apache License", "Version 2.0, January 2004", "MIT License", "LICENZE.md"})
                 check(lic.contains(k), "licenze b21: manca \"" + k + "\" in assets/licenze.txt");
             check(home.contains("showLicenses()") && home.contains("R.string.h_licenses"), "licenze b21: pulsante Licenze assente");
             check(new java.io.File(app, "../LICENSE").exists(), "licenze b21: manca il file LICENSE (GPL-3.0) nei sorgenti");
         }
         System.out.println("    beta.21: 41 prove (verifica.lingua, avviso se muta, steering wheel, proposta, licenze)" + (fails == f21 ? "" : ", errori: " + (fails - f21)));
+
+        // ---- 1.0.0-beta.22: avvio più rapido (regole delle lingue e allenamento in sottofondo), tempi di "pronto"
+        int f22 = fails;
+        {
+            check(com.mg4.voice.svc.Packs.needsLangRules("en") && com.mg4.voice.svc.Packs.needsLangRules("fr")
+                    && com.mg4.voice.svc.Packs.needsLangRules("pl"), "avvio b22: regole non caricate per en/fr/pl");
+            check(!com.mg4.voice.svc.Packs.needsLangRules("it") && !com.mg4.voice.svc.Packs.needsLangRules("de"),
+                    "avvio b22: regole caricate in italiano");
+            String svc = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/svc/AssistantService.java")), StandardCharsets.UTF_8);
+            int a18 = svc.indexOf("private void selfCheck18()"), b18 = svc.indexOf("private void backgroundChecks()");
+            check(a18 > 0 && b18 > a18 && !svc.substring(a18, b18).contains("LangRules.") && !svc.substring(a18, b18).contains("TrainingLog.check"),
+                    "avvio b22: selfCheck18 tocca ancora LangRules o TrainingLog sul thread principale");
+            int a15 = svc.indexOf("private void selfCheck15()");
+            int b15 = svc.indexOf("private void", a15 + 10);
+            check(a15 > 0 && !svc.substring(a15, b15).contains("LangRules."), "avvio b22: selfCheck15 tocca ancora LangRules");
+            int bg = svc.indexOf("private void backgroundChecks()");
+            String bgs = svc.substring(bg, svc.indexOf("static volatile long appStartMs", bg));
+            check(bgs.contains("Thread.MIN_PRIORITY") && bgs.contains("Thread.sleep(45_000)") && bgs.contains("Packs.needsLangRules(lang)"),
+                    "avvio b22: controlli in sottofondo senza bassa priorità o attesa");
+            check(svc.contains("final boolean rules = Packs.needsLangRules(prefs.lang());"), "avvio b22: i comandi in italiano caricano le regole");
+            check(svc.contains("logReady(\"voce ") && svc.contains("logReady(\"\\\"Ehi MG\\\"\")") && svc.contains("appStartMs = android.os.SystemClock.elapsedRealtime()"),
+                    "avvio b22: tempi di pronto (voce, Ehi MG) assenti");
+            String vk = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/audio/VoskStt.java")), StandardCharsets.UTF_8);
+            check(vk.contains("Diag.event(\"avvio\", \"riconoscimento: modello caricato in "), "avvio b22: tempo del riconoscimento assente dal log");
+            String lic = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "assets/licenze.txt")), StandardCharsets.UTF_8);
+            check(!lic.contains("sorgenti-v"), "licenze b22: licenze.txt cita ancora le etichette sorgenti-v");
+        }
+        System.out.println("    beta.22: 9 prove (avvio rapido, tempi di pronto, licenze)" + (fails == f22 ? "" : ", errori: " + (fails - f22)));
         int f16 = fails;
         String[][] rt = {
                 {"RadioService.3A111 (1)", "-1,21,26,51", "3A111 (codici da 21 spostati di uno)"},

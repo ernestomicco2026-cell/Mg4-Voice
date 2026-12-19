@@ -7,8 +7,8 @@ MG4 Voice
   versione 3 o (a tua scelta) successiva. Viene distribuito SENZA ALCUNA GARANZIA.
   Free software under the GNU General Public License, version 3 or (at your option) any later
   version. It comes WITHOUT ANY WARRANTY.
-  Sorgenti / Source code: https://github.com/ernestomicco2026-cell/Mg4-Voice (cartella "sorgenti",
-  un'etichetta "sorgenti-v<versione>" per ogni versione pubblicata).
+  Sorgenti / Source code: https://github.com/ernestomicco2026-cell/Mg4-Voice (cartella "sorgenti"; il commit
+  con i sorgenti di ogni versione pubblicata è elencato in LICENZE.md / the commit of every version is in LICENZE.md).
 
 COMPONENTI DENTRO L'APP / COMPONENTS INSIDE THE APP
 ---------------------------------------------------
