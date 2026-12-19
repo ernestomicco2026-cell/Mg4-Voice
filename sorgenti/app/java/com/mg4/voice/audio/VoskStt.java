@@ -65,6 +65,8 @@ public final class VoskStt implements SttEngine {
         loading = true;
         new Thread(() -> {
             long t0 = System.currentTimeMillis();
+            // 1.0.0-beta.18: segno sul disco durante il caricamento nativo (crash all'avvio, svc.Avvio)
+            com.mg4.voice.svc.Avvio.mark(ctx, "riconoscimento");
             try {
                 File dir = com.mg4.voice.svc.Packs.voskModel(ctx, com.mg4.voice.svc.Packs.lang(ctx));
                 if (dir == null) dir = AssetFiles.sync(ctx, ASSET_DIR);   // versioni di sviluppo: modello nell'APK
@@ -74,7 +76,9 @@ public final class VoskStt implements SttEngine {
             } catch (Throwable e) {
                 loadError = e.getClass().getSimpleName() + ": " + e.getMessage();
                 Log.e(TAG, "caricamento modello fallito", e);
+                com.mg4.voice.svc.Avvio.error("riconoscimento", e);
             } finally {
+                com.mg4.voice.svc.Avvio.unmark(ctx, "riconoscimento");
                 loading = false;
             }
         }, "vosk-load").start();
@@ -98,6 +102,10 @@ public final class VoskStt implements SttEngine {
     /** pre = audio gia' registrato da dare prima del microfono (comando detto di fila dopo "Ehi MG"), o null. */
     public void start(final Listener l, final long noSpeechMs, final short[] pre) {
         cancel();
+        // 1.0.0-beta.18 (issue #3): si azzera a ogni ascolto. Prima, se l'ascolto non partiva, l'allenamento leggeva
+        // la frase del passo precedente ("ventola al tre" confusa con "on the climate", auto 3920b5d0 del 06/12).
+        lastFree = "";
+        lastGrammar = "";
         if (model == null) {
             if (!loading && loadError == null) prepare();
             final String msg = loading || loadError == null
@@ -136,9 +144,11 @@ public final class VoskStt implements SttEngine {
                 return;
             }
             rz = new Recognizer(model, RATE);
-            // il riconoscimento guidato usa l'elenco dei comandi italiani: in francese e polacco solo il libero
-            if (com.mg4.voice.svc.Training.grammarOn && !com.mg4.voice.i18n.Tr.active()) {
-                try { rg = new Recognizer(model, RATE, com.mg4.voice.nlu.CommandPhrases.grammarJson()); }
+            // il riconoscimento guidato usa l'elenco dei comandi: italiano e (1.0.0-beta.18) inglese; francese e
+            // polacco solo il libero
+            String gram = grammarFor(com.mg4.voice.i18n.Tr.lang());
+            if (com.mg4.voice.svc.Training.grammarOn && gram != null) {
+                try { rg = new Recognizer(model, RATE, gram); }
                 catch (Throwable e) { com.mg4.voice.svc.Diag.error("stt", "grammatica comandi", e); }
             }
             String gText = "";
@@ -413,6 +423,13 @@ public final class VoskStt implements SttEngine {
     private static String field(String json, String key) {
         try { return new JSONObject(json).optString(key, "").trim(); }
         catch (Exception e) { return ""; }
+    }
+
+    /** 1.0.0-beta.18: grammatica del riconoscimento guidato per la lingua (null = solo il libero). */
+    static String grammarFor(String lang) {
+        if ("it".equals(lang)) return com.mg4.voice.nlu.CommandPhrases.grammarJson();
+        if ("en".equals(lang)) return com.mg4.voice.nlu.CommandPhrasesEn.grammarJson();
+        return null;
     }
 
     private void fail(final Listener l, final String msg) {

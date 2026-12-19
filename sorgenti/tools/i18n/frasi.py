@@ -578,7 +578,12 @@ if __name__ == "__main__":
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     out = os.path.join(root, "app", "assets", "i18n")
     os.makedirs(out, exist_ok=True)
-    rows = T + C + G
+    # 1.0.0-beta.18: frasi aggiunte (it, fr, pl, en) in frasi_b18.py
+    import importlib.util as _u
+    _s = _u.spec_from_file_location("frasi_b18", os.path.join(os.path.dirname(os.path.abspath(__file__)), "frasi_b18.py"))
+    _b = _u.module_from_spec(_s)
+    _s.loader.exec_module(_b)
+    rows = T + C + G + [(r[0], r[1], r[2]) for r in _b.B18]
     write(rows, os.path.join(out, "fr.tsv"), 1)
     write(rows, os.path.join(out, "pl.tsv"), 2)
     # 1.0.0-beta.15: inglese (tabella a parte, frasi_en.py)
@@ -587,6 +592,7 @@ if __name__ == "__main__":
     fe = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fe)
     en = dict(fe.EN)
+    en.update({r[0]: r[3] for r in _b.B18})
     missing = [r[0] for r in rows if r[0] not in en]
     if missing:
         raise SystemExit("frasi senza inglese in frasi_en.py: " + repr(missing[:5]))

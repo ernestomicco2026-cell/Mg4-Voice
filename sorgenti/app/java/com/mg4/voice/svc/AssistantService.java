@@ -391,36 +391,53 @@ public final class AssistantService extends Service implements OverlayController
     public void onCreate() {
         super.onCreate();
         instance = this;
-        Diag.init(this);
-        // 1.0.0-beta.11: righe di HomeRescue (home MG riaccesa se MG4 Launcher viene tolto) nel log di Voice
-        com.mg4.homerescue.HomeRescue.sink = (k, v) -> Diag.event("home", v);
-        String hr = com.mg4.homerescue.HomeRescue.last(this);
-        if (hr != null) Diag.put("homeRescue.ultimo", hr);
-        Training.load(this);   // calibrazione, correzioni e varianti di attivazione imparate in auto
-        com.mg4.voice.audio.Recordings.init(this);
-        Training.attach(this);
-        com.mg4.voice.car.Firmware.init(this);
-        com.mg4.voice.audio.Mic.init(this);
-        Perms.grantAll(this);
-        com.mg4.voice.car.CarAudio.get(this);   // 1.0.0-beta.7: collega subito il servizio audio dell'auto   // 1.0.0-beta.6: rubrica, microfono, chiamate senza finestre di richiesta
-        TrainingLog.init(this);
-        Diag.put("firmware", com.mg4.voice.car.Firmware.version() + " · " + (com.mg4.voice.car.Firmware.hasVrService()
-                ? "con assistente SAIC (SWI68/SWI133)" : "senza assistente SAIC (SWI69/SWI132)"));
-        new LogUploader(this).start();
-        prefs = new Prefs(this);
-        nlu = new Nlu();
-        vr = new Vr(this);
-        if (com.mg4.voice.car.Firmware.hasVrService()) {
-            // 1.0.0-beta.5 (log 29/10, auto b10e6cee): il servizio SAIC si era riavviato dopo un crash e non sapeva del
-            // nostro focus, quindi il tasto apriva l'assistente originale. A ogni (ri)collegamento si riafferma il focus.
-            vr.setConnListener(again -> {
-                main.postDelayed(() -> reassertFocus(again ? "servizio SAIC riavviato" : "servizio SAIC pronto", true), 3000);
-                main.postDelayed(() -> reassertFocus("servizio SAIC, secondo controllo", true), 10_000);
-            });
-            vr.bind();
-        }   // SWI69/SWI132: l'assistente SAIC non c'e'
-        focus = new VoiceFocus(this, msg -> { lastFocusMsg = msg; Diag.event("focus", msg); });
-        focus.connect();
+        // 1.0.0-beta.18 (issue #3): ogni passo dell'avvio e' protetto (svc.Avvio): un errore scrive avvio.errore
+        // (punto · classe) e il servizio parte comunque con quello che c'e', come nella beta.17 quando tutto va bene.
+        Avvio.step("log", () -> Diag.init(this));
+        Avvio.step("home", () -> {
+            // 1.0.0-beta.11: righe di HomeRescue (home MG riaccesa se MG4 Launcher viene tolto) nel log di Voice
+            com.mg4.homerescue.HomeRescue.sink = (k, v) -> Diag.event("home", v);
+            String hr = com.mg4.homerescue.HomeRescue.last(this);
+            if (hr != null) Diag.put("homeRescue.ultimo", hr);
+        });
+        Avvio.step("allenamento", () -> Training.load(this));   // calibrazione, correzioni e varianti di attivazione imparate in auto
+        Avvio.step("registrazioni", () -> com.mg4.voice.audio.Recordings.init(this));
+        Avvio.step("allenamento.attach", () -> Training.attach(this));
+        Avvio.step("firmware", () -> com.mg4.voice.car.Firmware.init(this));
+        Avvio.step("microfono", () -> com.mg4.voice.audio.Mic.init(this));
+        Avvio.step("permessi", () -> Perms.grantAll(this));
+        Avvio.step("audio auto", () -> com.mg4.voice.car.CarAudio.get(this));   // 1.0.0-beta.7: collega subito il servizio audio dell'auto   // 1.0.0-beta.6: rubrica, microfono, chiamate senza finestre di richiesta
+        Avvio.step("log allenamenti", () -> TrainingLog.init(this));
+        Avvio.step("firmware.log", () -> Diag.put("firmware", com.mg4.voice.car.Firmware.version() + " · " + (com.mg4.voice.car.Firmware.hasVrService()
+                ? "con assistente SAIC (SWI68/SWI133)" : "senza assistente SAIC (SWI69/SWI132)")));
+        Avvio.step("invio log", () -> new LogUploader(this).start());
+        // 1.0.0-beta.18: la notifica (startForeground) va data subito: se il servizio si fermasse prima, Android 9
+        // chiuderebbe l'app ("startForegroundService() did not then call startForeground()")
+        Avvio.step("notifica", this::startForegroundNotif);
+        // impostazioni e interprete servono a tutto il resto: se non si leggono (auto non ancora sbloccata) il servizio
+        // si ferma senza chiudere l'app e ripartira' all'accensione completa (BOOT_COMPLETED) o dall'app
+        if (!Avvio.step("impostazioni", () -> { prefs = new Prefs(this); prefs.lang(); })
+                || !Avvio.step("interprete", () -> nlu = new Nlu())) {
+            Avvio.record(this, "errori " + Avvio.errors.size());
+            stopSelf();
+            return;
+        }
+        Avvio.step("vr", () -> {
+            vr = new Vr(this);
+            if (com.mg4.voice.car.Firmware.hasVrService()) {
+                // 1.0.0-beta.5 (log 29/10, auto b10e6cee): il servizio SAIC si era riavviato dopo un crash e non sapeva del
+                // nostro focus, quindi il tasto apriva l'assistente originale. A ogni (ri)collegamento si riafferma il focus.
+                vr.setConnListener(again -> {
+                    main.postDelayed(() -> reassertFocus(again ? "servizio SAIC riavviato" : "servizio SAIC pronto", true), 3000);
+                    main.postDelayed(() -> reassertFocus("servizio SAIC, secondo controllo", true), 10_000);
+                });
+                vr.bind();
+            }   // SWI69/SWI132: l'assistente SAIC non c'e'
+        });
+        Avvio.step("focus", () -> {
+            focus = new VoiceFocus(this, msg -> { lastFocusMsg = msg; Diag.event("focus", msg); });
+            focus.connect();
+        });
         // 1.0.0-beta.4 (log 29/10): se il focus arriva prima che il servizio SAIC sia pronto, SAIC non lo sa e la
         // sua parola di attivazione tiene il microfono. Si riafferma il focus dopo l'avvio e quando il microfono e' occupato.
         com.mg4.voice.audio.Mic.busyListener = new com.mg4.voice.audio.Mic.BusyListener() {
@@ -432,33 +449,126 @@ public final class AssistantService extends Service implements OverlayController
         };
         main.postDelayed(() -> reassertFocus("controllo 20 s dopo l'avvio"), 20_000);
         main.postDelayed(() -> reassertFocus("controllo 60 s dopo l'avvio"), 60_000);
-        overlay = new OverlayController(this, this);
+        Avvio.step("sovraimpressione", () -> overlay = new OverlayController(this, this));
 
-        initTts();
-        initStt();
-        car = com.mg4.voice.car.Car.get(this);   // sedili, volante, fendinebbia, radio (servizi del launcher)
-        // 1.0.0-beta.15: direzione dell'aria dal servizio clima quando il servizio vocale non sa nominarla
-        VrCall.blowerMode = () -> car.vehicle.last().blowerMode;
-        selfCheck15();
-        selfCheck17();
+        Avvio.step("pacchetto lingua", this::checkLanguagePack);
+        if (!Avvio.step("voce", this::initTts)) Avvio.step("voce di riserva", this::useSystemTts);
+        if (!Avvio.step("riconoscimento", this::initStt)) Avvio.step("riconoscimento di riserva", () -> stt = new SystemStt(this));
+        Avvio.step("servizi auto", () -> {
+            car = com.mg4.voice.car.Car.get(this);   // sedili, volante, fendinebbia, radio (servizi del launcher)
+            // 1.0.0-beta.15: direzione dell'aria dal servizio clima quando il servizio vocale non sa nominarla
+            VrCall.blowerMode = () -> car.vehicle.last().blowerMode;
+        });
+        Avvio.step("verifiche", () -> { selfCheck15(); selfCheck17(); selfCheck18(); });
 
-        IntentFilter f = new IntentFilter(HARDKEY);
-        registerReceiver(keyReceiver, f);
-        IntentFilter fu = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
-        fu.addDataScheme("file");
-        registerReceiver(usbReceiver, fu);
+        Avvio.step("ricevitori", () -> {
+            IntentFilter f = new IntentFilter(HARDKEY);
+            registerReceiver(keyReceiver, f);
+            IntentFilter fu = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
+            fu.addDataScheme("file");
+            registerReceiver(usbReceiver, fu);
+        });
 
         main.postDelayed(wakeWatch, 3000);
 
         // lettura automatica di tutti i valori dell'auto, quando i servizi SAIC sono pronti
         main.postDelayed(this::snapshot, SNAPSHOT_DELAY_MS);
 
-        startForegroundNotif();
-        applyPrefs();
+        Avvio.step("preferenze", this::applyPrefs);
 
         // 1.0: configurazione iniziale, novita' dopo un aggiornamento, aggiornamento automatico
         main.postDelayed(this::firstRunOrNews, 5000);
         main.postDelayed(updateCheck, 120_000);
+        Avvio.record(this, Avvio.errors.isEmpty() ? "ok" : "errori " + Avvio.errors.size());
+        Avvio.step("verifica.avvio", () -> Diag.put("verifica.avvio", Avvio.check(this)));
+    }
+
+    // ---------------------------------------------------------------- 1.0.0-beta.18: pacchetto della lingua
+
+    /** La voce Piper si salta dopo due crash nativi di fila durante il suo avvio. */
+    private boolean skipPiper;
+    /** Pacchetto della lingua in riscaricamento (rovinato, su Wi-Fi). */
+    public static volatile boolean packRedownloading;
+
+    /**
+     * Pacchetto della lingua mancante, a meta' o rovinato: l'app parte comunque (riconoscimento e voce di riserva) e la
+     * schermata principale dice cosa manca. Rovinato: si cancella e, su Wi-Fi, si riscarica da solo; con i dati si
+     * chiede nella schermata principale (pulsante per scaricarlo).
+     */
+    private void checkLanguagePack() {
+        final String lang = prefs.lang();
+        int sttDeaths = Avvio.deaths(this, "riconoscimento");
+        skipPiper = Avvio.deaths(this, "voce") >= 2;
+        if (skipPiper) Diag.event("avvio.errore", "voce · saltata dopo due crash di fila: uso il TTS di sistema");
+        String p = Packs.check(this, lang);
+        if (p == null && sttDeaths >= 2 && !"it".equals(lang)) p = "rovinato: crash nel modello";
+        if (p != null && (p.startsWith("rovinato") || p.equals("a metà"))) {
+            Diag.event("avvio.errore", "pacchetto lingua · " + lang + " " + p + ": lo cancello");
+            Packs.uninstall(this, "lang-" + lang);
+            Avvio.unmark(this, "riconoscimento");
+            redownload(lang);
+        } else if (p != null) {
+            Diag.event("pacchetti", "pacchetto " + lang + " " + p + ": riconoscimento e voce di riserva, la schermata principale propone di scaricarlo");
+        }
+        Diag.put("verifica.lingua", Packs.verify(this, lang));
+    }
+
+    /** Riscarica il pacchetto della lingua: da solo solo su Wi-Fi (rete senza limiti); con i dati lo chiede l'utente. */
+    private void redownload(final String lang) {
+        if (!Packs.unmetered(this)) {
+            Diag.event("pacchetti", "pacchetto " + lang + " da riscaricare: rete a consumo o assente, lo propone la schermata principale");
+            return;
+        }
+        packRedownloading = true;
+        new Thread(() -> {
+            try {
+                Packs.Catalog c = Packs.fetchCatalog(this);
+                Packs.Pack pk = c == null ? null : c.langPack(lang);
+                if (pk == null) throw new java.io.IOException("catalogo non raggiungibile");
+                Packs.install(this, pk, (pct, what) -> {});
+                Diag.put("verifica.lingua", Packs.verify(this, lang));
+                main.post(() -> restartWhenIdle("pacchetto " + lang + " riscaricato"));
+            } catch (Throwable e) {
+                Avvio.error("pacchetto lingua.download", e);
+            } finally {
+                packRedownloading = false;
+            }
+        }, "riscarica-lingua").start();
+    }
+
+    /** Riavvia il servizio (motori nuovi) quando l'assistente e' fermo. */
+    private void restartWhenIdle(final String why) {
+        if (overlayShowing() || speaking()) { main.postDelayed(() -> restartWhenIdle(why), 30_000); return; }
+        Diag.event("app", "riavvio del servizio: " + why);
+        final android.content.Context app = getApplicationContext();
+        new Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                Intent i = new Intent(app, AssistantService.class);
+                if (Build.VERSION.SDK_INT >= 26) app.startForegroundService(i); else app.startService(i);
+            } catch (Throwable e) { Diag.error("app", "riavvio del servizio: " + e.getClass().getSimpleName()); }
+        }, 1500);
+        stopSelf();
+    }
+
+    /** verifica.disinstalla: la richiesta di disinstallazione di Android c'e' (e il permesso per aprirla). */
+    private void selfCheck18() {
+        try {
+            Intent del = new Intent(Intent.ACTION_DELETE, android.net.Uri.parse("package:" + getPackageName()));
+            boolean ui = getPackageManager().resolveActivity(del, 0) != null;
+            boolean perm = checkSelfPermission("android.permission.REQUEST_DELETE_PACKAGES") == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            boolean settings = getPackageManager().resolveActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + getPackageName())), 0) != null;
+            Diag.put("verifica.disinstalla", ui && perm ? "✓ richiesta di Android disponibile" + (settings ? " · ripiego impostazioni disponibile" : "")
+                    : (settings ? "✗ richiesta di Android " + (ui ? "senza permesso" : "assente") + " · si usa il ripiego (impostazioni dell'app)"
+                    : "non disponibile: né richiesta né impostazioni dell'app"));
+            String lr = com.mg4.voice.nlu.LangRules.broken == 0 ? "tutte le regole caricate"
+                    : com.mg4.voice.nlu.LangRules.broken + " regole saltate (" + com.mg4.voice.nlu.LangRules.brokenFirst + ")";
+            Diag.put("lingua.regole", "en " + com.mg4.voice.nlu.LangRules.count("en") + " · fr " + com.mg4.voice.nlu.LangRules.count("fr")
+                    + " · pl " + com.mg4.voice.nlu.LangRules.count("pl") + " · " + lr);
+            Diag.put("verifica.allenamento", TrainingLog.check(this));
+        } catch (Throwable e) {
+            Diag.put("verifica.disinstalla", "non disponibile: " + e.getClass().getSimpleName());
+        }
     }
 
     private static boolean setupShownThisRun;
@@ -495,6 +605,10 @@ public final class AssistantService extends Service implements OverlayController
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (prefs == null || nlu == null) {   // 1.0.0-beta.18: avvio non riuscito (impostazioni non leggibili)
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         String a = intent != null ? intent.getAction() : null;
         if (ACTION_OPEN.equals(a)) {
             boolean conv = intent.getBooleanExtra("conv", false);
@@ -538,8 +652,9 @@ public final class AssistantService extends Service implements OverlayController
 
     /** Voce: Piper offline se inclusa nell'APK, altrimenti (o se fallisce) il TTS di sistema. */
     private void initTts() {
-        if (PiperTts.isBundled(this)) {
+        if (PiperTts.isBundled(this) && !skipPiper) {
             Diag.event("tts", "avvio voce Piper (sherpa-onnx)");
+            Avvio.mark(this, "voce");   // 1.0.0-beta.18: tolto in onReady/onError (svc.Avvio)
             PiperTts p = new PiperTts(this);
             tts = p;
             p.setVoice(new Prefs(this).voice());
@@ -559,12 +674,14 @@ public final class AssistantService extends Service implements OverlayController
     private TtsEngine.Listener ttsListener(final boolean piper) {
         return new TtsEngine.Listener() {
             @Override public void onReady(boolean italianAvailable) {
+                Avvio.unmark(AssistantService.this, "voce");
                 ttsItalian = italianAvailable;
                 Diag.put("motore.voce", tts.name() + (italianAvailable ? " (italiano ok)" : " (italiano ASSENTE)"));
             }
             @Override public void onSpeakStart() { overlay.setState(SphereView.State.SPEAKING); }
             @Override public void onSpeakDone() { main.post(() -> afterReply()); }
             @Override public void onError(String m) {
+                Avvio.unmark(AssistantService.this, "voce");
                 lastTtsError = m;
                 Diag.error("tts", m);
                 if (piper) useSystemTts();   // ripiego sul TTS di sistema
@@ -1131,7 +1248,16 @@ public final class AssistantService extends Service implements OverlayController
      * altrimenti la versione guidata (se capita). Le correzioni dell'addestramento valgono per entrambi.
      */
     private String chooseText(String free) {
-        if (com.mg4.voice.i18n.Tr.active()) return free;   // 1.0.0-beta.8: guidato solo in italiano
+        if ("en".equals(com.mg4.voice.i18n.Tr.lang())) {
+            // 1.0.0-beta.18 (issue #3): guidato anche in inglese (elenco CommandPhrasesEn)
+            StringBuilder why = new StringBuilder();
+            String t;
+            try { t = com.mg4.voice.nlu.CommandPhrasesEn.choose(nlu, free, VoskStt.lastGrammar, why); }
+            catch (Throwable e) { Diag.error("stt", "scelta del guidato inglese", e); return free; }
+            if (why.length() > 0) Diag.event("stt", why + ": \"" + Privacy.utterance(t) + "\" (libero \"" + Privacy.utterance(free) + "\", guidato \"" + Privacy.utterance(VoskStt.lastGrammar) + "\")");
+            return t;
+        }
+        if (com.mg4.voice.i18n.Tr.active()) return free;   // 1.0.0-beta.8: guidato solo in italiano (e inglese, sopra)
         // capita grazie alla memoria della conversazione ("adesso puoi chiudere"): vale il libero
         if (convCtx.fresh() && nlu.parse(free).kind == VoiceCommand.Kind.UNKNOWN) {
             com.mg4.voice.nlu.Nlu.Context probe = new com.mg4.voice.nlu.Nlu.Context();
@@ -1451,7 +1577,7 @@ public final class AssistantService extends Service implements OverlayController
         if (stt != null) stt.shutdown();
         if (tts != null) tts.shutdown();
         if (focus != null) focus.abandon();
-        com.mg4.voice.audio.Ducker.end(this, "servizio fermato");
+        try { com.mg4.voice.audio.Ducker.end(this, "servizio fermato"); } catch (Throwable ignored) {}
         com.mg4.voice.audio.Mic.busyListener = null;
         if (vr != null) vr.unbind();
         if (overlay != null) overlay.hide();

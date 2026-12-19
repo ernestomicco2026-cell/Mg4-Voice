@@ -107,6 +107,10 @@ public final class PiperTts implements TtsEngine {
                     // 1.0: dal pacchetto lingua (file normali)
                     model = pm.getAbsolutePath();
                     tokens = new File(pm.getParentFile(), "tokens.txt").getAbsolutePath();
+                    // 1.0.0-beta.18 (issue #3): con un file mancante il motore nativo puo' chiudere l'app senza
+                    // eccezione; si controlla prima e si passa alla voce di riserva (onError → TTS di sistema)
+                    if (!new File(tokens).isFile() || pm.length() == 0)
+                        throw new IllegalStateException("voce del pacchetto incompleta");
                     File esp = new File(pm.getParentFile(), "espeak-ng-data");
                     if (esp.isDirectory()) dataDir = esp.getAbsolutePath();
                     readVoiceInfo(new File(pm.getParentFile(), "voice.txt"));

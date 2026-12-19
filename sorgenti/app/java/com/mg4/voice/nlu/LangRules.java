@@ -117,9 +117,29 @@ public final class LangRules {
         return s.trim();
     }
 
-    private static void fr(String re, String it) { FR.add(new Rule(re, it)); }
-    private static void pl(String re, String it) { PL.add(new Rule(re, it)); }
-    private static void en(String re, String it) { EN.add(new Rule(re, it)); }
+    /**
+     * 1.0.0-beta.18 (issue #3, crash all'avvio): ogni regola si compila da sola; una regola che Android non accetta
+     * si salta (e si conta per verifica.lingua) invece di far chiudere l'app come nella beta.8.
+     */
+    public static volatile int broken;
+    public static volatile String brokenFirst;
+
+    private static void add(List<Rule> l, String lang, String re, String it) {
+        try { l.add(new Rule(re, it)); }
+        catch (Throwable e) {
+            broken++;
+            if (brokenFirst == null) brokenFirst = lang + " " + l.size() + " · " + e.getClass().getSimpleName();
+        }
+    }
+
+    private static void fr(String re, String it) { add(FR, "fr", re, it); }
+    private static void pl(String re, String it) { add(PL, "pl", re, it); }
+    private static void en(String re, String it) { add(EN, "en", re, it); }
+
+    /** Numero di regole caricate per lingua (per verifica.lingua). */
+    public static int count(String lang) {
+        return "fr".equals(lang) ? FR.size() : "pl".equals(lang) ? PL.size() : "en".equals(lang) ? EN.size() : 0;
+    }
 
     static {
         // ============================== FRANÇAIS ==============================
@@ -264,6 +284,15 @@ public final class LangRules {
         en("^(turn|switch) off (the )?(front )?fog ?lights?$|^(turn|switch) (the )?fog ?lights? off$", "spegni i fendinebbia");
         en("\\bfog ?lights?\\b", "accendi i fendinebbia");
 
+        // 1.0.0-beta.18 (issue #3, audio 3920b5d0): l'inizio della frase viene tagliato ("set" → "said", "det") e
+        // "degrees" diventa "to be" / "three"; "turn on the climate" → "on the climate"; "climate on" senza "turn".
+        en("^(said|det|set|sit|sat|that|seth|sets|says|so) (the )?(temperature |temp )?(to |at )?(\\d{2})( degrees?| to be| be| 3| 2| to| please)?$", "metti $5 gradi");
+        en("^(on|turned on|turning on|done) (the )?(ac|a c|air conditioning|air conditioner|aircon|air con|climate|climate control|heating)$"
+                + "|^(the )?(ac|a c|air conditioning|air conditioner|aircon|air con|climate|climate control|heating) on$", "accendi il clima");
+        en("^(off|turned off) (the )?(ac|a c|air conditioning|air conditioner|aircon|air con|climate|climate control|heating)$"
+                + "|^(the )?(ac|a c|air conditioning|air conditioner|aircon|air con|climate|climate control|heating) off$", "spegni il clima");
+        en("^(warmer|a warmer|the warmer|bummer|walmer|war more)$", "più caldo");
+        en("^(the )?(temperature|temp) (\\d{2})( degrees?)?$", "metti $3 gradi");
         en("\\b(\\d{2})( degrees| degree| °)( and a half)?\\b", "metti $1 gradi");
         en("^(set|put|change|make it|turn|raise|lower) (the )?(temperature |temp |climate |ac |a c |heating |heat )?(to |at )?(\\d{2})$", "metti $5 gradi");
         en("^(the )?(temperature|temp|climate|ac|heating) (to |at )(\\d{2})$", "metti $4 gradi");

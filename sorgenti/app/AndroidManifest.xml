@@ -44,6 +44,11 @@
     <uses-permission android:name="android.permission.SET_PREFERRED_APPLICATIONS" />
     <uses-permission android:name="android.permission.GRANT_RUNTIME_PERMISSIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 1.0.0-beta.18 (issue #3): con targetSdk 28 senza questo permesso Android chiude in silenzio la richiesta
+         di disinstallazione (pulsante Disinstalla che "non fa niente") -->
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- 1.0.0-beta.18: pacchetto della lingua rovinato riscaricato da solo solo su Wi-Fi (rete senza limiti) -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:label="@string/app_name"

@@ -38,4 +38,10 @@
     <string name="s_whatsnew">Novidades da versão %s</string>
     <string name="s_ok">OK</string>
     <string name="s_parked">Faz isto com o carro parado e as janelas fechadas.</string>
+    <string name="h_share">Ajudar no treino</string>
+    <string name="h_share_desc">Envia de forma anónima as frases dos treinos, gravações curtas dos comandos e os registos técnicos, para o assistente perceber melhor. Só um código aleatório: sem número de chassis, nomes ou números de telefone. Desliga-se quando quiseres.</string>
+    <string name="h_pack_missing">Falta o pacote de idioma (%s): toca aqui para o descarregar</string>
+    <string name="h_pack_redownload">O pacote de idioma (%s) estava danificado: a descarregar de novo…</string>
+    <string name="h_mic_busy">Microfone ocupado: outra app do carro está a usá-lo</string>
+    <string name="h_uninstall_fallback">O Android não abriu o pedido de desinstalação. Toca em OK: abre-se a página do MG4 Voice nas definições do Android. Aí toca em «Desinstalar» e depois em «OK». O assistente original já voltou.</string>
 </resources>

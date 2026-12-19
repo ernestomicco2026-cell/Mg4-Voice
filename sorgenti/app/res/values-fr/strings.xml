@@ -57,7 +57,7 @@
     <string name="h_rhd">Conduite à droite</string>
     <string name="h_rhd_desc">La sphère apparaît à droite.</string>
     <string name="h_share">Aider à l\'entraînement</string>
-    <string name="h_share_desc">Envoie anonymement les entraînements et les journaux, sans le numéro de châssis.</string>
+    <string name="h_share_desc">Envoie anonymement les phrases des entraînements, de courts enregistrements des commandes et les journaux techniques, pour que l\'assistant comprenne mieux. Seulement un code aléatoire : ni numéro de châssis, ni noms, ni numéros de téléphone. Désactivable à tout moment.</string>
     <string name="h_autoupd">Mises à jour automatiques</string>
     <string name="h_autoupd_desc">Installe les nouvelles versions toute seule quand l\'assistant est inactif.</string>
     <string name="h_try">Essayer l\'assistant</string>
@@ -102,4 +102,8 @@
     <string name="h_uninstall">Désinstaller MG4 Voice</string>
     <string name="h_uninstall_desc">Remet d\'abord l\'assistant d\'origine, puis ouvre la désinstallation.</string>
     <string name="h_uninstall_q">Désinstaller MG4 Voice ? L\'assistant d\'origine revient.</string>
+    <string name="h_pack_missing">Le pack de langue (%s) est manquant : touchez ici pour le télécharger</string>
+    <string name="h_pack_redownload">Le pack de langue (%s) était endommagé : nouveau téléchargement en cours…</string>
+    <string name="h_mic_busy">Micro occupé : une autre application de la voiture l\'utilise</string>
+    <string name="h_uninstall_fallback">Android n\'a pas ouvert la demande de désinstallation. Touchez OK : la page de MG4 Voice s\'ouvre dans les paramètres d\'Android. Touchez « Désinstaller », puis « OK ». L\'assistant d\'origine est déjà revenu.</string>
 </resources>

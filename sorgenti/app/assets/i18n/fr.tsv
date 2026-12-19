@@ -515,3 +515,55 @@ la radio non permette la ricerca dei brani	la radio ne permet pas de chercher le
 Navigazione	Navigation
 naviga verso via Roma 10	navigue vers 10 rue de Rivoli
 apre il navigatore con la destinazione	ouvre le GPS avec la destination
+Nessuna risposta	Pas de réponse
+Non ho sentito la frase. Vuoi riprovare? Con «No» questa frase si salta.	Je n'ai pas entendu la phrase. Vous voulez réessayer ? Avec « Non », cette phrase est passée.
+Resta in SILENZIO per 5 secondi (clima e ventola come li usi di solito)…	Restez SILENCIEUX pendant 5 secondes (clim et ventilation comme d'habitude)…
+Leggi ad alta voce, con il tono che userai in auto:	Lisez à voix haute, sur le ton que vous utiliserez en voiture :
+"Ciao MG, metti ventuno gradi e alza il volume della radio"	« Salut MG, mets vingt et un degrés et monte le volume de la radio »
+Dì: "{0}"  ({1} di {2})	Dites : « {0} »  ({1} sur {2})
+poi resta in silenzio un attimo	puis restez silencieux un instant
+Dì: "{0}" e poi resta in silenzio (hai 12 secondi)	Dites : « {0} » puis restez silencieux (vous avez 12 secondes)
+Per 60 secondi parla normalmente (anche con un passeggero) o lascia la radio accesa.	Pendant 60 secondes, parlez normalement (même avec un passager) ou laissez la radio allumée.
+NON dire "Ehi MG", "Hey MG" né "Ciao MG".	Ne dites PAS « Hé MG », « Hey MG » ni « Salut MG ».
+Non era giusto. Ripeti:	Ce n'était pas ça. Répétez :
+Dillo come ti viene, come parleresti a una persona.	Dites-le comme ça vient, comme vous parleriez à une personne.
+Ora dillo in un ALTRO modo.	Maintenant, dites-le d'une AUTRE façon.
+Hai FREDDO in macchina.	Vous avez FROID dans la voiture.
+Hai CALDO in macchina.	Vous avez CHAUD dans la voiture.
+Il vetro davanti è APPANNATO.	Le pare-brise est EMBUÉ.
+C'è TROPPA ARIA dalle bocchette.	Il y a TROP D'AIR qui sort des aérateurs.
+Vuoi scaldarti il SEDILE.	Vous voulez chauffer votre SIÈGE.
+Hai le MANI FREDDE sul volante.	Vous avez les MAINS FROIDES sur le volant.
+La musica è TROPPO ALTA.	La musique est TROP FORTE.
+NON SENTI bene la musica.	Vous N'ENTENDEZ PAS bien la musique.
+Vuoi SILENZIO un attimo.	Vous voulez du SILENCE un instant.
+La canzone NON TI PIACE.	La chanson NE VOUS PLAÎT PAS.
+Vuoi ascoltare la RADIO.	Vous voulez écouter la RADIO.
+Vuoi sapere se ce la fai ad ARRIVARE.	Vous voulez savoir si vous allez ARRIVER à destination.
+Vuoi sapere quanta BATTERIA hai.	Vous voulez savoir combien de BATTERIE il vous reste.
+Vuoi ABBASSARE il tuo finestrino.	Vous voulez BAISSER votre vitre.
+fa un freddo cane	il fait un froid de canard
+si muore di caldo	on crève de chaud
+la musica è troppo alta	la musique est trop forte
+il vetro è appannato	le pare-brise est embué
+{0}/{1} = {2}% · da sistemare: {3}	{0}/{1} = {2}% · à corriger : {3}
+{0}/{1} = {2}% · tutto ok!	{0}/{1} = {2}% · tout est bon !
+Nessun riconoscitore vocale sul sistema	Aucune reconnaissance vocale sur le système
+errore audio	erreur audio
+errore client	erreur client
+permesso microfono mancante	autorisation du micro manquante
+errore di rete	erreur réseau
+timeout di rete	délai réseau dépassé
+riconoscitore occupato	reconnaissance occupée
+errore del server	erreur du serveur
+errore ({0})	erreur ({0})
+(prova, non eseguito) {0}	(essai, non exécuté) {0}
+Nessun brano	Aucun titre
+Inserisci una chiavetta USB	Insérez une clé USB
+Collega una chiavetta USB	Branchez une clé USB
+Musica Bluetooth	Musique Bluetooth
+Avvia la riproduzione sul telefono	Lancez la lecture sur le téléphone
+Avvia la musica dal telefono	Lancez la musique depuis le téléphone
+Il servizio radio non risponde	Le service radio ne répond pas
+{0}  ·  beta	{0}  ·  bêta
+Esempio: quando dico "freschino" intendo "più freddo". Anche a voce: "quando dico freschino intendo più freddo". Tocca una riga per toglierla.	Exemple : quand je dis « frisquet », je veux dire « plus froid ». Aussi à la voix : « quand je dis frisquet je veux dire plus froid ». Touchez une ligne pour la supprimer.

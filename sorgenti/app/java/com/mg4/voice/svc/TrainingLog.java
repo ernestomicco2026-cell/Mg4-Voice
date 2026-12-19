@@ -154,6 +154,28 @@ public final class TrainingLog {
         }
     }
 
+    /** 1.0.0-beta.18 (issue #3): verifica.allenamento, ultimo allenamento completato o dove si e' fermato. */
+    public static String check(Context c) {
+        try {
+            File[] fs = new File(c.getFilesDir(), "allenamenti").listFiles();
+            if (fs == null || fs.length == 0) return "non disponibile: nessun allenamento fatto";
+            java.util.Arrays.sort(fs, (a, b) -> a.getName().compareTo(b.getName()));
+            File f = fs[fs.length - 1];
+            JSONObject o;
+            try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { o = new JSONObject(new String(Packs.readAll(in), "UTF-8")); }
+            JSONArray ph = o.optJSONArray("frasi"), st = o.optJSONArray("passi");
+            int ok = 0, n = ph == null ? 0 : ph.length();
+            for (int i = 0; i < n; i++) if (ph.getJSONObject(i).optBoolean("ok")) ok++;
+            String when = o.optString("inizio", "?");
+            String what = "\"" + o.optString("procedura", "?") + "\" del " + when + " (" + o.optString("lingua", "?") + ") · " + ok + "/" + n + " frasi giuste";
+            if (!o.optBoolean("interrotta")) return "✓ ultimo allenamento completato: " + what;
+            String last = st != null && st.length() > 0 ? st.getJSONObject(st.length() - 1).optString("passo", "?") : "prima del primo passo";
+            return "✗ ultimo allenamento fermato dopo \"" + last + "\": " + what;
+        } catch (Throwable e) {
+            return "non disponibile: " + e.getClass().getSimpleName();
+        }
+    }
+
     private static void trim(File dir) {
         File[] fs = dir.listFiles();
         if (fs == null || fs.length <= 100) return;

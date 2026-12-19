@@ -11,8 +11,8 @@ KEYSTORE="${KEYSTORE:-$ROOT/keys/platform.p12}"
 KEY_PASS="${KEY_PASS:-android}"
 KEY_ALIAS="${KEY_ALIAS:-platform}"
 
-VERSION_CODE=117
-VERSION_NAME=1.0.0-beta.17
+VERSION_CODE=118
+VERSION_NAME=1.0.0-beta.18
 OUT_NAME="MG4-Voice-$VERSION_NAME.apk"
 
 rm -rf "$OUT"
@@ -26,6 +26,10 @@ LIBS=""
 for j in "$T"/libs/*.jar; do [ -f "$j" ] && LIBS="$LIBS:$j"; done
 LIBS="${LIBS#:}"
 ASSETS_ARG=()
+echo "==> testi (1.0.0-beta.18: tabelle delle traduzioni e controllo dei testi italiani rimasti)"
+python3 "$T/i18n/frasi.py" > /dev/null || { echo "tabelle delle traduzioni non generate"; exit 1; }
+python3 "$T/i18n/controlla_testi.py" || { echo "controllo dei testi fallito"; exit 1; }
+
 # 1.0.0-beta.10: i modelli di "Ehi MG con sherpa-onnx" (assets/kws, circa 5 MB) restano fuori dall'APK.
 # Nessuna auto usa quel metodo (log: sempre "Vosk (grammatica)") e con loro l'APK passava da 13 a 18,5 MB: le auto
 # con la connessione lenta non riuscivano piu' a scaricare l'aggiornamento. Senza i file l'opzione sparisce da sola

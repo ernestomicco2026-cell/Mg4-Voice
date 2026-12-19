@@ -515,3 +515,55 @@ la radio non permette la ricerca dei brani	the radio doesn't allow searching for
 Navigazione	Navigation
 naviga verso via Roma 10	navigate to 10 Downing Street
 apre il navigatore con la destinazione	opens the navigator with the destination
+Nessuna risposta	No answer
+Non ho sentito la frase. Vuoi riprovare? Con «No» questa frase si salta.	I didn't hear the phrase. Do you want to try again? "No" skips this phrase.
+Resta in SILENZIO per 5 secondi (clima e ventola come li usi di solito)…	Stay SILENT for 5 seconds (climate and fan as you usually use them)…
+Leggi ad alta voce, con il tono che userai in auto:	Read aloud, in the tone you will use in the car:
+"Ciao MG, metti ventuno gradi e alza il volume della radio"	"Hey MG, set twenty one degrees and turn up the radio volume"
+Dì: "{0}"  ({1} di {2})	Say: "{0}"  ({1} of {2})
+poi resta in silenzio un attimo	then stay silent for a moment
+Dì: "{0}" e poi resta in silenzio (hai 12 secondi)	Say: "{0}" and then stay silent (you have 12 seconds)
+Per 60 secondi parla normalmente (anche con un passeggero) o lascia la radio accesa.	For 60 seconds talk normally (also with a passenger) or leave the radio on.
+NON dire "Ehi MG", "Hey MG" né "Ciao MG".	Do NOT say "Hey MG", "Hi MG" or "Okay MG".
+Non era giusto. Ripeti:	That wasn't right. Say again:
+Dillo come ti viene, come parleresti a una persona.	Say it the way it comes to you, as you would talk to a person.
+Ora dillo in un ALTRO modo.	Now say it in ANOTHER way.
+Hai FREDDO in macchina.	You feel COLD in the car.
+Hai CALDO in macchina.	You feel HOT in the car.
+Il vetro davanti è APPANNATO.	The windscreen is MISTED UP.
+C'è TROPPA ARIA dalle bocchette.	There's TOO MUCH AIR from the vents.
+Vuoi scaldarti il SEDILE.	You want to heat your SEAT.
+Hai le MANI FREDDE sul volante.	Your HANDS are COLD on the steering wheel.
+La musica è TROPPO ALTA.	The music is TOO LOUD.
+NON SENTI bene la musica.	You CAN'T HEAR the music well.
+Vuoi SILENZIO un attimo.	You want SILENCE for a moment.
+La canzone NON TI PIACE.	You DON'T LIKE the song.
+Vuoi ascoltare la RADIO.	You want to listen to the RADIO.
+Vuoi sapere se ce la fai ad ARRIVARE.	You want to know if you can MAKE IT there.
+Vuoi sapere quanta BATTERIA hai.	You want to know how much BATTERY you have.
+Vuoi ABBASSARE il tuo finestrino.	You want to LOWER your window.
+fa un freddo cane	it's freezing cold
+si muore di caldo	it's boiling hot
+la musica è troppo alta	the music is too loud
+il vetro è appannato	the windscreen is misted up
+{0}/{1} = {2}% · da sistemare: {3}	{0}/{1} = {2}% · to fix: {3}
+{0}/{1} = {2}% · tutto ok!	{0}/{1} = {2}% · all good!
+Nessun riconoscitore vocale sul sistema	No speech recogniser on the system
+errore audio	audio error
+errore client	client error
+permesso microfono mancante	microphone permission missing
+errore di rete	network error
+timeout di rete	network timeout
+riconoscitore occupato	recogniser busy
+errore del server	server error
+errore ({0})	error ({0})
+(prova, non eseguito) {0}	(test, not carried out) {0}
+Nessun brano	No track
+Inserisci una chiavetta USB	Insert a USB stick
+Collega una chiavetta USB	Connect a USB stick
+Musica Bluetooth	Bluetooth music
+Avvia la riproduzione sul telefono	Start playback on the phone
+Avvia la musica dal telefono	Start the music from the phone
+Il servizio radio non risponde	The radio service isn't responding
+{0}  ·  beta	{0}  ·  beta
+Esempio: quando dico "freschino" intendo "più freddo". Anche a voce: "quando dico freschino intendo più freddo". Tocca una riga per toglierla.	Example: when I say "chilly" I mean "colder". Also by voice: "when I say chilly I mean colder". Tap a line to remove it.

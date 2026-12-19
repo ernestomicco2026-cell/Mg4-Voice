@@ -143,6 +143,78 @@ public class SmokeTest {
                 "tempi di fine frase");
         check(!com.mg4.voice.audio.Mic.busyRecently(60_000), "microfono: occupato senza motivo");
         // ---- 1.0.0-beta.16: tabelle del servizio radio SWI68 (verificate sugli APK)
+        // ---- 1.0.0-beta.18 (issue #3)
+        int f18 = fails;
+        String[][] en18 = {{"set the temperature to twenty one", "metti 21 gradi"}, {"turn on the ac", "accendi il clima"},
+                {"turn on the AC", "accendi il clima"}, {"climate on", "accendi il clima"}, {"climate off", "spegni il clima"},
+                {"twenty one degrees", "metti 21 gradi"}, {"21 degrees", "metti 21 gradi"}, {"set the temperature to 21", "metti 21 gradi"},
+                {"hey mg set the temperature to twenty one", "metti 21 gradi"}, {"set twenty one degrees", "metti 21 gradi"},
+                {"said twenty one to be", "metti 21 gradi"}, {"det twenty one degrees", "metti 21 gradi"}, {"on the climate", "accendi il clima"},
+                {"the climate on", "accendi il clima"}, {"ac on", "accendi il clima"}, {"ac off", "spegni il clima"}, {"warmer", "più caldo"},
+                {"bummer", "più caldo"}, {"cooler", "più freddo"}, {"turn the ac on", "accendi il clima"}, {"fan to three", "ventola al 3"},
+                {"fan speed three", "ventola al 3"}, {"play the radio", "metti la radio"}, {"next station", "prossima stazione"},
+                {"call back", "richiama l'ultimo numero"}, {"missed calls", "chiamate perse"}, {"take me home", "portami a casa"},
+                {"temperature twenty two", "metti 22 gradi"}, {"set eighteen degrees", "metti 18 gradi"}};
+        for (String[] x : en18) {
+            String it = com.mg4.voice.nlu.LangRules.toItalian(x[0], "en");
+            check(x[1].equals(it), "inglese beta.18: \"" + x[0] + "\" → \"" + it + "\" (atteso \"" + x[1] + "\")");
+        }
+        String[] enAct = {"set the temperature to twenty one", "turn on the ac", "climate on", "twenty one degrees", "on the climate",
+                "warmer", "fan to three", "play the radio", "missed calls"};
+        for (String x : enAct) check(isAction(nlu, com.mg4.voice.nlu.LangRules.toItalian(x, "en"), null), "inglese beta.18: non eseguito \"" + x + "\"");
+        check(com.mg4.voice.nlu.LangRules.broken == 0, "regole delle lingue saltate: " + com.mg4.voice.nlu.LangRules.brokenFirst);
+        check(com.mg4.voice.nlu.LangRules.count("en") > 60 && com.mg4.voice.nlu.LangRules.count("fr") > 60 && com.mg4.voice.nlu.LangRules.count("pl") > 60,
+                "regole caricate: en " + com.mg4.voice.nlu.LangRules.count("en") + ", fr " + com.mg4.voice.nlu.LangRules.count("fr") + ", pl " + com.mg4.voice.nlu.LangRules.count("pl"));
+        // guidato inglese: {libero, guidato, atteso}
+        // (sul computer i comandi per l'auto non si possono costruire: qui solo i casi che restano sul libero; la scelta del
+        // guidato si prova con exactAndClose / shareContent e con gli audio veri, tabella nel resoconto)
+        String[][] ch = {{"hello", "warmer", "hello"}, {"thank you", "warmer", "thank you"}, {"what a lovely day today", "warmer", "what a lovely day today"}};
+        check(com.mg4.voice.nlu.CommandPhrasesEn.exactAndClose("the mood", "warmer", "warmer"), "guidato: \"the mood\" → warmer");
+        check(com.mg4.voice.nlu.CommandPhrasesEn.exactAndClose("bummer", "warmer", "warmer"), "guidato: \"bummer\" → warmer");
+        check(!com.mg4.voice.nlu.CommandPhrasesEn.exactAndClose("the mood", "[unk] warmer", "warmer"), "guidato: con [unk] non vale");
+        check(!com.mg4.voice.nlu.CommandPhrasesEn.exactAndClose("what a lovely day", "warmer", "warmer"), "guidato: frase lunga non diventa un comando");
+        check(!com.mg4.voice.nlu.CommandPhrasesEn.exactAndClose("hello there friend", "climate on", "climate on"), "guidato: tre parole non diventano \"climate on\"");
+        check(!com.mg4.voice.nlu.CommandPhrasesEn.exactAndClose("the mood", "warmer degrees", "warmer degrees"), "guidato: frase non nell'elenco");
+        check(com.mg4.voice.nlu.CommandPhrasesEn.shareContent("said twenty one to be", "set twenty one three"), "guidato: numero in comune");
+        check(!com.mg4.voice.nlu.CommandPhrasesEn.shareContent("the mood", "warmer"), "guidato: nessuna parola in comune");
+        for (String[] x : ch) {
+            try {
+                String got = com.mg4.voice.nlu.CommandPhrasesEn.choose(nlu, x[0], x[1], new StringBuilder());
+                check(x[2].equals(got), "guidato inglese: libero \"" + x[0] + "\" guidato \"" + x[1] + "\" → \"" + got + "\" (atteso \"" + x[2] + "\")");
+            } catch (Throwable e) { if (!isStub(e)) throw e; }
+        }
+        check(!com.mg4.voice.nlu.CommandPhrasesEn.all().contains("unmute"), "guidato inglese: \"unmute\" non e' nel modello");
+        check(com.mg4.voice.nlu.CommandPhrasesEn.all().contains("set the temperature to twenty one"), "guidato inglese: manca la frase della temperatura");
+        // avvio protetto
+        check(!com.mg4.voice.svc.Avvio.step("prova", () -> { throw new IllegalStateException("x"); }), "avvio: errore non preso");
+        check(com.mg4.voice.svc.Avvio.errors.contains("prova · IllegalStateException"), "avvio: riga avvio.errore senza punto e classe");
+        com.mg4.voice.svc.Avvio.errors.clear();
+        // pacchetto della lingua: mancante, a meta', rovinato, integro
+        java.io.File pr = Files.createTempDirectory("packs").toFile();
+        check("mancante".equals(com.mg4.voice.svc.Packs.checkDir(pr, "en")), "pacchetto: mancante");
+        new java.io.File(pr, "lang-en.zip.part").createNewFile();
+        check("a metà".equals(com.mg4.voice.svc.Packs.checkDir(pr, "en")), "pacchetto: a metà");
+        java.io.File d = new java.io.File(pr, "lang-en");
+        new java.io.File(d, "model/am").mkdirs(); new java.io.File(d, "model/conf").mkdirs(); new java.io.File(d, "model/graph").mkdirs();
+        new java.io.File(d, ".ok").createNewFile();
+        check(String.valueOf(com.mg4.voice.svc.Packs.checkDir(pr, "en")).startsWith("rovinato"), "pacchetto: rovinato non riconosciuto");
+        Files.write(new java.io.File(d, "model/am/final.mdl").toPath(), new byte[]{1});
+        Files.write(new java.io.File(d, "model/graph/HCLr.fst").toPath(), new byte[]{1});
+        new java.io.File(d, "tts/espeak-ng-data").mkdirs();
+        Files.write(new java.io.File(d, "tts/v.onnx").toPath(), new byte[]{1});
+        check(String.valueOf(com.mg4.voice.svc.Packs.checkDir(pr, "en")).startsWith("rovinato: voce"), "pacchetto: voce senza tokens non riconosciuta");
+        Files.write(new java.io.File(d, "tts/tokens.txt").toPath(), new byte[]{1});
+        check(com.mg4.voice.svc.Packs.checkDir(pr, "en") == null, "pacchetto integro segnalato come rovinato: " + com.mg4.voice.svc.Packs.checkDir(pr, "en"));
+        // testi inglesi: le frasi nuove dell'allenamento e dell'avvio sono tradotte
+        try (java.io.Reader r = new java.io.InputStreamReader(new java.io.FileInputStream(app + "/assets/i18n/en.tsv"), StandardCharsets.UTF_8)) {
+            com.mg4.voice.i18n.Tr.load("en", r);
+            String[] must = {"Nessuna risposta", "Non ho sentito la frase. Vuoi riprovare? Con «No» questa frase si salta.",
+                    "Resta in SILENZIO per 5 secondi (clima e ventola come li usi di solito)…", "(prova, non eseguito) ac.open",
+                    "Dì:\n\n\"metti ventuno gradi\"", "Nuova voce disponibile"};
+            for (String t : must) check(!t.equals(com.mg4.voice.i18n.Tr.t(t)), "inglese: manca la traduzione di \"" + t + "\"");
+        } catch (Throwable e) { if (!isStub(e)) throw e; }
+        System.out.println("    beta.18: " + (en18.length + enAct.length + 2 + ch.length + 8 + 2 + 2 + 6 + 6) + " prove (inglese, guidato, avvio protetto, pacchetto lingua, testi)"
+                + (fails == f18 ? "" : ", errori: " + (fails - f18)));
         int f16 = fails;
         String[][] rt = {
                 {"RadioService.3A111 (1)", "-1,21,26,51", "3A111 (codici da 21 spostati di uno)"},

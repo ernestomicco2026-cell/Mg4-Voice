@@ -57,7 +57,7 @@
     <string name="h_rhd">Guida a destra</string>
     <string name="h_rhd_desc">La sfera compare sul lato destro.</string>
     <string name="h_share">Contribuisci all\'allenamento</string>
-    <string name="h_share_desc">Invia in forma anonima allenamenti e log, senza numero di telaio.</string>
+    <string name="h_share_desc">Invia in forma anonima le frasi degli allenamenti, brevi registrazioni dei comandi e i log tecnici, per far capire meglio l\'assistente. Solo un codice casuale: niente numero di telaio, nomi o numeri di telefono. Si spegne quando vuoi.</string>
     <string name="h_autoupd">Aggiornamenti automatici</string>
     <string name="h_autoupd_desc">Installa da solo le nuove versioni quando l\'assistente è fermo.</string>
     <string name="h_try">Prova l\'assistente</string>
@@ -102,4 +102,8 @@
     <string name="h_uninstall">Disinstalla MG4 Voice</string>
     <string name="h_uninstall_desc">Prima rimette l\'assistente originale, poi apre la disinstallazione.</string>
     <string name="h_uninstall_q">Disinstallare MG4 Voice? Torna l\'assistente originale.</string>
+    <string name="h_pack_missing">Manca il pacchetto della lingua (%s): tocca qui per scaricarlo</string>
+    <string name="h_pack_redownload">Il pacchetto della lingua (%s) era rovinato: lo sto riscaricando…</string>
+    <string name="h_mic_busy">Microfono occupato: lo sta usando un\'altra app dell\'auto</string>
+    <string name="h_uninstall_fallback">Android non ha aperto la richiesta di disinstallazione. Tocca OK: si apre la pagina di MG4 Voice nelle impostazioni di Android. Lì tocca «Disinstalla» e poi «OK». L\'assistente originale è già tornato.</string>
 </resources>

@@ -215,6 +215,7 @@ public final class Diag {
                 File f = dayFile(app, new Date());
                 try (OutputStream o = new FileOutputStream(f, true)) { o.write((line + "\n").getBytes("UTF-8")); }
             } catch (Throwable ignored) {}
+            Avvio.record(app, "crash java");   // 1.0.0-beta.18: storia per verifica.avvio
             if (prev != null) prev.uncaughtException(t, e);
         });
     }

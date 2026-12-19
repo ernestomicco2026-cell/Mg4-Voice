@@ -9,9 +9,17 @@ import android.os.Build;
 public final class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
-        if (!new Prefs(ctx).enabled()) return;
-        Intent svc = new Intent(ctx, AssistantService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(svc);
-        else ctx.startService(svc);
+        // 1.0.0-beta.18 (issue #3): prima dello sblocco le impostazioni non si possono leggere ("SharedPreferences in
+        // credential encrypted storage are not available until after user is unlocked"): si aspetta BOOT_COMPLETED.
+        try {
+            android.os.UserManager um = (android.os.UserManager) ctx.getSystemService(Context.USER_SERVICE);
+            if (um != null && !um.isUserUnlocked()) return;
+            if (!new Prefs(ctx).enabled()) return;
+            Intent svc = new Intent(ctx, AssistantService.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) ctx.startForegroundService(svc);
+            else ctx.startService(svc);
+        } catch (Throwable e) {
+            try { Diag.init(ctx); Avvio.error("accensione", e); } catch (Throwable ignored) {}
+        }
     }
 }

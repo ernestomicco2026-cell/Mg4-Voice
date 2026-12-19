@@ -260,8 +260,22 @@ final class Procedures {
         }
         String want = expected != null ? expected : AssistantService.runPhrase(phrase, false, false).what;
         String lastHeardFree = null;
-        for (int attempt = 1; attempt <= 2; attempt++) {
+        int noAnswer = 0;
+        for (int attempt = 1; attempt <= 2 && !h.cancelled(); attempt++) {
             AssistantService.PhraseResult r = listenDry(h, (attempt == 1 ? "Dì:" : "Non ho capito bene. Ripeti:") + "\n\n\"" + phrase + "\"");
+            // 1.0.0-beta.18 (issue #3, auto 3920b5d0): nessuna risposta entro il tempo massimo (ascolto non partito,
+            // voce non sentita). Prima si usava il testo della frase precedente e il passo restava fermo: ora si dice
+            // cosa e' successo e si chiede se riprovare o saltare la frase.
+            if (r == null) {
+                noAnswer++;
+                com.mg4.voice.svc.Diag.event("allenamento", "nessuna risposta in " + LISTEN_MAX_MS / 1000 + " s (" + noAnswer + "ª volta)"
+                        + " · riconoscimento " + (AssistantService.sttReady() ? "pronto" : "NON pronto"));
+                Boolean again = noAnswer <= 2 ? h.ask(com.mg4.voice.i18n.Tr.t("Nessuna risposta"),
+                        com.mg4.voice.i18n.Tr.t("Non ho sentito la frase. Vuoi riprovare? Con «No» questa frase si salta.")) : Boolean.FALSE;
+                if (Boolean.TRUE.equals(again)) { attempt--; continue; }
+                s.detail = "saltata: nessuna risposta";
+                return GuidedCheck.Status.SKIP;
+            }
             String free = VoskStt.lastFree == null ? "" : VoskStt.lastFree.trim();
             com.mg4.voice.svc.TrainingLog.phrase("comando", phrase, want, free, VoskStt.lastGrammar, r == null ? null : r.what,
                     r != null && r.what != null && want != null && r.what.contains(want), attempt, false);
@@ -303,7 +317,7 @@ final class Procedures {
             try {
                 AssistantService.holdMic(300);   // riavvia l'ascolto in modalita' addestramento
                 GuidedCheck.waitFor(AssistantService::wakeRunning, 8000);
-                for (String word : new String[]{"Ehi MG", "Hey MG", "Ciao MG"}) {
+                for (String word : wakeWords()) {
                     for (int i = 1; i <= reps && !h.cancelled(); i++) {
                         tot++;
                         long t0 = System.currentTimeMillis();
@@ -332,6 +346,16 @@ final class Procedures {
         });
     }
 
+    /**
+     * 1.0.0-beta.18 (issue #3, auto 3920b5d0): in inglese si allenano le frasi inglesi della parola di attivazione
+     * (prima anche "Ehi MG" e "Ciao MG", che il modello inglese non conosce: "Ciao MG" non sentita). Le altre lingue
+     * come prima.
+     */
+    static String[] wakeWords() {
+        if ("en".equals(com.mg4.voice.i18n.Tr.lang())) return new String[]{"Hey MG", "Hi MG", "Okay MG"};
+        return new String[]{"Ehi MG", "Hey MG", "Ciao MG"};
+    }
+
     /** Prova vera: con l'ascolto normale, "Ehi MG", "Hey MG" e "Ciao MG" devono aprire l'assistente. */
     private GuidedCheck.Step wakeTest() {
         return new GuidedCheck.Step("Prova attivazione", "Dì \"Ehi MG\", \"Hey MG\" e \"Ciao MG\"", (s, h) -> {
@@ -340,7 +364,7 @@ final class Procedures {
             if (!AssistantService.wakeRunning()) { s.detail = "parola di attivazione non in ascolto"; return GuidedCheck.Status.FAIL; }
             int ok = 0;
             StringBuilder d = new StringBuilder();
-            String[] words = {"Ehi MG", "Hey MG", "Ciao MG"};
+            String[] words = wakeWords();
             for (String w : words) {
                 long t0 = System.currentTimeMillis();
                 h.prompt("Prova attivazione", "Dì: \"" + w + "\" e poi resta in silenzio (hai 12 secondi)");
@@ -394,13 +418,19 @@ final class Procedures {
     }
 
     /** Apre l'ascolto in prova (non esegue), mostra l'istruzione e restituisce cosa e' stato capito. */
+    /** 1.0.0-beta.18: attesa massima di una frase dell'allenamento (ascolto + risposta). */
+    static final long LISTEN_MAX_MS = 15_000;
+
     private AssistantService.PhraseResult listenDry(GuidedCheck.Host h, String instruction) throws InterruptedException {
         AssistantService.PhraseResult before = AssistantService.lastResult;
+        // 1.0.0-beta.18: niente testo vecchio se l'ascolto non parte (VoskStt lo azzera anche a ogni ascolto)
+        VoskStt.lastFree = "";
+        VoskStt.lastGrammar = "";
         AssistantService.dryRunNext = true;
         h.prompt("Addestramento", instruction);
         Intent i = new Intent(ctx, AssistantService.class).setAction(AssistantService.ACTION_OPEN);
         if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i); else ctx.startService(i);
-        GuidedCheck.waitFor(() -> AssistantService.lastResult != before, 15000);
+        GuidedCheck.waitFor(() -> AssistantService.lastResult != before, LISTEN_MAX_MS);
         h.hidePrompt();
         AssistantService.dryRunNext = false;
         AssistantService.PhraseResult r = AssistantService.lastResult;

@@ -60,7 +60,10 @@ public final class Tr {
 
     /** Carica la tabella della lingua scelta (da chiamare all'avvio e quando si cambia lingua). */
     public static synchronized void init(Context c) {
-        String l = c.getSharedPreferences("mg4voice", Context.MODE_PRIVATE).getString("lang", null);
+        String l;
+        // 1.0.0-beta.18 (issue #3): impostazioni non leggibili (prima dello sblocco): resta la lingua di prima
+        try { l = c.getSharedPreferences("mg4voice", Context.MODE_PRIVATE).getString("lang", null); }
+        catch (Throwable e) { return; }
         if (l == null || l.isEmpty()) l = com.mg4.voice.svc.Packs.defaultLang();
         if (!"fr".equals(l) && !"pl".equals(l) && !"en".equals(l)) l = "it";   // lingue con la tabella delle traduzioni
         if (l.equals(lang) && (!EXACT.isEmpty() || "it".equals(l))) return;

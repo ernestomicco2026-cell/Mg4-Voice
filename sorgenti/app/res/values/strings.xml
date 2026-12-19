@@ -58,7 +58,7 @@
     <string name="h_rhd">Right-hand drive</string>
     <string name="h_rhd_desc">The sphere appears on the right side.</string>
     <string name="h_share">Help with training</string>
-    <string name="h_share_desc">Sends training data and logs anonymously, without the VIN.</string>
+    <string name="h_share_desc">Sends anonymously the training phrases, short recordings of the commands and technical logs, to make the assistant understand better. Only a random code: no VIN, no names, no phone numbers. You can turn it off whenever you want.</string>
     <string name="h_autoupd">Automatic updates</string>
     <string name="h_autoupd_desc">Installs new versions by itself when the assistant is idle.</string>
     <string name="h_try">Try the assistant</string>
@@ -103,4 +103,8 @@
     <string name="h_uninstall">Uninstall MG4 Voice</string>
     <string name="h_uninstall_desc">Puts the original assistant back first, then opens the uninstall.</string>
     <string name="h_uninstall_q">Uninstall MG4 Voice? The original assistant comes back.</string>
+    <string name="h_pack_missing">The %s language pack is missing: tap here to download it</string>
+    <string name="h_pack_redownload">The %s language pack was damaged: downloading it again…</string>
+    <string name="h_mic_busy">Microphone busy: another app of the car is using it</string>
+    <string name="h_uninstall_fallback">Android did not open the uninstall request. Tap OK: the MG4 Voice page in the Android settings opens. There tap “Uninstall”, then “OK”. The original assistant is already back.</string>
 </resources>

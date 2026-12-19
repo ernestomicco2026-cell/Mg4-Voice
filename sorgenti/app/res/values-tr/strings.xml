@@ -38,4 +38,10 @@
     <string name="s_whatsnew">%s sürümündeki yenilikler</string>
     <string name="s_ok">Tamam</string>
     <string name="s_parked">Bunu araç park halindeyken ve camlar kapalıyken yapın.</string>
+    <string name="h_share">Eğitime katkıda bulun</string>
+    <string name="h_share_desc">Asistanın daha iyi anlaması için eğitim cümlelerini, komutların kısa kayıtlarını ve teknik kayıtları anonim olarak gönderir. Yalnızca rastgele bir kod: şasi numarası, isim veya telefon numarası yok. İstediğin zaman kapatabilirsin.</string>
+    <string name="h_pack_missing">Dil paketi (%s) eksik: indirmek için buraya dokun</string>
+    <string name="h_pack_redownload">Dil paketi (%s) bozuktu: yeniden indiriliyor…</string>
+    <string name="h_mic_busy">Mikrofon meşgul: aracın başka bir uygulaması kullanıyor</string>
+    <string name="h_uninstall_fallback">Android kaldırma isteğini açmadı. Tamam\'a dokun: Android ayarlarında MG4 Voice sayfası açılır. Orada «Kaldır», sonra «Tamam»a dokun. Orijinal asistan zaten geri geldi.</string>
 </resources>

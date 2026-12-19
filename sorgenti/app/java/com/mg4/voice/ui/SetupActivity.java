@@ -437,7 +437,12 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         LinearLayout two = hbox();
         final TextView go = pill(getString(R.string.s_go), true, null);
         two.addView(go);
-        two.addView(pill(getString(R.string.s_skip), false, v -> { cancel = true; if (!running) show(next); }));
+        two.addView(pill(getString(R.string.s_skip), false, v -> {
+            cancel = true;
+            CountDownLatch q = askLatch;   // 1.0.0-beta.18: una domanda aperta non blocca l'uscita
+            if (q != null) q.countDown();
+            if (!running) show(next);
+        }));
         content.addView(two);
         go.setOnClickListener(v -> {
             if (running) return;
@@ -523,6 +528,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
     @Override
     public Boolean ask(String title, String question) {
         final CountDownLatch done = new CountDownLatch(1);
+        askLatch = done;
         final AtomicReference<Boolean> res = new AtomicReference<>();
         main.post(() -> {
             promptView.setText(question);
@@ -530,10 +536,24 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
             two.addView(pill(getString(R.string.s_yes), true, v -> { res.set(true); content.removeView(two); done.countDown(); }));
             two.addView(pill(getString(R.string.s_no), false, v -> { res.set(false); content.removeView(two); done.countDown(); }));
             content.addView(two);
+            askRow = two;
         });
-        try { done.await(); } catch (InterruptedException e) { return null; }
+        // 1.0.0-beta.18 (issue #3): attesa massima, poi si va avanti come con "No" (prima si aspettava per sempre)
+        try {
+            if (!done.await(ASK_MAX_S, java.util.concurrent.TimeUnit.SECONDS)) {
+                com.mg4.voice.svc.Diag.event("allenamento", "domanda senza risposta in " + ASK_MAX_S + " s: si va avanti");
+                main.post(() -> { if (askRow != null) content.removeView(askRow); });
+                return null;
+            }
+        } catch (InterruptedException e) { return null; }
+        finally { askLatch = null; }
+        if (cancel) main.post(() -> { if (askRow != null) content.removeView(askRow); });
         return res.get();
     }
+
+    private static final long ASK_MAX_S = 120;
+    private volatile LinearLayout askRow;
+    private volatile CountDownLatch askLatch;
 
     // ---------------------------------------------------------------- servizio
 

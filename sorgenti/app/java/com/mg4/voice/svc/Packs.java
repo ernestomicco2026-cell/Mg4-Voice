@@ -164,6 +164,64 @@ public final class Packs {
         return installed(c, "lang-" + lang) && m.isDirectory() ? m : null;
     }
 
+    /**
+     * 1.0.0-beta.18 (issue #3): stato del pacchetto di una lingua. null = a posto (o italiano, che ha il ripiego
+     * nell'APK); "mancante"; "a metà" (scaricamento interrotto); "rovinato: &lt;cosa manca&gt;". Solo controlli sui file.
+     */
+    public static String check(Context c, String lang) {
+        if (lang == null || "it".equals(lang)) return null;
+        return checkDir(root(c), lang);
+    }
+
+    /** Come {@link #check}, sulla cartella dei pacchetti (provata nella build senza Android). */
+    public static String checkDir(File root, String lang) {
+        String id = "lang-" + lang;
+        File d = new File(root, id);
+        if (!new File(d, ".ok").exists()) {
+            if (new File(root, id + ".zip.part").exists() || new File(root, id + ".new").exists()) return "a metà";
+            return "mancante";
+        }
+        File m = new File(d, "model");
+        if (!new File(m, "am/final.mdl").isFile()) return "rovinato: modello (am)";
+        if (!new File(m, "conf").isDirectory()) return "rovinato: modello (conf)";
+        File g = new File(m, "graph");
+        String[] gl = g.list();
+        if (gl == null || gl.length == 0) return "rovinato: modello (graph)";
+        File t = new File(d, "tts");
+        if (t.isDirectory()) {
+            boolean onnx = false;
+            File[] tl = t.listFiles();
+            if (tl != null) for (File f : tl) if (f.getName().endsWith(".onnx") && f.length() > 0) onnx = true;
+            if (!onnx) return "rovinato: voce (onnx)";
+            if (!new File(t, "tokens.txt").isFile()) return "rovinato: voce (tokens)";
+            if (!new File(t, "espeak-ng-data").isDirectory()) return "rovinato: voce (espeak)";
+        }
+        return null;
+    }
+
+    /** verifica.lingua: pacchetto presente e integro. */
+    public static String verify(Context c, String lang) {
+        try {
+            if ("it".equals(lang)) return installed(c, "lang-it") ? "✓ italiano · pacchetto presente" : "✓ italiano · voce e modello dell'APK";
+            String p = check(c, lang);
+            if (p == null) return "✓ " + lang + " · pacchetto presente e integro (v" + installedVersion(c, "lang-" + lang) + ")";
+            return "✗ " + lang + " · pacchetto " + p;
+        } catch (Throwable e) {
+            return "non disponibile: " + e.getClass().getSimpleName();
+        }
+    }
+
+    /** Rete senza limiti di traffico (Wi-Fi): si puo' scaricare da soli. Con i dati (o senza saperlo) si chiede. */
+    public static boolean unmetered(Context c) {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo ni = cm == null ? null : cm.getActiveNetworkInfo();
+            return ni != null && ni.isConnected() && !cm.isActiveNetworkMetered();
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     /** Cartella di una voce pre-registrata. */
     public static File voiceDir(Context c, String id) {
         File d = dir(c, id);

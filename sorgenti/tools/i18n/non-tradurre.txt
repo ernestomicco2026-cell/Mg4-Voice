@@ -1,0 +1,140 @@
+# MG4 Voice 1.0.0-beta.18: scritte italiane che restano in italiano DI PROPOSITO (controllo: tools/i18n/controlla_testi.py).
+# Una per riga: scritta<TAB>motivo. \n = a capo. Se una di queste diventa visibile all'utente, va tolta da qui e tradotta.
+
+nessuna registrazione attiva visibile (forse una chiamata o un servizio di sistema)	audio/Mic.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ non inizializza; 	audio/Mic.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+Voce Piper: 	audio/PiperTts.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+SpeechRecognizer di sistema (it-IT)	audio/SystemStt.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+TTS di sistema (italiano)	audio/SystemTts.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+frase già completa	audio/VoskStt.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ · già una frase: "	audio/VoskStt.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+, voce dopo 	audio/VoskStt.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+(?:^|\\\\s)(\\\\d+|uno|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|venti|ventuno|ventidue|ventitre|trenta|cento|punto|virgola|e|al|a|alla|di|del|della|dei|il|la|lo|le|i|gli|un|una|in|su|per)$	audio/VoskStt.java · espressione regolare / nome tecnico
+ s, nessuna scrittura	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+in attesa: la lettura parte quando la radio è la sorgente attiva	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+non letta	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+3A111 (codici da 21 spostati di uno)	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+35301 (codici da 21 spostati di uno, senza logo DAB)	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ con i codici delle radio nuove	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+: getLastRadioInfo non esiste	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+✗ radio sconosciuta con codici dal 21 in su	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+✓ radio vecchia non analizzata: la radio non si comanda a voce	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+versione della radio non analizzata	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ANDROID AUTO	car/MediaClient.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+sessione non collegata	car/MediaClientEh32.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+già una chiamata	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+domanda di chiarimento	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ (solo testo, voce non pronta)	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+non nota	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ · Android: nessuna musica	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+Ciao MG accendi l'aria	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+in pausa per 	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+modello non pronto	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ascolto comandi in corso	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+voce in corso	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+microfono riservato a una prova	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+✓ icona MG4 (riquadro scuro 96 dp, microfono e riga verdi)	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+✓ aggiornamento di sistema riconosciuto (riprova ogni 30 s)	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+✗ aggiornamento di sistema non riconosciuto	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+non disponibile (il servizio clima non ha risposto: risposta chiara a voce)	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+con assistente SAIC (SWI68/SWI133)	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+microfono occupato (	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+riscarica-lingua	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+✗ richiesta di Android 	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ · si usa il ripiego (impostazioni dell'app)	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+non disponibile: né richiesta né impostazioni dell'app	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+tutte le regole caricate	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+servizio non avviato	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ (non pronta)	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+assistente non avviato	svc/AssistantService.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+rovinato: voce (onnx)	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+rovinato: voce (tokens)	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+rovinato: voce (espeak)	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+ · pacchetto presente e integro (v	svc/Packs.java · log tecnico, verifica.* o stato della modalità tecnica (il log resta in italiano)
+aggiornamento-lingua	ui/HomeActivity.java · nome del thread (non si vede)
+microfono occupato (già segnalato da poco)	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+riconoscimento offline non pronto (	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+nessuna frase da leggere	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Livello della voce	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Addestramento comandi (tutti)	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Leggi tutti i comandi dell'elenco, uno alla volta (circa 10 minuti). Auto ferma; puoi fermarti quando vuoi	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+NON pronto	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+ · rifai "Prova attivazione" per controllare che ti senta ancora	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Permessi, servizi, voce, microfono, tasto al volante	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+alza la temperatura	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+abbassa la temperatura	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Per ogni situazione dì la frase come ti viene, poi in un altro modo. Non esegue niente; impara il tuo modo di parlare	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Due modi di dirlo	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Prova essenziale (100%)	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+I comandi più importanti, detti a voce ed ESEGUITI davvero (anche 4 frasi come si parla). Auto ferma; alla fine il clima torna com'era	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Memorizza il clima com'è adesso	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Rimette il clima com'era all'inizio	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Si esegue davvero	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+ e si controlla l'auto	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+NON cambiata	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Prova essenziale	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Auto ferma. Ogni comando viene verificato leggendo il clima; alla fine torna tutto com'era	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Accendi il clima	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Alza la ventola	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Abbassa la ventola	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Spegni i sedili	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Spegni il volante	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Alza il volume	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Il volume è salito?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Abbassa il volume	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Il volume è sceso?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+L'audio si è silenziato?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Togli il muto	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+L'audio è tornato?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Aumenta la luminosità	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Lo schermo è più luminoso?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Riduci la luminosità	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Lo schermo è meno luminoso?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Riduci la luminosità (ripristino)	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+La luminosità va bene così? (se no regolala a mano)	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Per la musica serve una chiavetta USB o il telefono in Bluetooth	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Adatta l'assistente alla tua voce e all'auto. Fallo con l'auto ferma e i finestrini chiusi; si può rifare quando vuoi	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Metti la radio	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+metti la stazione preferita	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È partita la stazione preferita?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Stazione per nome	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+metti radio deejay	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È partita Radio Deejay (se è tra le stazioni trovate)?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Metti la musica	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È partita la musica (USB/Bluetooth)?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+La musica è in pausa?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È ripartita?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È passata al brano successivo?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È tornata al brano precedente?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È attiva la riproduzione casuale?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Ripeti il brano	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È attiva la ripetizione del brano?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È attiva la ripetizione di tutti i brani?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Torna alla stazione di partenza	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Telefono collegato in Bluetooth. Le chiamate partono solo se confermi	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Stato del telefono	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Si è aperto l'elenco delle chiamate perse?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Solo se confermi: parte una chiamata vera	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Vuoi richiamare davvero l'ultimo numero? (poi riaggancia dal volante)	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+È partita la chiamata?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+L'assistente ha spiegato di usare il tasto al volante?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Auto ferma e nessuno vicino ai finestrini. Chiede conferma prima di muoverli	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+I finestrini si muoveranno	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+L'auto è ferma e posso aprire e chiudere i finestrini?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Apri finestrino guidatore	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Il finestrino del guidatore si è abbassato?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Chiudi finestrino guidatore	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Si è richiuso?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Apri finestrino passeggero	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Il finestrino del passeggero si è abbassato?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Chiudi finestrino passeggero	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+metti ventidue gradi	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+imposta la temperatura a diciannove	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+local:auto(on	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Facoltativo: cancella tutto quello che ha imparato	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Vuoi cancellare calibrazione, correzioni, varianti e soglia di attivazione?	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Automatica: controlla che l'interprete capisca le frasi italiane. Non tocca l'auto	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Prova voce	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+Dici le frasi a voce: controlla cosa capisce, SENZA eseguire i comandi	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+nessuna risposta	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log
+NON avvenuto	ui/Procedures.java · Procedures: titolo/spiegazione dei passi (solo nell'elenco della modalità tecnica) o procedure tecniche o riga del log

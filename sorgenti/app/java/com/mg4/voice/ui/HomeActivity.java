@@ -76,9 +76,12 @@ public final class HomeActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Immersive.apply(this);
+        // 1.0.0-beta.18 (issue #3): log e crash dell'app anche quando il servizio non e' ancora partito; ogni passo
+        // che non e' indispensabile per disegnare la schermata e' protetto (avvio.errore)
+        com.mg4.voice.svc.Avvio.step("schermata.log", () -> com.mg4.voice.svc.Diag.init(this));
         prefs = new Prefs(this);
         if (prefs.consumeFirstRun()) prefs.setEnabled(true);
-        Training.load(this);
+        com.mg4.voice.svc.Avvio.step("schermata.allenamento", () -> Training.load(this));
 
         FrameLayout root = new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{BG1, BG2, BG1}));
@@ -125,15 +128,29 @@ public final class HomeActivity extends Activity {
         setContentView(root);
         com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
 
-        ensurePermissions();
-        startSvc(new Intent(this, AssistantService.class));
-        if (SetupActivity.needed(this)) startActivity(new Intent(this, SetupActivity.class));
+        com.mg4.voice.svc.Avvio.step("schermata.permessi", this::ensurePermissions);
+        com.mg4.voice.svc.Avvio.step("schermata.servizio", () -> startSvc(new Intent(this, AssistantService.class)));
+        com.mg4.voice.svc.Avvio.step("schermata.configurazione", () -> {
+            if (SetupActivity.needed(this)) startActivity(new Intent(this, SetupActivity.class));
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        pausedMs = System.currentTimeMillis();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         Immersive.apply(this);
+        // 1.0.0-beta.18: la richiesta di disinstallazione si e' chiusa subito da sola (Android l'ha rifiutata)
+        if (deleteAskedMs > 0 && pausedMs >= deleteAskedMs && System.currentTimeMillis() - pausedMs < 1500) {
+            deleteAskedMs = 0;
+            com.mg4.voice.svc.Diag.event("disinstalla", "la richiesta di Android si è chiusa subito: ripiego");
+            uninstallFallback();
+        }
         // 1.0.0-beta.8: lingua cambiata nella configurazione: la schermata si ricrea con le scritte nuove
         if (createdLang == null) createdLang = com.mg4.voice.i18n.Tr.lang();
         else if (!createdLang.equals(prefs.lang())) { recreate(); return; }
@@ -176,6 +193,8 @@ public final class HomeActivity extends Activity {
     private void build() {
         boolean on = prefs.enabled();
         status.setText(on ? getString(R.string.h_status_on, langName(prefs.lang()), voiceName(prefs.voice())) : getString(R.string.h_status_off));
+        status.setOnClickListener(null);
+        showProblem();
         sphere.setState(on ? SphereView.State.IDLE : SphereView.State.THINKING);
         buildMenu();
         list.removeAllViews();
@@ -282,14 +301,88 @@ public final class HomeActivity extends Activity {
         new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setMessage(R.string.h_uninstall_q)
                 .setPositiveButton(R.string.h_uninstall, (d, w) -> {
-                    String r = com.mg4.voice.svc.OriginalAssistant.apply(this, true);
-                    com.mg4.voice.svc.Diag.event("configurazione", "disinstallazione chiesta" + (r == null ? "" : " · " + r));
+                    // 1.0.0-beta.18 (issue #3): prima si rimette a posto (assistente originale riacceso; servizio
+                    // fermato = focus vocale e tasto al volante restituiti), poi la richiesta di Android
+                    try {
+                        String r = com.mg4.voice.svc.OriginalAssistant.apply(this, true);
+                        com.mg4.voice.svc.Diag.event("disinstalla", "chiesta · " + (r == null ? "assistente originale già attivo o assente" : r));
+                    } catch (Throwable e) {
+                        com.mg4.voice.svc.Diag.event("disinstalla", "errore · assistente originale · " + e.getClass().getSimpleName());
+                    }
                     prefs.setEnabled(false);
-                    stopService(new Intent(this, AssistantService.class));
-                    try { startActivity(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + getPackageName()))); }
-                    catch (Exception e) { com.mg4.voice.svc.Diag.error("configurazione", "disinstallazione: " + e); }
+                    try { stopService(new Intent(this, AssistantService.class)); } catch (Throwable ignored) {}
+                    openUninstall();
                 })
                 .setNegativeButton(R.string.s_no, null).show();
+    }
+
+    private long deleteAskedMs, pausedMs;
+
+    /**
+     * Richiesta di disinstallazione di Android. Con targetSdk 28 serve il permesso REQUEST_DELETE_PACKAGES (mancava
+     * fino alla beta.17: Android chiudeva la richiesta senza mostrarla). Se la richiesta non compare entro 2,5 s, o
+     * si chiude da sola subito, ripiego: la pagina dell'app nelle impostazioni di Android, con la spiegazione.
+     */
+    private void openUninstall() {
+        Intent del = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + getPackageName()));
+        try {
+            if (getPackageManager().resolveActivity(del, 0) == null) throw new android.content.ActivityNotFoundException();
+            deleteAskedMs = System.currentTimeMillis();
+            startActivity(del);
+        } catch (Throwable e) {
+            deleteAskedMs = 0;
+            com.mg4.voice.svc.Diag.event("disinstalla", "errore · richiesta di Android · " + e.getClass().getSimpleName());
+            uninstallFallback();
+            return;
+        }
+        final long asked = deleteAskedMs;
+        status.postDelayed(() -> {
+            if (deleteAskedMs != asked || isFinishing()) return;
+            if (pausedMs >= asked) { com.mg4.voice.svc.Diag.event("disinstalla", "richiesta aperta"); return; }
+            deleteAskedMs = 0;
+            com.mg4.voice.svc.Diag.event("disinstalla", "la richiesta di Android non è comparsa: ripiego");
+            uninstallFallback();
+        }, 2500);
+    }
+
+    /** Ripiego: spiegazione, poi la pagina di MG4 Voice nelle impostazioni di Android. */
+    private void uninstallFallback() {
+        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.h_uninstall)
+                .setMessage(R.string.h_uninstall_fallback)
+                .setPositiveButton(R.string.s_ok, (d, w) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+                        com.mg4.voice.svc.Diag.event("disinstalla", "ripiego: impostazioni dell'app aperte");
+                    } catch (Throwable e) {
+                        com.mg4.voice.svc.Diag.event("disinstalla", "errore · ripiego · " + e.getClass().getSimpleName());
+                    }
+                })
+                .setNegativeButton(R.string.s_no, null).show();
+    }
+
+    /**
+     * 1.0.0-beta.18 (issue #3): sotto il nome, cosa manca perche' l'assistente funzioni (pacchetto della lingua
+     * mancante o in riscaricamento, microfono occupato). Il pacchetto si scarica toccando la scritta.
+     */
+    private void showProblem() {
+        try {
+            String lang = prefs.lang();
+            String p = Packs.check(this, lang);
+            if (AssistantService.packRedownloading) {
+                status.setText(getString(R.string.h_pack_redownload, langName(lang)));
+                status.setTextColor(0xFFFFC857);
+            } else if (p != null) {
+                status.setText(getString(R.string.h_pack_missing, langName(lang)));
+                status.setTextColor(0xFFFFC857);
+                status.setOnClickListener(v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "lang")));
+            } else if (com.mg4.voice.audio.Mic.busyRecently(60_000)) {
+                status.setText(getString(R.string.h_mic_busy));
+                status.setTextColor(0xFFFFC857);
+            } else status.setTextColor(SUB);
+        } catch (Throwable e) {
+            com.mg4.voice.svc.Avvio.error("schermata.stato", e);
+        }
     }
 
     private void tryAssistant() {

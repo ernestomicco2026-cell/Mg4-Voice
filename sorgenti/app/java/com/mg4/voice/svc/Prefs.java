@@ -58,7 +58,8 @@ public final class Prefs {
     public void setSetupDone(boolean v) { sp.edit().putBoolean("setup_done", v).apply(); }
 
     /** Consenso a inviare allenamenti e registrazioni anonime (1.0, scelto nella configurazione). */
-    public boolean shareTraining() { return sp.getBoolean("share_training", false); }
+    // 08/12: attiva di default (scelta di Ernesto); chi l'ha spenta a mano resta spenta
+    public boolean shareTraining() { return sp.getBoolean("share_training", true); }
     public void setShareTraining(boolean v) { sp.edit().putBoolean("share_training", v).apply(); }
     public void setVoice(String v) { sp.edit().putString(K_VOICE, v).apply(); }
 

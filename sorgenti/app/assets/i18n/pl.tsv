@@ -515,3 +515,55 @@ la radio non permette la ricerca dei brani	radio nie pozwala wyszukiwać utworó
 Navigazione	Nawigacja
 naviga verso via Roma 10	nawiguj do ulicy Marszałkowskiej 10
 apre il navigatore con la destinazione	otwiera nawigację z celem podróży
+Nessuna risposta	Brak odpowiedzi
+Non ho sentito la frase. Vuoi riprovare? Con «No» questa frase si salta.	Nie usłyszałam zdania. Chcesz spróbować ponownie? „Nie” pomija to zdanie.
+Resta in SILENZIO per 5 secondi (clima e ventola come li usi di solito)…	Zachowaj CISZĘ przez 5 sekund (klimatyzacja i nawiew jak zwykle)…
+Leggi ad alta voce, con il tono che userai in auto:	Przeczytaj na głos, tonem, którego użyjesz w samochodzie:
+"Ciao MG, metti ventuno gradi e alza il volume della radio"	„Cześć MG, ustaw dwadzieścia jeden stopni i podgłośnij radio”
+Dì: "{0}"  ({1} di {2})	Powiedz: „{0}”  ({1} z {2})
+poi resta in silenzio un attimo	potem chwilę zachowaj ciszę
+Dì: "{0}" e poi resta in silenzio (hai 12 secondi)	Powiedz: „{0}”, a potem zachowaj ciszę (masz 12 sekund)
+Per 60 secondi parla normalmente (anche con un passeggero) o lascia la radio accesa.	Przez 60 sekund mów normalnie (także z pasażerem) albo zostaw włączone radio.
+NON dire "Ehi MG", "Hey MG" né "Ciao MG".	NIE mów „Hej MG”, „Hey MG” ani „Cześć MG”.
+Non era giusto. Ripeti:	To nie było to. Powtórz:
+Dillo come ti viene, come parleresti a una persona.	Powiedz to tak, jak ci przyjdzie do głowy, jak do człowieka.
+Ora dillo in un ALTRO modo.	Teraz powiedz to INACZEJ.
+Hai FREDDO in macchina.	Jest ci ZIMNO w samochodzie.
+Hai CALDO in macchina.	Jest ci GORĄCO w samochodzie.
+Il vetro davanti è APPANNATO.	Przednia szyba jest ZAPAROWANA.
+C'è TROPPA ARIA dalle bocchette.	Z nawiewów leci ZA DUŻO POWIETRZA.
+Vuoi scaldarti il SEDILE.	Chcesz podgrzać FOTEL.
+Hai le MANI FREDDE sul volante.	Masz ZIMNE DŁONIE na kierownicy.
+La musica è TROPPO ALTA.	Muzyka jest ZA GŁOŚNO.
+NON SENTI bene la musica.	NIE SŁYSZYSZ dobrze muzyki.
+Vuoi SILENZIO un attimo.	Chcesz chwilę CISZY.
+La canzone NON TI PIACE.	Piosenka CI SIĘ NIE PODOBA.
+Vuoi ascoltare la RADIO.	Chcesz posłuchać RADIA.
+Vuoi sapere se ce la fai ad ARRIVARE.	Chcesz wiedzieć, czy DOJEDZIESZ.
+Vuoi sapere quanta BATTERIA hai.	Chcesz wiedzieć, ile masz BATERII.
+Vuoi ABBASSARE il tuo finestrino.	Chcesz OPUŚCIĆ swoją szybę.
+fa un freddo cane	jest zimno jak diabli
+si muore di caldo	umieram z gorąca
+la musica è troppo alta	muzyka jest za głośno
+il vetro è appannato	szyba jest zaparowana
+{0}/{1} = {2}% · da sistemare: {3}	{0}/{1} = {2}% · do poprawy: {3}
+{0}/{1} = {2}% · tutto ok!	{0}/{1} = {2}% · wszystko w porządku!
+Nessun riconoscitore vocale sul sistema	Brak rozpoznawania mowy w systemie
+errore audio	błąd dźwięku
+errore client	błąd klienta
+permesso microfono mancante	brak uprawnienia do mikrofonu
+errore di rete	błąd sieci
+timeout di rete	przekroczony czas sieci
+riconoscitore occupato	rozpoznawanie zajęte
+errore del server	błąd serwera
+errore ({0})	błąd ({0})
+(prova, non eseguito) {0}	(próba, nie wykonano) {0}
+Nessun brano	Brak utworu
+Inserisci una chiavetta USB	Włóż pendrive USB
+Collega una chiavetta USB	Podłącz pendrive USB
+Musica Bluetooth	Muzyka Bluetooth
+Avvia la riproduzione sul telefono	Uruchom odtwarzanie w telefonie
+Avvia la musica dal telefono	Włącz muzykę w telefonie
+Il servizio radio non risponde	Usługa radia nie odpowiada
+{0}  ·  beta	{0}  ·  beta
+Esempio: quando dico "freschino" intendo "più freddo". Anche a voce: "quando dico freschino intendo più freddo". Tocca una riga per toglierla.	Przykład: kiedy mówię „chłodek”, mam na myśli „zimniej”. Także głosem: „kiedy mówię chłodek mam na myśli zimniej”. Dotknij wiersza, aby go usunąć.

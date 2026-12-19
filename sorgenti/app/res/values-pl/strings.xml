@@ -57,7 +57,7 @@
     <string name="h_rhd">Kierownica po prawej</string>
     <string name="h_rhd_desc">Kula pojawia się po prawej stronie.</string>
     <string name="h_share">Pomóż w treningu</string>
-    <string name="h_share_desc">Anonimowo wysyła dane treningowe i logi, bez numeru VIN.</string>
+    <string name="h_share_desc">Wysyła anonimowo zdania z treningów, krótkie nagrania poleceń i logi techniczne, żeby asystent lepiej rozumiał. Tylko losowy kod: bez numeru VIN, imion i numerów telefonów. Możesz to wyłączyć w każdej chwili.</string>
     <string name="h_autoupd">Automatyczne aktualizacje</string>
     <string name="h_autoupd_desc">Sam instaluje nowe wersje, gdy asystent nie jest używany.</string>
     <string name="h_try">Wypróbuj asystenta</string>
@@ -102,4 +102,8 @@
     <string name="h_uninstall">Odinstaluj MG4 Voice</string>
     <string name="h_uninstall_desc">Najpierw przywraca oryginalnego asystenta, potem otwiera odinstalowanie.</string>
     <string name="h_uninstall_q">Odinstalować MG4 Voice? Wróci oryginalny asystent.</string>
+    <string name="h_pack_missing">Brakuje pakietu językowego (%s): dotknij tutaj, aby go pobrać</string>
+    <string name="h_pack_redownload">Pakiet językowy (%s) był uszkodzony: pobieram go ponownie…</string>
+    <string name="h_mic_busy">Mikrofon zajęty: używa go inna aplikacja samochodu</string>
+    <string name="h_uninstall_fallback">Android nie otworzył prośby o odinstalowanie. Dotknij OK: otworzy się strona MG4 Voice w ustawieniach Androida. Tam dotknij „Odinstaluj”, a potem „OK”. Oryginalny asystent już wrócił.</string>
 </resources>
