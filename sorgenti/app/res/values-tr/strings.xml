@@ -52,4 +52,24 @@
     <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
     <string name="h_licenses">Açık kaynak lisansları</string>
     <string name="h_licenses_desc">Kullanılan bileşenler ve lisansları · kaynak kodu GPL-3.0 altında</string>
+    <!-- 1.0.0-beta.23: officina comune e tema dal launcher, testi uguali a tutte le app MG4 (da MG4 Radio 0.1.9) -->
+    <string name="of_title">Servis modu (tüm MG4 uygulamaları)</string>
+    <string name="of_sub">Orijinal MG uygulamalarını geri getirir, tüm MG4 uygulamalarının güncelleme ve uyarılarını durdurur.</string>
+    <string name="of_until">%1$s %2$s saatine kadar açık</string>
+    <string name="of_d1">1 gün</string>
+    <string name="of_d3">3 gün</string>
+    <string name="of_d7">7 gün</string>
+    <string name="of_go">Aç</string>
+    <string name="of_end">Bitir</string>
+    <string name="of_q_title">Tüm MG4 uygulamaları için servis modu açılsın mı?</string>
+    <string name="of_q_text">%1$s %2$s saatine kadar: orijinal MG uygulamaları (sesli asistan dahil) geri gelir, tüm MG4 uygulamalarının güncelleme ve uyarıları durur. Sonunda her şey kendiliğinden geri döner.</string>
+    <string name="of_end_title">Tüm MG4 uygulamaları için servis modu bitirilsin mi?</string>
+    <string name="of_end_text">%1$s %2$s saatine kadar açık. MG4 uygulamaları hemen eskisi gibi geri gelir.</string>
+    <string name="of_store">MG4 Store\'u aç</string>
+    <string name="h_theme_launcher">Tema MG4 Launcher\'ı izler</string>
+    <string name="u_q_data">Araç mobil veri bağlantısında: güncelleme %1$s MB ve aracın az MB\'ı var. Wi-Fi\'da kendiliğinden yüklenir.</string>
+    <string name="u_q_title">MG4 Voice %1$s kullanılabilir</string>
+    <string name="u_go">Güncelle</string>
+    <string name="u_later">Şimdi değil</string>
+    <string name="u_officina">Servis modu açık: güncellemeler bitene kadar duraklatıldı.</string>
 </resources>

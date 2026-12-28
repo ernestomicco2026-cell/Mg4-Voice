@@ -115,4 +115,24 @@
     <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
     <string name="h_licenses">Open source licenses</string>
     <string name="h_licenses_desc">Components used and their licenses · source code under GPL-3.0</string>
+    <!-- 1.0.0-beta.23: officina comune e tema dal launcher, testi uguali a tutte le app MG4 (da MG4 Radio 0.1.9) -->
+    <string name="of_title">Service mode (all MG4 apps)</string>
+    <string name="of_sub">Brings back the original MG apps and stops updates and alerts of all MG4 apps.</string>
+    <string name="of_until">On until %1$s at %2$s</string>
+    <string name="of_d1">1 day</string>
+    <string name="of_d3">3 days</string>
+    <string name="of_d7">7 days</string>
+    <string name="of_go">Turn on</string>
+    <string name="of_end">End</string>
+    <string name="of_q_title">Turn on service mode for all MG4 apps?</string>
+    <string name="of_q_text">Until %1$s at %2$s: the original MG apps come back (the voice assistant too), updates and alerts of all MG4 apps stop. At the end everything comes back by itself.</string>
+    <string name="of_end_title">End service mode for all MG4 apps?</string>
+    <string name="of_end_text">It is on until %1$s at %2$s. The MG4 apps come back straight away, as before.</string>
+    <string name="of_store">Open MG4 Store</string>
+    <string name="h_theme_launcher">The theme follows MG4 Launcher</string>
+    <string name="u_q_data">The car is on its data connection: the update is %1$s MB and the car has few MB available. On Wi-Fi it installs by itself.</string>
+    <string name="u_q_title">MG4 Voice %1$s is available</string>
+    <string name="u_go">Update</string>
+    <string name="u_later">Not now</string>
+    <string name="u_officina">Workshop mode is on: updates are paused until it ends.</string>
 </resources>

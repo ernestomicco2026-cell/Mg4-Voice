@@ -114,4 +114,24 @@
     <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
     <string name="h_licenses">Licenze open source</string>
     <string name="h_licenses_desc">Componenti usati e loro licenze · sorgenti sotto GPL-3.0</string>
+    <!-- 1.0.0-beta.23: officina comune e tema dal launcher, testi uguali a tutte le app MG4 (da MG4 Radio 0.1.9) -->
+    <string name="of_title">Modalità officina (tutte le app MG4)</string>
+    <string name="of_sub">Ridà le app originali MG e ferma aggiornamenti e avvisi di tutte le app MG4.</string>
+    <string name="of_until">Attiva fino al %1$s alle %2$s</string>
+    <string name="of_d1">1 giorno</string>
+    <string name="of_d3">3 giorni</string>
+    <string name="of_d7">7 giorni</string>
+    <string name="of_go">Attiva</string>
+    <string name="of_end">Termina</string>
+    <string name="of_q_title">Attivare la modalità officina per tutte le app MG4?</string>
+    <string name="of_q_text">Fino al %1$s alle %2$s: tornano le app originali MG (anche l\'assistente vocale), si fermano aggiornamenti e avvisi di tutte le app MG4. Alla fine tutto torna da solo.</string>
+    <string name="of_end_title">Terminare la modalità officina per tutte le app MG4?</string>
+    <string name="of_end_text">È attiva fino al %1$s alle %2$s. Le app MG4 tornano subito come prima.</string>
+    <string name="of_store">Apri MG4 Store</string>
+    <string name="h_theme_launcher">Il tema segue MG4 Launcher</string>
+    <string name="u_q_data">L\'auto è collegata con la connessione dati: l\'aggiornamento pesa %1$s MB e l\'auto ha pochi MB a disposizione. In Wi-Fi si installa da solo.</string>
+    <string name="u_q_title">È disponibile MG4 Voice %1$s</string>
+    <string name="u_go">Aggiorna</string>
+    <string name="u_later">Non ora</string>
+    <string name="u_officina">Modalità officina accesa: gli aggiornamenti sono fermi finché non finisce.</string>
 </resources>

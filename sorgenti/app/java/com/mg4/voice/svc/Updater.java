@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.voice.svc;
 
 import android.app.PendingIntent;
@@ -273,8 +275,26 @@ public final class Updater {
             try {
                 Release r = latest(c);
                 sp.edit().putLong("last_check", System.currentTimeMillis()).putString("last_seen", r.tag).apply();
-                Diag.put("aggiornamenti", "ultima " + r.tag + (r.newer ? " (nuova)" : " (installata)"));
-                if (r.newer && idle.get()) install(c, r, (t, b) -> Diag.put("aggiornamenti", t));
+                // 1.0.0-beta.23: regole comuni (officina, «Salta questa versione» dello Store, Wi-Fi o connessione dati)
+                int net = network(c);
+                RegoleAggiornamento.Azione az = RegoleAggiornamento.azione(r.newer, Officina.active(c), skipKey(c), r.tag, net);
+                String base = "ultima " + r.tag + (r.newer ? " (nuova)" : " (installata)");
+                if (az == RegoleAggiornamento.Azione.INSTALLA) {
+                    sp.edit().remove("ask_tag").remove("ask_size").apply();
+                    Diag.put("aggiornamenti", base + " · Wi-Fi: si installa da sola");
+                    if (idle.get()) install(c, r, (t, b) -> Diag.put("aggiornamenti", t));
+                } else if (az == RegoleAggiornamento.Azione.CHIEDI) {
+                    sp.edit().putString("ask_tag", r.tag).putLong("ask_size", r.apkSize).apply();
+                    Diag.put("aggiornamenti", base + " · connessione dati: si chiede l'ok all'apertura di MG4 Voice ("
+                            + RegoleAggiornamento.mb(r.apkSize, java.util.Locale.US) + " MB)");
+                } else if (az == RegoleAggiornamento.Azione.SALTATA) {
+                    sp.edit().remove("ask_tag").remove("ask_size").apply();
+                    Diag.put("aggiornamenti", base + " · versione saltata in MG4 Store: niente installazione automatica né proposta");
+                } else if (az == RegoleAggiornamento.Azione.OFFICINA) {
+                    Diag.put("aggiornamenti", base + " · modalità officina: niente aggiornamenti");
+                } else {
+                    Diag.put("aggiornamenti", base);
+                }
                 if (!r.newer) {   // gia' aggiornata: via l'APK scaricato (18 MB)
                     File[] fs = updateDir(c).listFiles();
                     if (fs != null) for (File f : fs) f.delete();
@@ -287,8 +307,51 @@ public final class Updater {
 
     public interface BooleanSupplier { boolean get(); }
 
+    // ------------------------------------------------------------------ regole comuni (1.0.0-beta.23)
+
+    /** Rete attiva: Wi-Fi (o Ethernet) non a consumo = WIFI, il resto = DATI (connessione dati dell'auto). */
+    public static int network(Context c) {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.Network n = cm == null ? null : cm.getActiveNetwork();
+            android.net.NetworkCapabilities nc = n == null ? null : cm.getNetworkCapabilities(n);
+            if (nc == null || !nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)) return RegoleAggiornamento.NESSUNA_RETE;
+            boolean wifi = nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) || nc.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET);
+            return wifi && nc.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED) ? RegoleAggiornamento.WIFI : RegoleAggiornamento.DATI;
+        } catch (Throwable e) {
+            return RegoleAggiornamento.NESSUNA_RETE;
+        }
+    }
+
+    /** Settings.Global «mg4_salta_com.mg4.voice» (versione saltata in MG4 Store), null se assente. */
+    public static String skipKey(Context c) {
+        try { return android.provider.Settings.Global.getString(c.getContentResolver(), RegoleAggiornamento.SALTA); }
+        catch (Throwable e) { return null; }
+    }
+
+    /**
+     * Versione da proporre con la connessione dati (trovata dal controllo automatico): {tag, byte}, null se non c'è o
+     * se nel frattempo è stata saltata nello Store, installata o se l'officina è accesa.
+     */
+    public static String[] pendingAsk(Context c) {
+        SharedPreferences sp = prefs(c);
+        String tag = sp.getString("ask_tag", "");
+        if (tag.isEmpty()) return null;
+        if (compare(tag, currentVersion(c)) <= 0 || RegoleAggiornamento.saltata(skipKey(c), tag) || Officina.active(c)) return null;
+        if (network(c) == RegoleAggiornamento.WIFI) return null;   // in Wi-Fi la installa da sola il controllo automatico
+        return new String[]{tag, String.valueOf(sp.getLong("ask_size", 0))};
+    }
+
     public static boolean autoEnabled(Context c) { return prefs(c).getBoolean("auto", true); }
     public static void setAuto(Context c, boolean on) { prefs(c).edit().putBoolean("auto", on).apply(); }
+
+    /** 1.0.0-beta.23: c'è una finestra Novità da mostrare (senza segnarla come vista). */
+    public static boolean hasPendingNotes(Context c) {
+        SharedPreferences sp = prefs(c);
+        String cur = currentVersion(c), shown = sp.getString("notes_shown", "");
+        if (shown.isEmpty()) { sp.edit().putString("notes_shown", cur).apply(); return false; }   // prima installazione
+        return !cur.equals(shown);
+    }
 
     /** Note da mostrare una volta dopo un aggiornamento (null se gia' viste o assenti). */
     public static String[] pendingNotes(Context c) {

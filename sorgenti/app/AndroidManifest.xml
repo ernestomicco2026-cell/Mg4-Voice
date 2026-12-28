@@ -15,6 +15,7 @@
     <uses-permission android:name="android.car.permission.CAR_POWER" />
     <uses-permission android:name="android.car.permission.CAR_POWERTRAIN" />
     <uses-permission android:name="android.car.permission.CAR_RADIO" />
+    <uses-permission android:name="android.car.permission.CAR_SPEED" />
     <uses-permission android:name="android.car.permission.CAR_TIRES" />
     <uses-permission android:name="android.car.permission.CAR_VENDOR_EXTENSION" />
     <uses-permission android:name="android.car.permission.CONTROL_CAR_CLIMATE" />
@@ -22,6 +23,8 @@
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+    <!-- 1.0.0-beta.23: officina comune (Settings.Global mg4_officina_fino), concesso alla firma platform -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- 1.0.0-beta.13: senza questo Android 9 nasconde chi registra (uid -1); con la firma platform viene concesso -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_ROUTING" />
@@ -56,6 +59,8 @@
         android:allowBackup="false"
         android:supportsRtl="false"
         android:hardwareAccelerated="true">
+        <!-- 1.0.0-beta.23: segue l'officina comune di tutte le app MG4 (lo Store lo legge) -->
+        <meta-data android:name="mg4.officina_comune" android:value="1" />
 
         <uses-library android:name="android.car" android:required="false" />
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.voice.ui;
 
 import android.app.Activity;
@@ -26,24 +28,47 @@ public final class WhatsNewActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Immersive.apply(this);
+        VoiceTheme.observe(this);
+        VoiceTheme.addListener(themeChanged);
+        render();
+        String t0 = getIntent().getStringExtra("title");
+        if (t0 != null && !t0.isEmpty()) getWindow().getDecorView().postDelayed(() -> { if (!isFinishing()) finish(); }, 10_000);
+    }
+
+    // 1.0.0-beta.23: tema dal launcher o dal sistema, seguito dal vivo (si ridisegna sul posto, senza riaprire)
+    private final Runnable themeChanged = () -> { if (!isFinishing()) render(); };
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        VoiceTheme.onConfigurationChanged(this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        VoiceTheme.removeListener(themeChanged);
+        super.onDestroy();
+    }
+
+    private void render() {
         String ver = getIntent().getStringExtra("version"), notes = getIntent().getStringExtra("notes");
         float d = getResources().getDisplayMetrics().density;
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xB3000000);
+        root.setBackgroundColor(VoiceTheme.c(0xB3000000));
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding((int) (40 * d), (int) (32 * d), (int) (40 * d), (int) (28 * d));
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xF0222842, 0xF0121528});
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{VoiceTheme.c(0xF0222842), VoiceTheme.c(0xF0121528)});
         g.setCornerRadius(32 * d);
-        g.setStroke((int) d, 0x40FFFFFF);
+        g.setStroke((int) d, VoiceTheme.c(0x40FFFFFF));
         card.setBackground(g);
 
         TextView t = new TextView(this);
         String title = getIntent().getStringExtra("title");   // 1.0.0-beta.9: avviso a distanza (svc/Notice)
         t.setText(title != null && !title.isEmpty() ? title : getString(R.string.s_whatsnew, ver == null ? "" : ver));
         t.setTextSize(34);
-        t.setTextColor(0xFFFFFFFF);
+        t.setTextColor(VoiceTheme.c(0xFFFFFFFF));
         t.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         card.addView(t);
 
@@ -51,7 +76,7 @@ public final class WhatsNewActivity extends Activity {
         TextView n = new TextView(this);
         n.setText(notes == null || notes.trim().isEmpty() ? "" : notes.replace("**", "").replace("### ", "").replace("## ", "").replace("# ", ""));
         n.setTextSize(22);
-        n.setTextColor(0xCCFFFFFF);
+        n.setTextColor(VoiceTheme.c(0xCCFFFFFF));
         n.setLineSpacing(6 * d, 1f);
         n.setPadding(0, (int) (16 * d), 0, (int) (16 * d));
         sc.addView(n);
@@ -60,11 +85,11 @@ public final class WhatsNewActivity extends Activity {
         TextView ok = new TextView(this);
         ok.setText(R.string.s_ok);
         ok.setTextSize(24);
-        ok.setTextColor(0xFF05070F);
+        ok.setTextColor(VoiceTheme.c(0xFF05070F));
         ok.setGravity(Gravity.CENTER);
         ok.setPadding((int) (56 * d), (int) (14 * d), (int) (56 * d), (int) (14 * d));
         GradientDrawable og = new GradientDrawable();
-        og.setColor(0xFFFFFFFF);
+        og.setColor(VoiceTheme.c(0xFFFFFFFF));
         og.setCornerRadius(40 * d);
         ok.setBackground(og);
         ok.setOnClickListener(v -> finish());
@@ -80,7 +105,6 @@ public final class WhatsNewActivity extends Activity {
         root.setOnClickListener(v -> finish());
         card.setOnClickListener(v -> finish());
         n.setOnClickListener(v -> finish());
-        if (title != null && !title.isEmpty()) root.postDelayed(() -> { if (!isFinishing()) finish(); }, 10_000);
         setContentView(root);
         com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
     }

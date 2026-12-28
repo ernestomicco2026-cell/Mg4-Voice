@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.voice.ui;
 
 import android.content.Context;
@@ -64,6 +66,7 @@ public final class OverlayController {
             left = !prefs.rightHandDrive();   // lato guidatore
             // 0.8.3: niente bagliore sui bordi (non piaceva); vetro "liquid glass" con lo schermo sfocato dietro
             GlassText.backdrop = GlassBackdrop.capture(ctx);
+            VoiceTheme.refresh(ctx);   // 1.0.0-beta.23: fumetti nei colori del tema in uso (giorno o notte)
             build();
             // scheda di vetro in alto a destra: il launcher resta visibile e usabile attorno
             WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
@@ -244,7 +247,7 @@ public final class OverlayController {
         // ombra radiale dall'angolo in alto a destra (come shadow_bg dell'originale, ma morbida)
         android.graphics.drawable.GradientDrawable shade = new android.graphics.drawable.GradientDrawable();
         shade.setGradientType(android.graphics.drawable.GradientDrawable.RADIAL_GRADIENT);
-        shade.setColors(new int[]{0xE6050610, 0xB3050610, 0x00050610});   // piu' scuro: testo leggibile sopra la home
+        shade.setColors(new int[]{VoiceTheme.c(0xE6050610), VoiceTheme.c(0xB3050610), VoiceTheme.c(0x00050610)});   // piu' scuro: testo leggibile sopra la home
         shade.setGradientCenter(left ? 0f : 1f, 0.15f);
         shade.setGradientRadius(dp(1500));
         // 0.8.3: niente piu' ombra scura dietro la scheda: i fumetti sono di vetro e si leggono da soli
@@ -263,16 +266,16 @@ public final class OverlayController {
         col.setGravity(left ? Gravity.START : Gravity.END);
         col.setPadding(left ? dp(12) : 0, dp(40), left ? 0 : dp(12), 0);
 
-        heardView = glassBubble(0x30FFFFFF, 40);   // vetro chiaro: quello che hai detto
+        heardView = glassBubble(VoiceTheme.c(0x30FFFFFF), 40);   // vetro chiaro: quello che hai detto
         heardView.setTypeface(android.graphics.Typeface.create("sans-serif-light", android.graphics.Typeface.NORMAL));
         col.addView(heardView, bubbleLp());
-        replyView = glassBubble(0x664A6CF0, 36);   // vetro azzurro-viola: la risposta
+        replyView = glassBubble(VoiceTheme.c(0x664A6CF0), 36);   // vetro azzurro-viola: la risposta
         col.addView(replyView, bubbleLp());
 
-        hintView = new GlassText(ctx, 0x1AFFFFFF, dp(20));   // lastra di vetro piccola: leggibile sopra il launcher
-        hintView.setTextColor(0xE6FFFFFF);
+        hintView = new GlassText(ctx, VoiceTheme.c(0x1AFFFFFF), dp(20));   // lastra di vetro piccola: leggibile sopra il launcher
+        hintView.setTextColor(VoiceTheme.c(0xE6FFFFFF));
         hintView.setTextSize(22);
-        hintView.setShadowLayer(dp(5), 0, dp(1), 0xB3000000);
+        hintView.setShadowLayer(dp(5), 0, dp(1), VoiceTheme.c(0xB3000000));
         hintView.setPadding(dp(22), dp(8), dp(22), dp(8));
         hintView.setBackground(null);
         hintView.setText(hint == null ? "" : hint);
@@ -284,22 +287,22 @@ public final class OverlayController {
         tips.setOrientation(LinearLayout.HORIZONTAL);
         tips.setGravity(Gravity.CENTER_VERTICAL | (left ? Gravity.START : Gravity.END));
         tips.setPadding(0, dp(14), 0, 0);
-        TextView label = new GlassText(ctx, 0x1AFFFFFF, dp(32));
+        TextView label = new GlassText(ctx, VoiceTheme.c(0x1AFFFFFF), dp(32));
         label.setBackground(null);
         label.setGravity(Gravity.CENTER);
         label.setText(com.mg4.voice.i18n.Tr.t("Prova a dire:"));
-        label.setTextColor(0xC0FFFFFF);
+        label.setTextColor(VoiceTheme.c(0xC0FFFFFF));
         label.setTextSize(26);
-        label.setShadowLayer(dp(6), 0, 0, 0xE6000000);
+        label.setShadowLayer(dp(6), 0, 0, VoiceTheme.c(0xE6000000));
         label.setPadding(dp(22), 0, dp(22), 0);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(-2, dp(64));
         llp.setMargins(0, 0, dp(7), 0);
         tips.addView(label, llp);
         for (final String[] q : QUICK) {
-            TextView chip = new GlassText(ctx, 0x22FFFFFF, dp(32));
+            TextView chip = new GlassText(ctx, VoiceTheme.c(0x22FFFFFF), dp(32));
             chip.setText(com.mg4.voice.i18n.Tr.t(q[0]));
-            chip.setTextColor(0xFFE6FAFF);
-            chip.setShadowLayer(dp(5), 0, dp(1), 0xB3000000);
+            chip.setTextColor(VoiceTheme.c(0xFFE6FAFF));
+            chip.setShadowLayer(dp(5), 0, dp(1), VoiceTheme.c(0xB3000000));
             chip.setTextSize(26);
             chip.setGravity(Gravity.CENTER);
             chip.setSingleLine(true);
@@ -334,13 +337,13 @@ public final class OverlayController {
     /** Fumetto di vetro (GlassText): schermo sfocato dietro, tinta leggera, riflessi. */
     private TextView glassBubble(int tint, int sp) {
         TextView t = new GlassText(ctx, tint, dp(26));
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(VoiceTheme.c(Color.WHITE));
         t.setTextSize(sp);
         t.setMaxWidth(dp(1000));
         t.setMaxLines(3);
         t.setEllipsize(TextUtils.TruncateAt.END);
         t.setPadding(dp(40), dp(20), dp(40), dp(20));
-        t.setShadowLayer(dp(6), 0, dp(1), 0x99000000);
+        t.setShadowLayer(dp(6), 0, dp(1), VoiceTheme.c(0x99000000));
         t.setBackground(null);
         t.setVisibility(View.GONE);
         return t;
@@ -348,7 +351,7 @@ public final class OverlayController {
 
     private TextView bubble(int[] colors, int sp) {
         TextView t = new TextView(ctx);
-        t.setTextColor(Color.WHITE);
+        t.setTextColor(VoiceTheme.c(Color.WHITE));
         t.setTextSize(sp);
         t.setMaxWidth(dp(1000));
         t.setMaxLines(3);
@@ -357,7 +360,7 @@ public final class OverlayController {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR, colors);
         g.setCornerRadius(dp(20));
-        g.setStroke(Math.max(1, dp(1)), 0x2EFFFFFF);
+        g.setStroke(Math.max(1, dp(1)), VoiceTheme.c(0x2EFFFFFF));
         t.setBackground(g);
         t.setElevation(dp(6));
         t.setVisibility(View.GONE);
@@ -374,16 +377,16 @@ public final class OverlayController {
     /** Pillola di vetro: bianco quasi trasparente con filo chiaro. */
     private android.graphics.drawable.GradientDrawable glassPill(int radius) {
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x2EFFFFFF, 0x14FFFFFF});
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{VoiceTheme.c(0x2EFFFFFF), VoiceTheme.c(0x14FFFFFF)});
         g.setCornerRadius(radius);
-        g.setStroke(Math.max(1, dp(1)), 0x40FFFFFF);
+        g.setStroke(Math.max(1, dp(1)), VoiceTheme.c(0x40FFFFFF));
         return g;
     }
 
     private TextView roundGlassButton(String label) {
         TextView b = new TextView(ctx);
         b.setText(com.mg4.voice.i18n.Tr.t(label));
-        b.setTextColor(Color.WHITE);
+        b.setTextColor(VoiceTheme.c(Color.WHITE));
         b.setTextSize(20);
         b.setGravity(Gravity.CENTER);
         android.graphics.drawable.GradientDrawable g = glassPill(dp(28));

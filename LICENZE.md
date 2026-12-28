@@ -3,7 +3,7 @@
 ## Italiano
 
 **MG4 Voice** è software libero sotto la **GNU General Public License, versione 3 o successiva** (testo completo in
-[`LICENSE`](LICENSE)). Copyright (C) 2026 Ernesto Micco. Viene distribuito senza alcuna garanzia.
+[`LICENSE`](LICENSE)). © 2026 ernestomicco2026-cell e gli autori dei contributi. Viene distribuito senza alcuna garanzia.
 
 Perché GPL: la voce dell'assistente usa **sherpa-onnx**, la cui libreria per Android contiene **eSpeak NG**, che è
 sotto GPL-3.0. Per questo tutta l'app è distribuita sotto GPL-3.0, con i sorgenti.
@@ -21,7 +21,7 @@ sotto GPL-3.0. Per questo tutta l'app è distribuita sotto GPL-3.0, con i sorgen
 ## English
 
 **MG4 Voice** is free software under the **GNU General Public License, version 3 or later** (full text in
-[`LICENSE`](LICENSE)). Copyright (C) 2026 Ernesto Micco. It comes with no warranty.
+[`LICENSE`](LICENSE)). © 2026 ernestomicco2026-cell e gli autori dei contributi. It comes with no warranty.
 
 Why GPL: the assistant's voice uses **sherpa-onnx**, whose Android library includes **eSpeak NG**, licensed under
 GPL-3.0. So the whole app is distributed under GPL-3.0, with its source code.

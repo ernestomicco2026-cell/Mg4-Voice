@@ -52,4 +52,24 @@
     <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
     <string name="h_licenses">Open-Source-Lizenzen</string>
     <string name="h_licenses_desc">Verwendete Komponenten und ihre Lizenzen · Quellcode unter GPL-3.0</string>
+    <!-- 1.0.0-beta.23: officina comune e tema dal launcher, testi uguali a tutte le app MG4 (da MG4 Radio 0.1.9) -->
+    <string name="of_title">Werkstattmodus (alle MG4-Apps)</string>
+    <string name="of_sub">Stellt die originalen MG-Apps wieder her und stoppt Updates und Hinweise aller MG4-Apps.</string>
+    <string name="of_until">Aktiv bis %1$s um %2$s</string>
+    <string name="of_d1">1 Tag</string>
+    <string name="of_d3">3 Tage</string>
+    <string name="of_d7">7 Tage</string>
+    <string name="of_go">Aktivieren</string>
+    <string name="of_end">Beenden</string>
+    <string name="of_q_title">Werkstattmodus für alle MG4-Apps einschalten?</string>
+    <string name="of_q_text">Bis %1$s um %2$s: die originalen MG-Apps kommen zurück (auch der Sprachassistent), Updates und Hinweise aller MG4-Apps stoppen. Danach kehrt alles von selbst zurück.</string>
+    <string name="of_end_title">Werkstattmodus für alle MG4-Apps beenden?</string>
+    <string name="of_end_text">Er ist bis %1$s um %2$s aktiv. Die MG4-Apps kehren sofort zurück, wie zuvor.</string>
+    <string name="of_store">MG4 Store öffnen</string>
+    <string name="h_theme_launcher">Das Design folgt MG4 Launcher</string>
+    <string name="u_q_data">Das Auto nutzt seine Datenverbindung: Das Update hat %1$s MB und das Auto hat wenig Datenvolumen. Im WLAN installiert es sich selbst.</string>
+    <string name="u_q_title">MG4 Voice %1$s ist verfügbar</string>
+    <string name="u_go">Aktualisieren</string>
+    <string name="u_later">Nicht jetzt</string>
+    <string name="u_officina">Werkstattmodus ist an: Updates sind bis zum Ende pausiert.</string>
 </resources>

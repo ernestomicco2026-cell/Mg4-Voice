@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.voice.svc;
 
 import android.app.Notification;
@@ -244,7 +246,7 @@ public final class AssistantService extends Service implements OverlayController
 
                 /** 1.0.0-beta.11: sfera subito, mentre si registra l'eventuale comando detto di fila. */
                 @Override public void onDetected(String phrase) {
-                    if (sessionOpen || !prefs.enabled()) return;
+                    if (sessionOpen || !on()) return;
                     earlyShowMs = System.currentTimeMillis();
                     overlay.show();
                     overlay.setState(SphereView.State.LISTENING);
@@ -285,6 +287,7 @@ public final class AssistantService extends Service implements OverlayController
     };
 
     private String wakeBlockReason() {
+        if (officinaOn) return "officina comune";   // 1.0.0-beta.23
         if (!prefs.enabled()) return "assistente spento";
         if (!prefs.wakeWord()) return "disattivata nelle impostazioni";
         if (projectionPaused != null) return "in pausa per " + projectionPaused;
@@ -371,6 +374,8 @@ public final class AssistantService extends Service implements OverlayController
             boolean q = false;
             try { new Nlu().parse("le finestre"); q = Nlu.lastWasQuestion; } catch (Throwable ignored) {}
             Diag.put("verifica.frasi", q ? "✓ domande di chiarimento attive" : "✗ \"le finestre\" senza domanda");
+            Diag.put("verifica.officina", Officina.line(this));
+            Diag.put("verifica.tema", com.mg4.voice.ui.VoiceTheme.verifyLine(this));   // 1.0.0-beta.23
             String lang = prefs.lang();
             if (!"en".equals(lang)) Diag.put("verifica.inglese", "non disponibile (lingua " + lang + ")");   // 1.0.0-beta.22: in inglese la fa backgroundChecks
             Diag.put("verifica.impostazioni", "✓ " + getSharedPreferences("mg4voice", MODE_PRIVATE).getAll().size() + " valori conservati");
@@ -474,6 +479,9 @@ public final class AssistantService extends Service implements OverlayController
         // lettura automatica di tutti i valori dell'auto, quando i servizi SAIC sono pronti
         main.postDelayed(this::snapshot, SNAPSHOT_DELAY_MS);
 
+        // 1.0.0-beta.23: officina comune letta prima di applicare gli interruttori (Settings.Global, anche prima dello sblocco)
+        Avvio.step("tema", () -> com.mg4.voice.ui.VoiceTheme.observe(this));   // 1.0.0-beta.23: tema dal launcher
+        Avvio.step("officina", () -> { officinaOn = Officina.active(this); Officina.observe(this, this::onOfficina); });
         Avvio.step("preferenze", this::applyPrefs);
 
         // 1.0: configurazione iniziale, novita' dopo un aggiornamento, aggiornamento automatico
@@ -616,7 +624,65 @@ public final class AssistantService extends Service implements OverlayController
 
     private static boolean setupShownThisRun;
 
+    // ---------------------------------------------------------------- officina comune (1.0.0-beta.23)
+
+    /** Officina comune accesa (Settings.Global mg4_officina_fino): l'assistente si ferma senza toccare la scelta salvata. */
+    private volatile boolean officinaOn;
+
+    /** Assistente in funzione: acceso dall'utente e officina spenta. */
+    private boolean on() { return OfficinaStato.assistenteAttivo(prefs.enabled(), officinaOn); }
+
+    /** Officina accesa o spenta (dall'osservatore, dall'allarme o all'avvio). */
+    private void onOfficina(boolean active) {
+        officinaOn = active;
+        if (active) {
+            boolean wasOpen = sessionOpen;
+            if (sessionOpen) closeSession();
+            wake.stop();
+            kwsWake.stop();
+            try { if (stt != null) stt.cancel(); } catch (Throwable ignored) {}
+            try { com.mg4.voice.audio.Ducker.end(this, "officina"); } catch (Throwable ignored) {}
+            applyPrefs();   // focus vocale lasciato e assistente originale ridato (on() = false)
+            Officina.setFatto("ascolto fermo, microfono libero" + (wasOpen ? ", sessione chiusa" : "")
+                    + (OriginalAssistant.installed(this) ? ", assistente originale ridato" : "") + ", aggiornamenti e avvisi fermi");
+        } else {
+            applyPrefs();
+            Officina.setFatto(prefs.enabled() ? "ripreso: assistente acceso come prima" : "assistente spento dall'utente: resta spento");
+        }
+        Diag.put("verifica.officina", Officina.line(this));
+    }
+
+    /** 1.0.0-beta.23: motivo dell'ultimo rinvio della finestra (una riga nel log per motivo). */
+    private String newsWhy;
+
+    /**
+     * 1.0.0-beta.23 (regola comune): configurazione iniziale e Novità solo ad auto ferma in P, senza chiamate e con
+     * l'officina spenta. Altrimenti si riprova ogni minuto (la marcia si legge in un thread di lavoro).
+     */
     private void firstRunOrNews() {
+        boolean something;
+        try { something = com.mg4.voice.ui.SetupActivity.needed(this) || Updater.hasPendingNotes(this); }
+        catch (Throwable e) { something = false; }
+        if (!something) return;
+        new Thread(() -> {
+            String why;
+            try { why = NovitaRegola.rimanda(officinaOn, com.mg4.voice.car.Veicolo.get(this).parked(), Phone.inCall(this)); }
+            catch (Throwable e) { why = "marcia non leggibile (" + e.getClass().getSimpleName() + ")"; }
+            final String w = why;
+            main.post(() -> {
+                if (w != null) {
+                    if (!w.equals(newsWhy)) Diag.event("novità", "finestra rimandata: " + w);
+                    newsWhy = w;
+                    main.postDelayed(this::firstRunOrNews, 60_000);
+                    return;
+                }
+                newsWhy = null;
+                showFirstRunOrNews();
+            });
+        }, "novita").start();
+    }
+
+    private void showFirstRunOrNews() {
         try {
             if (com.mg4.voice.ui.SetupActivity.needed(this)) {
                 if (setupShownThisRun) return;
@@ -640,8 +706,11 @@ public final class AssistantService extends Service implements OverlayController
     /** Ogni 6 ore: aggiornamento silenzioso se c'e' una versione nuova e l'assistente e' fermo. */
     private final Runnable updateCheck = new Runnable() {
         @Override public void run() {
-            Updater.autoCheck(AssistantService.this, () -> !overlayShowing() && !speaking() && !Updater.busy());
-            Notice.check(AssistantService.this, () -> !overlayShowing() && !speaking() && !Updater.busy());   // 1.0.0-beta.9
+            if (officinaOn) Diag.put("aggiornamenti", "controllo rimandato: officina comune accesa");   // 1.0.0-beta.23
+            else {
+                Updater.autoCheck(AssistantService.this, () -> !overlayShowing() && !speaking() && !Updater.busy());
+                Notice.check(AssistantService.this, () -> !overlayShowing() && !speaking() && !Updater.busy());   // 1.0.0-beta.9
+            }
             main.postDelayed(this, 6 * 3600_000L);
         }
     };
@@ -659,6 +728,7 @@ public final class AssistantService extends Service implements OverlayController
             openSession(conv);
         }
         else if (ACTION_APPLY_PREFS.equals(a)) applyPrefs();
+        else if (Officina.ACTION_SCADENZA.equals(a)) Officina.check(this, "allarme di fine");   // 1.0.0-beta.23
         else if (ACTION_SNAPSHOT.equals(a)) snapshot();
         else if (ACTION_SPEAK.equals(a)) {
             String text = intent.getStringExtra("text");
@@ -778,7 +848,7 @@ public final class AssistantService extends Service implements OverlayController
 
     /** force = il servizio SAIC si e' appena (ri)collegato: si riafferma comunque (al massimo ogni 2 s). */
     private void reassertFocus(String why, boolean force) {
-        if (focus == null || !prefs.enabled() || !prefs.suppressOriginal()) return;
+        if (focus == null || !on() || !prefs.suppressOriginal()) return;
         if (!com.mg4.voice.car.Firmware.hasVrService()) return;
         if (projectionPaused != null) return;   // 1.0.0-beta.10: il focus resta ad Android Auto / CarPlay
         if (!focus.isConnected()) {   // CarService non ancora pronto: si riprova tra poco
@@ -792,7 +862,7 @@ public final class AssistantService extends Service implements OverlayController
         reassertStreak++;
         Diag.event("focus", "riaffermo il focus vocale (" + reassertStreak + "): " + why);
         focus.abandon();
-        main.postDelayed(() -> { if (prefs.enabled() && prefs.suppressOriginal()) focus.request(); }, 400);
+        main.postDelayed(() -> { if (on() && prefs.suppressOriginal()) focus.request(); }, 400);
     }
 
     /** Applica l'interruttore: con l'assistente attivo richiede il focus vocale (blocca l'originale). */
@@ -800,13 +870,14 @@ public final class AssistantService extends Service implements OverlayController
         main.post(() -> {
             // 1.0.0-beta.5: con l'assistente attivo e "Blocca l'originale" acceso, l'app originale viene disattivata
             // (non si apre piu' e non tiene il microfono); spegnendo uno dei due interruttori torna com'era
-            String orig = OriginalAssistant.apply(this, !(prefs.enabled() && prefs.suppressOriginal()));
+            // 1.0.0-beta.23: in officina comune l'assistente originale torna sempre (on() = false)
+            String orig = OriginalAssistant.apply(this, !(on() && prefs.suppressOriginal()));
             if (orig != null) Diag.event("originale", orig);
             Diag.put("originale.stato", !OriginalAssistant.installed(this) ? "non presente su questa auto"
                     : OriginalAssistant.enabled(this) ? "attivo" : "disattivato");
-            if (prefs.enabled() && prefs.suppressOriginal() && projectionPaused != null) {
+            if (on() && prefs.suppressOriginal() && projectionPaused != null) {
                 Diag.event("focus", "focus vocale non richiesto: " + projectionPaused + " attivo");
-            } else if (prefs.enabled() && prefs.suppressOriginal()) {
+            } else if (on() && prefs.suppressOriginal()) {
                 if (focus.isConnected()) focus.request();
                 else main.postDelayed(() -> focus.request(), 1500);
             } else {
@@ -820,6 +891,7 @@ public final class AssistantService extends Service implements OverlayController
     /** conv = conversazione (tasto, "Ehi MG", sfera); le prove delle impostazioni aprono senza conversazione. */
     private void openSession(boolean conv) {
         if (!prefs.enabled()) return;
+        if (officinaOn) { Diag.event("officina", "sessione non aperta: officina comune accesa"); return; }   // 1.0.0-beta.23
         sessionStartMs = System.currentTimeMillis();
         if (earlyShowMs > 0 && sessionStartMs - earlyShowMs < 6000)
             Diag.event("wake", "sfera aperta " + (sessionStartMs - earlyShowMs) + " ms prima dell'ascolto del comando");

@@ -26,6 +26,9 @@ TECNICI = {
     "svc/VoiceFocus.java", "svc/OriginalAssistant.java", "svc/Training.java", "svc/VrCall.java", "svc/Avvio.java",
     "svc/TrainingLog.java", "audio/Ducker.java", "audio/ClipVoice.java", "audio/WakeWord.java", "car/Car.java",
     "car/ServiceLink.java", "svc/Phone.java",
+    # 1.0.0-beta.23: scrivono solo righe del log / verifica.* (officina comune, tema, regola delle Novità, marcia)
+    "svc/Officina.java", "svc/OfficinaStato.java", "svc/NovitaRegola.java", "svc/RegoleAggiornamento.java",
+    "ui/VoiceTheme.java", "car/Veicolo.java",
 }
 LOG = re.compile(r'Diag\.|\bLog\.[deiwv]\(|TrainingLog\.|Store\.|Avvio\.|\.put\(|throw new|why\.append|\bdetail\s*=|\.detail\b|'
                  r'Pattern\.compile|matches\(|replaceAll|\.replace\(|split\(|contains\(|equals\(|startsWith|endsWith|'

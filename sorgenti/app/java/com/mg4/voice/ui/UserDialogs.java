@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.voice.ui;
 
 import android.app.Activity;
@@ -21,9 +23,20 @@ final class UserDialogs {
     private UserDialogs() {}
 
     /** Aggiornamenti: controlla l'ultima versione e, se c'e', la installa senza conferma. */
-    static void update(final Activity a) {
+    static void update(final Activity a) { update(a, false); }
+
+    /**
+     * @param go true = l'utente ha già detto sì (domanda con la connessione dati): si installa subito.
+     * 1.0.0-beta.23: in modalità officina niente aggiornamenti; con la connessione dati il messaggio dice i MB.
+     */
+    static void update(final Activity a, final boolean go) {
         final Handler main = new Handler(Looper.getMainLooper());
-        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Aggiornamenti")
+        if (com.mg4.voice.svc.Officina.active(a)) {
+            new com.mg4.voice.i18n.TrDialog(a, VoiceTheme.dialog()).setTitle("Aggiornamenti")
+                    .setMessage(a.getString(com.mg4.voice.R.string.u_officina)).setPositiveButton("Chiudi", null).show();
+            return;
+        }
+        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, VoiceTheme.dialog()).setTitle("Aggiornamenti")
                 .setMessage("Versione installata: " + Updater.currentVersion(a) + "\n\nControllo…")
                 .setPositiveButton("Chiudi", null).create();
         d.show();
@@ -32,10 +45,15 @@ final class UserDialogs {
                 final Updater.Release r = Updater.latest(a);
                 main.post(() -> {
                     if (!r.newer) { d.setMessage("Hai già l'ultima versione (" + r.tag + ")."); return; }
-                    d.setMessage("Nuova versione " + r.tag + "\n\n" + r.notes);
+                    boolean data = Updater.network(a) == com.mg4.voice.svc.RegoleAggiornamento.DATI;
+                    d.setMessage("Nuova versione " + r.tag + "\n\n" + (data && r.apkSize > 0
+                            ? a.getString(com.mg4.voice.R.string.u_q_data, com.mg4.voice.svc.RegoleAggiornamento.mb(r.apkSize,
+                                    a.getResources().getConfiguration().locale)) + "\n\n" : "") + r.notes);
+                    Runnable inst = () -> new Thread(() ->
+                            Updater.install(a, r, (t, busy) -> main.post(() -> d.setMessage(t))), "aggiorna").start();
                     d.getButton(AlertDialog.BUTTON_POSITIVE).setText("Installa");
-                    d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x -> new Thread(() ->
-                            Updater.install(a, r, (t, busy) -> main.post(() -> d.setMessage(t))), "aggiorna").start());
+                    d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x -> inst.run());
+                    if (go) inst.run();
                 });
             } catch (Exception e) {
                 main.post(() -> d.setMessage("Controllo non riuscito: " + e.getMessage() + "\n(serve internet)"));
@@ -50,7 +68,7 @@ final class UserDialogs {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding((int) (24 * dp), (int) (12 * dp), (int) (24 * dp), (int) (4 * dp));
         box.addView(text(a, "Esempio: quando dico \"freschino\" intendo \"più freddo\". Anche a voce: "
-                + "\"quando dico freschino intendo più freddo\". Tocca una riga per toglierla.", 17, 0xB3FFFFFF));
+                + "\"quando dico freschino intendo più freddo\". Tocca una riga per toglierla.", 17, VoiceTheme.c(0xB3FFFFFF)));
         final LinearLayout list = new LinearLayout(a);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(0, (int) (10 * dp), 0, (int) (10 * dp));
@@ -69,9 +87,9 @@ final class UserDialogs {
         refresh[0] = () -> {
             list.removeAllViews();
             Map<String, String> m = Training.synonyms(a);
-            if (m.isEmpty()) list.addView(text(a, "(nessun sinonimo)", 18, 0xB3FFFFFF));
+            if (m.isEmpty()) list.addView(text(a, "(nessun sinonimo)", 18, VoiceTheme.c(0xB3FFFFFF)));
             for (final Map.Entry<String, String> e : m.entrySet()) {
-                TextView row = text(a, "“" + e.getKey() + "”  →  " + e.getValue(), 20, 0xFFFFFFFF);
+                TextView row = text(a, "“" + e.getKey() + "”  →  " + e.getValue(), 20, VoiceTheme.c(0xFFFFFFFF));
                 row.setPadding(0, (int) (8 * dp), 0, (int) (8 * dp));
                 row.setOnClickListener(v -> { Training.removeSynonym(a, e.getKey()); refresh[0].run(); });
                 list.addView(row);
@@ -80,7 +98,7 @@ final class UserDialogs {
         refresh[0].run();
         ScrollView sv = new ScrollView(a);
         sv.addView(box);
-        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, VoiceTheme.dialog())
                 .setTitle("Sinonimi").setView(sv)
                 .setPositiveButton("Aggiungi", null).setNegativeButton("Chiudi", null).create();
         d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
@@ -88,7 +106,7 @@ final class UserDialogs {
             if (s1.isEmpty() || s2.isEmpty()) return;
             AssistantService.PhraseResult r = AssistantService.runPhrase(s2, false, false);
             if (r.kind == null || r.kind == com.mg4.voice.nlu.VoiceCommand.Kind.UNKNOWN) {
-                new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle("Comando non capito")
+                new com.mg4.voice.i18n.TrDialog(a, VoiceTheme.dialog()).setTitle("Comando non capito")
                         .setMessage("\"" + s2 + "\" non è un comando che conosco. Prova con una frase dell'elenco dei comandi.")
                         .setPositiveButton("OK", null).show();
                 return;
@@ -111,7 +129,7 @@ final class UserDialogs {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding((int) (24 * dp), (int) (12 * dp), (int) (24 * dp), (int) (4 * dp));
         box.addView(text(a, "Quando non capisce e tu ripeti, l'assistente ricorda come ti ha sentito la prima volta. "
-                + "Tocca una riga per cancellarla.", 17, 0xB3FFFFFF));
+                + "Tocca una riga per cancellarla.", 17, VoiceTheme.c(0xB3FFFFFF)));
         final LinearLayout list = new LinearLayout(a);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(0, (int) (10 * dp), 0, (int) (10 * dp));
@@ -120,11 +138,11 @@ final class UserDialogs {
         refresh[0] = () -> {
             list.removeAllViews();
             Map<String, String> m = Training.corrections(a);
-            if (m.isEmpty()) list.addView(text(a, "(nessuna frase imparata)", 18, 0xB3FFFFFF));
+            if (m.isEmpty()) list.addView(text(a, "(nessuna frase imparata)", 18, VoiceTheme.c(0xB3FFFFFF)));
             for (final Map.Entry<String, String> e : m.entrySet()) {
-                TextView row = text(a, "“" + e.getKey() + "”  →  " + e.getValue(), 20, 0xFFFFFFFF);
+                TextView row = text(a, "“" + e.getKey() + "”  →  " + e.getValue(), 20, VoiceTheme.c(0xFFFFFFFF));
                 row.setPadding(0, (int) (8 * dp), 0, (int) (8 * dp));
-                row.setOnClickListener(v -> new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                row.setOnClickListener(v -> new com.mg4.voice.i18n.TrDialog(a, VoiceTheme.dialog())
                         .setTitle("Cancellare questa frase?")
                         .setMessage("“" + e.getKey() + "” non verrà più capito come “" + e.getValue() + "”.")
                         .setPositiveButton("Cancella", (x, y) -> { Training.removeCorrection(a, e.getKey()); refresh[0].run(); })
@@ -135,12 +153,12 @@ final class UserDialogs {
         refresh[0].run();
         ScrollView sv = new ScrollView(a);
         sv.addView(box);
-        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        final AlertDialog d = new com.mg4.voice.i18n.TrDialog(a, VoiceTheme.dialog())
                 .setTitle("Frasi imparate").setView(sv)
                 .setNeutralButton("Cancella tutte", null).setNegativeButton("Chiudi", null).create();
         d.setOnShowListener(x -> d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
             if (Training.corrections(a).isEmpty()) return;
-            new com.mg4.voice.i18n.TrDialog(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            new com.mg4.voice.i18n.TrDialog(a, VoiceTheme.dialog())
                     .setTitle("Cancellare tutte le frasi imparate?")
                     .setMessage("I sinonimi scelti da te e la taratura del microfono restano.")
                     .setPositiveButton("Cancella tutte", (x2, y2) -> { Training.clearCorrections(a); refresh[0].run(); })

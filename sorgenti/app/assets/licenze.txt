@@ -2,7 +2,7 @@ MG4 Voice — Licenze / Licenses
 ================================
 
 MG4 Voice
-  Copyright (C) 2026 Ernesto Micco
+  © 2026 ernestomicco2026-cell e gli autori dei contributi
   Programma libero: puoi ridistribuirlo e/o modificarlo secondo la GNU General Public License,
   versione 3 o (a tua scelta) successiva. Viene distribuito SENZA ALCUNA GARANZIA.
   Free software under the GNU General Public License, version 3 or (at your option) any later

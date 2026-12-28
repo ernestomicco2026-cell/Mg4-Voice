@@ -114,4 +114,24 @@
     <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
     <string name="h_licenses">Licencje open source</string>
     <string name="h_licenses_desc">Użyte komponenty i ich licencje · kod źródłowy na licencji GPL-3.0</string>
+    <!-- 1.0.0-beta.23: officina comune e tema dal launcher, testi uguali a tutte le app MG4 (da MG4 Radio 0.1.9) -->
+    <string name="of_title">Tryb serwisowy (wszystkie aplikacje MG4)</string>
+    <string name="of_sub">Przywraca oryginalne aplikacje MG i wstrzymuje aktualizacje i powiadomienia wszystkich aplikacji MG4.</string>
+    <string name="of_until">Włączony do %1$s, godz. %2$s</string>
+    <string name="of_d1">1 dzień</string>
+    <string name="of_d3">3 dni</string>
+    <string name="of_d7">7 dni</string>
+    <string name="of_go">Włącz</string>
+    <string name="of_end">Zakończ</string>
+    <string name="of_q_title">Włączyć tryb serwisowy dla wszystkich aplikacji MG4?</string>
+    <string name="of_q_text">Do %1$s, godz. %2$s: wracają oryginalne aplikacje MG (także asystent głosowy), aktualizacje i powiadomienia wszystkich aplikacji MG4 zostają wstrzymane. Potem wszystko wraca samo.</string>
+    <string name="of_end_title">Zakończyć tryb serwisowy dla wszystkich aplikacji MG4?</string>
+    <string name="of_end_text">Jest włączony do %1$s, godz. %2$s. Aplikacje MG4 od razu wrócą, jak wcześniej.</string>
+    <string name="of_store">Otwórz MG4 Store</string>
+    <string name="h_theme_launcher">Motyw podąża za MG4 Launcher</string>
+    <string name="u_q_data">Auto korzysta z transmisji danych: aktualizacja ma %1$s MB, a auto ma mało MB. Przez Wi-Fi zainstaluje się sama.</string>
+    <string name="u_q_title">Dostępna jest wersja MG4 Voice %1$s</string>
+    <string name="u_go">Aktualizuj</string>
+    <string name="u_later">Nie teraz</string>
+    <string name="u_officina">Tryb serwisowy jest włączony: aktualizacje są wstrzymane do jego końca.</string>
 </resources>

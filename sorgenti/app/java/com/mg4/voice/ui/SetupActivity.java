@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.voice.ui;
 
 import android.app.Activity;
@@ -52,7 +54,13 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
 
     private enum Page { WELCOME, LANG, DOWNLOAD, VOICE, SHARE, MIC, WAKE, TRAIN, READY }
 
-    private static final int BG1 = 0xFF05070F, BG2 = 0xFF0E1230, WHITE = 0xFFFFFFFF, SUB = 0xB3FFFFFF, DIM = 0x66FFFFFF;
+    // 1.0.0-beta.23: colori del tema in uso (giorno o notte di Voice), ricalcolati da palette()
+    private static int BG1, BG2, WHITE, SUB, DIM;
+
+    private static void palette() {
+        BG1 = VoiceTheme.c(0xFF05070F); BG2 = VoiceTheme.c(0xFF0E1230); WHITE = VoiceTheme.c(0xFFFFFFFF);
+        SUB = VoiceTheme.c(0xB3FFFFFF); DIM = VoiceTheme.c(0x66FFFFFF);
+    }
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService exec = Executors.newSingleThreadExecutor();
@@ -61,6 +69,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
     private Packs.Catalog catalog;
     private String lang, voice;
 
+    private FrameLayout root;
     private LinearLayout content;   // colonna destra
     private LinearLayout dots;
     private SphereView sphere;
@@ -80,8 +89,11 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         prefs = new Prefs(this);
         lang = prefs.setupDone() || getSharedPreferences("mg4voice", MODE_PRIVATE).contains("lang") ? prefs.lang() : Packs.defaultLang();
         voice = prefs.voice();
+        VoiceTheme.observe(this);   // 1.0.0-beta.23
+        palette();
+        VoiceTheme.addListener(themeChanged);
 
-        FrameLayout root = new FrameLayout(this);
+        root = new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{BG1, BG2, BG1}));
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -138,8 +150,25 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         Immersive.apply(this);
     }
 
+    // 1.0.0-beta.23: tema cambiato: fondo, puntini e pagina nei colori nuovi, sul posto. Durante uno scaricamento o un
+    // allenamento la pagina non si ricostruisce (si perderebbe il lavoro): cambia il fondo, la pagina alla prossima.
+    private final Runnable themeChanged = () -> {
+        if (isFinishing()) return;
+        palette();
+        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{BG1, BG2, BG1}));
+        renderDots();
+        if (!running) { content.removeAllViews(); build(page); }
+    };
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        VoiceTheme.onConfigurationChanged(this);
+    }
+
     @Override
     protected void onDestroy() {
+        VoiceTheme.removeListener(themeChanged);
         cancel = true;
         stopPreview();
         if (check != null) check.release();
@@ -249,7 +278,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
             String tag = lp0 != null && "beta".equals(lp0.note) ? "  ·  beta" : "";
             TextView t = text(l[1] + (avail ? tag : "  ·  " + getString(R.string.s_lang_soon)), 24, avail ? WHITE : DIM, code.equals(lang));
             t.setPadding(dp(24), dp(14), dp(24), dp(14));
-            t.setBackground(code.equals(lang) && avail ? glass(0x40FFFFFF, 0x80FFFFFF) : glass(0x10FFFFFF, 0x20FFFFFF));
+            t.setBackground(code.equals(lang) && avail ? glass(VoiceTheme.c(0x40FFFFFF), VoiceTheme.c(0x80FFFFFF)) : glass(VoiceTheme.c(0x10FFFFFF), VoiceTheme.c(0x20FFFFFF)));
             if (avail) t.setOnClickListener(v -> { lang = code; show(Page.LANG); });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.bottomMargin = dp(8);
@@ -377,7 +406,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         r.setPadding(dp(24), dp(12), dp(16), dp(12));
         r.setGravity(Gravity.CENTER_VERTICAL);
         boolean sel = id.equals(voice);
-        r.setBackground(sel ? glass(0x40FFFFFF, 0x80FFFFFF) : glass(0x10FFFFFF, 0x20FFFFFF));
+        r.setBackground(sel ? glass(VoiceTheme.c(0x40FFFFFF), VoiceTheme.c(0x80FFFFFF)) : glass(VoiceTheme.c(0x10FFFFFF), VoiceTheme.c(0x20FFFFFF)));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(text(name, 26, WHITE, true));
@@ -386,7 +415,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
         if (!preview.isEmpty()) {
             TextView play = text("▶", 28, WHITE, true);
             play.setGravity(Gravity.CENTER);
-            play.setBackground(glass(0x30FFFFFF, 0x60FFFFFF));
+            play.setBackground(glass(VoiceTheme.c(0x30FFFFFF), VoiceTheme.c(0x60FFFFFF)));
             play.setOnClickListener(v -> preview(preview));
             r.addView(play, new LinearLayout.LayoutParams(dp(64), dp(64)));
         }
@@ -585,7 +614,7 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
             View d = new View(this);
             boolean on = p == page;
             GradientDrawable g = new GradientDrawable();
-            g.setColor(on ? WHITE : 0x40FFFFFF);
+            g.setColor(on ? WHITE : VoiceTheme.c(0x40FFFFFF));
             g.setCornerRadius(dp(6));
             d.setBackground(g);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(on ? dp(28) : dp(10), dp(10));
@@ -614,12 +643,12 @@ public final class SetupActivity extends Activity implements GuidedCheck.Host {
     }
 
     private TextView pill(String label, boolean primary, View.OnClickListener l) {
-        TextView b = text(label, 24, primary ? 0xFF05070F : WHITE, true);
+        TextView b = text(label, 24, primary ? VoiceTheme.c(0xFF05070F) : WHITE, true);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(48), dp(16), dp(48), dp(16));
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(40));
-        if (primary) g.setColor(WHITE); else { g.setColor(0x1AFFFFFF); g.setStroke(dp(1), 0x40FFFFFF); }
+        if (primary) g.setColor(WHITE); else { g.setColor(VoiceTheme.c(0x1AFFFFFF)); g.setStroke(dp(1), VoiceTheme.c(0x40FFFFFF)); }
         b.setBackground(g);
         if (l != null) b.setOnClickListener(l);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);

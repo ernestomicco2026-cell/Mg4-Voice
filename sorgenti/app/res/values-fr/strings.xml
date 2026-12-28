@@ -114,4 +114,24 @@
     <!-- 1.0.0-beta.21: licenze open source (GPL-3.0) -->
     <string name="h_licenses">Licences open source</string>
     <string name="h_licenses_desc">Composants utilisés et leurs licences · code source sous GPL-3.0</string>
+    <!-- 1.0.0-beta.23: officina comune e tema dal launcher, testi uguali a tutte le app MG4 (da MG4 Radio 0.1.9) -->
+    <string name="of_title">Mode atelier (toutes les applis MG4)</string>
+    <string name="of_sub">Rend les applis MG d\'origine et arrête mises à jour et alertes de toutes les applis MG4.</string>
+    <string name="of_until">Actif jusqu\'au %1$s à %2$s</string>
+    <string name="of_d1">1 jour</string>
+    <string name="of_d3">3 jours</string>
+    <string name="of_d7">7 jours</string>
+    <string name="of_go">Activer</string>
+    <string name="of_end">Terminer</string>
+    <string name="of_q_title">Activer le mode atelier pour toutes les applis MG4 ?</string>
+    <string name="of_q_text">Jusqu\'au %1$s à %2$s : les applis MG d\'origine reviennent (l\'assistant vocal aussi), mises à jour et alertes de toutes les applis MG4 s\'arrêtent. À la fin tout revient seul.</string>
+    <string name="of_end_title">Terminer le mode atelier pour toutes les applis MG4 ?</string>
+    <string name="of_end_text">Il est actif jusqu\'au %1$s à %2$s. Les applis MG4 reviennent tout de suite, comme avant.</string>
+    <string name="of_store">Ouvrir MG4 Store</string>
+    <string name="h_theme_launcher">Le thème suit MG4 Launcher</string>
+    <string name="u_q_data">La voiture utilise sa connexion de données : la mise à jour fait %1$s Mo et la voiture a peu de Mo. En Wi-Fi elle s\'installe seule.</string>
+    <string name="u_q_title">MG4 Voice %1$s est disponible</string>
+    <string name="u_go">Mettre à jour</string>
+    <string name="u_later">Pas maintenant</string>
+    <string name="u_officina">Mode atelier activé : les mises à jour sont en pause jusqu\'à la fin.</string>
 </resources>

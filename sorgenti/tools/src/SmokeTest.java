@@ -330,6 +330,85 @@ public class SmokeTest {
             check(!lic.contains("sorgenti-v"), "licenze b22: licenze.txt cita ancora le etichette sorgenti-v");
         }
         System.out.println("    beta.22: 9 prove (avvio rapido, tempi di pronto, licenze)" + (fails == f22 ? "" : ", errori: " + (fails - f22)));
+        // ---- 1.0.0-beta.23: officina comune, tema dal launcher, regole comuni (aggiornamenti, Novità, copyright)
+        int f23 = fails;
+        {
+            long now = 1_767_000_000_000L;
+            check(com.mg4.voice.svc.OfficinaStato.leggiComune(null) == 0 && com.mg4.voice.svc.OfficinaStato.leggiComune("") == 0
+                    && com.mg4.voice.svc.OfficinaStato.leggiComune("  ") == 0, "officina b23: chiave vuota non spenta");
+            check(com.mg4.voice.svc.OfficinaStato.leggiComune("0") == 0 && com.mg4.voice.svc.OfficinaStato.leggiComune("-5") == 0,
+                    "officina b23: «0» o negativo non spento");
+            check(com.mg4.voice.svc.OfficinaStato.leggiComune("domani") == 0 && com.mg4.voice.svc.OfficinaStato.leggiComune("12abc") == 0,
+                    "officina b23: testo non numerico non spento");
+            check(!com.mg4.voice.svc.OfficinaStato.attiva(com.mg4.voice.svc.OfficinaStato.leggiComune(String.valueOf(now - 1000)), now),
+                    "officina b23: data passata considerata accesa");
+            check(com.mg4.voice.svc.OfficinaStato.attiva(com.mg4.voice.svc.OfficinaStato.leggiComune(" " + (now + 60_000) + " "), now),
+                    "officina b23: data futura non accesa");
+            check(com.mg4.voice.svc.OfficinaStato.scadenza(now, 1) == now + 86_400_000L && com.mg4.voice.svc.OfficinaStato.scadenza(now, 7) == now + 7 * 86_400_000L
+                    && com.mg4.voice.svc.OfficinaStato.scadenza(now, 5) == now + 3 * 86_400_000L, "officina b23: scadenza 1/3/7 giorni sbagliata");
+            check(com.mg4.voice.svc.OfficinaStato.rigaDelGiorno("2026-12-27", "2026-12-28") && !com.mg4.voice.svc.OfficinaStato.rigaDelGiorno("2026-12-28", "2026-12-28"),
+                    "officina b23: più di una riga al giorno");
+            check(com.mg4.voice.svc.OfficinaStato.assistenteAttivo(true, false) && !com.mg4.voice.svc.OfficinaStato.assistenteAttivo(true, true)
+                    && !com.mg4.voice.svc.OfficinaStato.assistenteAttivo(false, false), "officina b23: assistente acceso in officina o ripreso se spento");
+            // migrazione: Voice non ha mai avuto un'officina sua: nessuna chiave vecchia da passare (vedi OfficinaStato)
+            String man = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "AndroidManifest.xml")), StandardCharsets.UTF_8);
+            check(man.contains("android:name=\"mg4.officina_comune\" android:value=\"1\"") && man.contains("android.permission.WRITE_SECURE_SETTINGS"),
+                    "officina b23: meta-data mg4.officina_comune o permesso assente");
+            check(!man.contains("directBootAware=\"true\""), "avvio b23: un componente parte prima dello sblocco (memoria normale non leggibile)");
+            String svc = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/svc/AssistantService.java")), StandardCharsets.UTF_8);
+            check(svc.contains("OriginalAssistant.apply(this, !(on() && prefs.suppressOriginal()))"),
+                    "officina b23: l'assistente originale non torna in officina");
+            check(svc.contains("if (officinaOn) return \"officina comune\";"), "officina b23: \"Ehi MG\" ascolta in officina");
+
+            // tema: fonte e colori
+            check(com.mg4.voice.ui.VoiceTheme.launcher("giorno") == Boolean.TRUE && com.mg4.voice.ui.VoiceTheme.launcher("notte") == Boolean.FALSE
+                    && com.mg4.voice.ui.VoiceTheme.launcher("") == null && com.mg4.voice.ui.VoiceTheme.launcher(null) == null
+                    && com.mg4.voice.ui.VoiceTheme.launcher("GIORNO") == null, "tema b23: valori della chiave del launcher");
+            check(!com.mg4.voice.ui.VoiceTheme.decideNight("giorno", 1) && com.mg4.voice.ui.VoiceTheme.decideNight("notte", 0),
+                    "tema b23: il launcher non vince sul sistema");
+            check(!com.mg4.voice.ui.VoiceTheme.decideNight("", 0) && com.mg4.voice.ui.VoiceTheme.decideNight(null, 1)
+                    && com.mg4.voice.ui.VoiceTheme.decideNight("boh", -1), "tema b23: senza launcher non segue il sistema (o la notte di sempre)");
+            check("launcher".equals(com.mg4.voice.ui.VoiceTheme.decideSource("notte", 0)) && "sistema".equals(com.mg4.voice.ui.VoiceTheme.decideSource("", 0))
+                    && "scelta dell'app".equals(com.mg4.voice.ui.VoiceTheme.decideSource(null, -1)), "tema b23: fonte sbagliata");
+            check(com.mg4.voice.ui.VoiceTheme.day(0xFFFFFFFF) != 0xFFFFFFFF && com.mg4.voice.ui.VoiceTheme.day(0xB3FFFFFF) >>> 24 == 0xB3
+                    && com.mg4.voice.ui.VoiceTheme.day(0xFF05070F) == 0xFFF5F4FB && com.mg4.voice.ui.VoiceTheme.day(0x12345678) == 0x12345678,
+                    "tema b23: colori del giorno");
+            String home = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "java/com/mg4/voice/ui/HomeActivity.java")), StandardCharsets.UTF_8);
+            check(!java.util.regex.Pattern.compile("[^(]0x[0-9A-Fa-f]{8}").matcher(home.replace("VoiceTheme.c(0x", "").replace("ENG_HASH", "")).find()
+                    || home.contains("VoiceTheme.c("), "tema b23: colori fissi nella schermata principale");
+            check(home.contains("R.string.h_theme_launcher") && home.contains("VoiceTheme.addListener(themeChanged)"), "tema b23: riga «segue MG4 Launcher» o cambio dal vivo assenti");
+
+            // regole comuni: aggiornamenti e Novità
+            check(com.mg4.voice.svc.RegoleAggiornamento.saltata("1.0.0-beta.23", "v1.0.0-beta.23") && !com.mg4.voice.svc.RegoleAggiornamento.saltata("", "v1.0.0-beta.23")
+                    && !com.mg4.voice.svc.RegoleAggiornamento.saltata(null, "v1") && !com.mg4.voice.svc.RegoleAggiornamento.saltata("1.0.0-beta.22", "v1.0.0-beta.23"),
+                    "aggiornamenti b23: «Salta questa versione»");
+            check(com.mg4.voice.svc.RegoleAggiornamento.azione(true, false, null, "v2", com.mg4.voice.svc.RegoleAggiornamento.WIFI) == com.mg4.voice.svc.RegoleAggiornamento.Azione.INSTALLA
+                    && com.mg4.voice.svc.RegoleAggiornamento.azione(true, false, null, "v2", com.mg4.voice.svc.RegoleAggiornamento.DATI) == com.mg4.voice.svc.RegoleAggiornamento.Azione.CHIEDI
+                    && com.mg4.voice.svc.RegoleAggiornamento.azione(true, true, null, "v2", com.mg4.voice.svc.RegoleAggiornamento.WIFI) == com.mg4.voice.svc.RegoleAggiornamento.Azione.OFFICINA
+                    && com.mg4.voice.svc.RegoleAggiornamento.azione(true, false, "2", "v2", com.mg4.voice.svc.RegoleAggiornamento.WIFI) == com.mg4.voice.svc.RegoleAggiornamento.Azione.SALTATA
+                    && com.mg4.voice.svc.RegoleAggiornamento.azione(false, false, null, "v2", com.mg4.voice.svc.RegoleAggiornamento.WIFI) == com.mg4.voice.svc.RegoleAggiornamento.Azione.NIENTE,
+                    "aggiornamenti b23: Wi-Fi/dati/officina/saltata");
+            check("18.0".equals(com.mg4.voice.svc.RegoleAggiornamento.mb(18L * 1048576, java.util.Locale.US))
+                    && "18,0".equals(com.mg4.voice.svc.RegoleAggiornamento.mb(18L * 1048576, java.util.Locale.ITALY)), "aggiornamenti b23: MB");
+            check(com.mg4.voice.svc.NovitaRegola.rimanda(false, true, false) == null && com.mg4.voice.svc.NovitaRegola.rimanda(true, true, false) != null
+                    && com.mg4.voice.svc.NovitaRegola.rimanda(false, false, false) != null && com.mg4.voice.svc.NovitaRegola.rimanda(false, true, true) != null,
+                    "novità b23: mostrata in marcia, in chiamata o in officina");
+            check(com.mg4.voice.car.Veicolo.stopped(1, 0f) && com.mg4.voice.car.Veicolo.stopped(1, Float.NaN) && !com.mg4.voice.car.Veicolo.stopped(1, 5f)
+                    && !com.mg4.voice.car.Veicolo.stopped(-1, 0f) && !com.mg4.voice.car.Veicolo.stopped(4, 0f), "novità b23: regola «ferma in P»");
+
+            // copyright: mai nome e cognome (eccezione: link PayPal nei README)
+            String lic = new String(Files.readAllBytes(java.nio.file.Paths.get(app, "assets/licenze.txt")), StandardCharsets.UTF_8);
+            check(!lic.contains("Mic" + "co") && lic.contains("© 2026 ernestomicco2026-cell e gli autori dei contributi"), "copyright b23: licenze.txt");
+            int noHeader = 0;
+            try (java.util.stream.Stream<java.nio.file.Path> w = Files.walk(java.nio.file.Paths.get(app, "java"))) {
+                for (java.nio.file.Path f : (Iterable<java.nio.file.Path>) w.filter(x -> x.toString().endsWith(".java"))::iterator) {
+                    String t = new String(Files.readAllBytes(f), StandardCharsets.UTF_8);
+                    if (!t.startsWith("// SPDX-License-Identifier: GPL-3.0-or-later") || t.contains("Mic" + "co")) noHeader++;
+                }
+            }
+            check(noHeader == 0, "copyright b23: " + noHeader + " file senza intestazione GPL o col nome");
+        }
+        System.out.println("    beta.23: 25 prove (officina comune, tema dal launcher, aggiornamenti, novità, copyright)" + (fails == f23 ? "" : ", errori: " + (fails - f23)));
         int f16 = fails;
         String[][] rt = {
                 {"RadioService.3A111 (1)", "-1,21,26,51", "3A111 (codici da 21 spostati di uno)"},

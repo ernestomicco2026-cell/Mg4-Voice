@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright © 2026 ernestomicco2026-cell e gli autori dei contributi
 package com.mg4.voice.ui;
 
 import android.Manifest;
@@ -51,9 +53,16 @@ public final class HomeActivity extends Activity {
     /** SHA-256 del codice della modalita' tecnica (il codice non e' scritto nell'APK). */
     private static final String ENG_HASH = "afafb5b1296d7c9d54d6b50401c1f1a8f67c8c3579e05b681e48b68b9a3b049b";
 
-    private static final int BG1 = 0xFF05070F, BG2 = 0xFF0E1230, WHITE = 0xFFFFFFFF, SUB = 0xB3FFFFFF;
+    // 1.0.0-beta.23: colori del tema in uso (giorno o notte di Voice), ricalcolati da palette()
+    private static int BG1, BG2, WHITE, SUB;
     /** Colori della sfera (come la copertina del README) e rosso per "Disinstalla". */
-    private static final int MAGENTA = 0xFFFF5CCD, CYAN = 0xFF40C4FF, RED = 0xFFFF5470;
+    private static int MAGENTA, CYAN, RED;
+
+    /** 1.0.0-beta.23: colori notte di Voice portati al tema in uso (VoiceTheme). */
+    private static void palette() {
+        BG1 = VoiceTheme.c(0xFF05070F); BG2 = VoiceTheme.c(0xFF0E1230); WHITE = VoiceTheme.c(0xFFFFFFFF); SUB = VoiceTheme.c(0xB3FFFFFF);
+        MAGENTA = VoiceTheme.c(0xFFFF5CCD); CYAN = VoiceTheme.c(0xFF40C4FF); RED = VoiceTheme.c(0xFFFF5470);
+    }
 
     /** Sezioni del menu: titolo e riga di spiegazione. */
     private static final int[][] SECTIONS = {
@@ -83,6 +92,26 @@ public final class HomeActivity extends Activity {
         if (prefs.consumeFirstRun()) prefs.setEnabled(true);
         com.mg4.voice.svc.Avvio.step("schermata.allenamento", () -> Training.load(this));
 
+        VoiceTheme.observe(this);   // 1.0.0-beta.23: tema dal launcher (mg4_tema) o dal sistema
+        palette();
+        buildRoot();
+        VoiceTheme.addListener(themeChanged);
+        try {
+            getContentResolver().registerContentObserver(android.provider.Settings.Global.getUriFor(com.mg4.voice.svc.Officina.KEY_COMUNE), false, officinaObserver);
+        } catch (Throwable ignored) { }
+
+        com.mg4.voice.svc.Avvio.step("schermata.permessi", this::ensurePermissions);
+        com.mg4.voice.svc.Avvio.step("schermata.servizio", () -> startSvc(new Intent(this, AssistantService.class)));
+        com.mg4.voice.svc.Avvio.step("schermata.configurazione", () -> {
+            if (SetupActivity.needed(this)) startActivity(new Intent(this, SetupActivity.class));
+        });
+    }
+
+    /** 1.0.0-beta.23: schermata intera (menu a sinistra e contenuto), ridisegnabile quando cambia il tema. */
+    private boolean builtNight;
+
+    private void buildRoot() {
+        builtNight = VoiceTheme.isNight();
         FrameLayout root = new FrameLayout(this);
         root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{BG1, BG2, BG1}));
         LinearLayout row = new LinearLayout(this);
@@ -92,7 +121,7 @@ public final class HomeActivity extends Activity {
         LinearLayout left = new LinearLayout(this);
         left.setOrientation(LinearLayout.VERTICAL);
         left.setPadding(dp(28), dp(22), dp(12), dp(10));
-        left.setBackgroundColor(0x33000000);
+        left.setBackgroundColor(VoiceTheme.c(0x33000000));
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         sphere = new SphereView(this);
@@ -112,7 +141,7 @@ public final class HomeActivity extends Activity {
         menu.setPadding(0, dp(18), 0, dp(8));
         ms.addView(menu);
         left.addView(ms, new LinearLayout.LayoutParams(-1, 0, 1f));
-        TextView ver = text(getString(R.string.h_version, Updater.currentVersion(this)), 16, 0x80FFFFFF, false);
+        TextView ver = text(getString(R.string.h_version, Updater.currentVersion(this)), 16, VoiceTheme.c(0x80FFFFFF), false);
         ver.setPadding(dp(16), dp(10), dp(16), dp(6));
         ver.setOnClickListener(v -> versionTap());   // 7 tocchi: modalita' tecnica
         left.addView(ver);
@@ -127,12 +156,32 @@ public final class HomeActivity extends Activity {
         row.addView(sc, new LinearLayout.LayoutParams(0, -1, 0.66f));
         setContentView(root);
         com.mg4.voice.i18n.Tr.attach(this);   // 1.0.0-beta.8: scritte nella lingua scelta
+    }
 
-        com.mg4.voice.svc.Avvio.step("schermata.permessi", this::ensurePermissions);
-        com.mg4.voice.svc.Avvio.step("schermata.servizio", () -> startSvc(new Intent(this, AssistantService.class)));
-        com.mg4.voice.svc.Avvio.step("schermata.configurazione", () -> {
-            if (SetupActivity.needed(this)) startActivity(new Intent(this, SetupActivity.class));
-        });
+    /** 1.0.0-beta.23: il tema è cambiato (launcher o sistema): si ridisegna sul posto, senza riaprire la schermata. */
+    private final Runnable themeChanged = () -> {
+        if (isFinishing() || builtNight == VoiceTheme.isNight()) return;
+        palette();
+        buildRoot();
+        build();
+    };
+
+    /** 1.0.0-beta.23: officina comune accesa o spenta da un'altra app: si aggiorna la voce in Sistema. */
+    private final android.database.ContentObserver officinaObserver = new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+        @Override public void onChange(boolean self) { if (!isFinishing()) build(); }
+    };
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        VoiceTheme.onConfigurationChanged(this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        VoiceTheme.removeListener(themeChanged);
+        try { getContentResolver().unregisterContentObserver(officinaObserver); } catch (Throwable ignored) { }
+        super.onDestroy();
     }
 
     @Override
@@ -154,8 +203,42 @@ public final class HomeActivity extends Activity {
         // 1.0.0-beta.8: lingua cambiata nella configurazione: la schermata si ricrea con le scritte nuove
         if (createdLang == null) createdLang = com.mg4.voice.i18n.Tr.lang();
         else if (!createdLang.equals(prefs.lang())) { recreate(); return; }
+        VoiceTheme.refresh(this);   // 1.0.0-beta.23: tema cambiato a schermata chiusa
+        if (builtNight != VoiceTheme.isNight()) { palette(); buildRoot(); }
         build();
-        offerLangUpdate();
+        if (!com.mg4.voice.svc.Officina.active(this)) { offerLangUpdate(); offerDataUpdate(); }   // in officina nessuna finestra non chiesta
+    }
+
+    /** 1.0.0-beta.23: versioni già proposte con la connessione dati in questo avvio dell'app (una domanda per versione). */
+    private static String dataAsked = "";
+
+    /**
+     * 1.0.0-beta.23 (regola comune): il controllo automatico ha trovato una versione nuova con la connessione dati
+     * dell'auto: si chiede l'ok all'apertura, dicendo i MB (in Wi-Fi si installa da sola).
+     */
+    private void offerDataUpdate() {
+        new Thread(() -> {
+            final String[] ask = Updater.pendingAsk(this);
+            if (ask == null || dataAsked.equals(ask[0])) return;
+            runOnUiThread(() -> {
+                if (isFinishing() || dataAsked.equals(ask[0])) return;
+                dataAsked = ask[0];
+                long size = 0;
+                try { size = Long.parseLong(ask[1]); } catch (Exception ignored) { }
+                String ver = com.mg4.voice.svc.RegoleAggiornamento.pulita(ask[0]);
+                com.mg4.voice.svc.Diag.event("aggiornamenti", "domanda con la connessione dati per " + ver);
+                new android.app.AlertDialog.Builder(this, VoiceTheme.dialog())
+                        .setTitle(getString(R.string.u_q_title, ver))
+                        .setMessage(getString(R.string.u_q_data, com.mg4.voice.svc.RegoleAggiornamento.mb(size,
+                                getResources().getConfiguration().locale)))
+                        .setPositiveButton(R.string.u_go, (d, w) -> {
+                            com.mg4.voice.svc.Diag.event("aggiornamenti", "ok con la connessione dati per " + ver);
+                            UserDialogs.update(this, true);
+                        })
+                        .setNegativeButton(R.string.u_later, (d, w) -> com.mg4.voice.svc.Diag.event("aggiornamenti", "rimandato dall'utente: " + ver))
+                        .show();
+            });
+        }, "domanda-aggiornamento").start();
     }
 
     private String createdLang;   // lingua con cui la schermata e' stata creata
@@ -182,7 +265,7 @@ public final class HomeActivity extends Activity {
                     if (isFinishing() || itOffered) return;
                     itOffered = true;
                     com.mg4.voice.svc.Diag.event("pacchetti", "italiano senza pacchetto (riconoscimento di sistema): proposto il download di " + mbIt + " MB");
-                    new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    new android.app.AlertDialog.Builder(this, VoiceTheme.dialog())
                             .setTitle(R.string.h_itpack_title)
                             .setMessage(getString(R.string.h_itpack_msg, (int) mbIt))
                             .setPositiveButton(R.string.h_itpack_yes, (d, w) -> {
@@ -202,7 +285,7 @@ public final class HomeActivity extends Activity {
             runOnUiThread(() -> {
                 if (isFinishing() || updateOffered) return;
                 updateOffered = true;
-                new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                new com.mg4.voice.i18n.TrDialog(this, VoiceTheme.dialog())
                         .setTitle("Nuova voce disponibile")
                         .setMessage("C'è una versione nuova della lingua con la voce " + com.mg4.voice.svc.Packs.voiceNameFor(prefs.lang())
                                 + ", più naturale. Il download è di " + mb + " MB. Scaricarla adesso?")
@@ -250,6 +333,13 @@ public final class HomeActivity extends Activity {
                 list.addView(tile(choice(R.string.h_side, R.string.h_side_desc,
                         new int[]{R.string.h_side_left, R.string.h_side_right}, prefs.rightHandDrive() ? 1 : 0,
                         i -> prefs.setRightHandDrive(i == 1))));
+                // 1.0.0-beta.23: quando decide MG4 Launcher (mg4_tema) una sola riga, senza scelta. Voice non ha mai
+                // avuto una scelta del tema sua: se il launcher non decide, segue il tema dell'auto e qui non c'è riga.
+                if (VoiceTheme.fromLauncher()) {
+                    LinearLayout th = card();
+                    th.addView(text(getString(R.string.h_theme_launcher), 22, WHITE, true));
+                    list.addView(tile(th));
+                }
                 break;
             case 3: {   // Comandi e allenamento
                 final String[] modes = {"quick", "natural", "essential", "full"};
@@ -279,11 +369,12 @@ public final class HomeActivity extends Activity {
                 list.addView(tile(toggle(R.string.h_share, R.string.h_share_desc, prefs.shareTraining(), prefs::setShareTraining)));
                 list.addView(tile(action(getString(R.string.h_setup), getString(R.string.h_setup_desc),
                         v -> startActivity(new Intent(this, SetupActivity.class)))));
+                list.addView(tile(officinaTile()));   // 1.0.0-beta.23: officina comune, sopra Licenze e Disinstalla
                 list.addView(tile(action(getString(R.string.h_licenses), getString(R.string.h_licenses_desc), v -> showLicenses())));
                 View un = action(getString(R.string.h_uninstall), getString(R.string.h_uninstall_desc), v -> uninstall());
                 ((TextView) ((LinearLayout) ((LinearLayout) un).getChildAt(0)).getChildAt(0)).setTextColor(RED);
                 LinearLayout ut = tile(un);
-                ut.setBackground(glass(0x14FF5470, 0x66FF5470));
+                ut.setBackground(glass(VoiceTheme.c(0x14FF5470), VoiceTheme.c(0x66FF5470)));
                 list.addView(ut);
                 break;
         }
@@ -298,7 +389,7 @@ public final class HomeActivity extends Activity {
             LinearLayout r = new LinearLayout(this);
             r.setGravity(Gravity.CENTER_VERTICAL);
             r.setPadding(dp(14), dp(14), dp(14), dp(14));
-            r.setBackground(sel ? glass(0x22FFFFFF, 0x40FFFFFF) : null);
+            r.setBackground(sel ? glass(VoiceTheme.c(0x22FFFFFF), VoiceTheme.c(0x40FFFFFF)) : null);
             View bar = new View(this);
             GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{MAGENTA, CYAN});
             bg.setCornerRadius(dp(3));
@@ -308,7 +399,7 @@ public final class HomeActivity extends Activity {
             LinearLayout col = new LinearLayout(this);
             col.setOrientation(LinearLayout.VERTICAL);
             col.setPadding(dp(14), 0, 0, 0);
-            col.addView(text(getString(SECTIONS[i][0]), 22, sel ? WHITE : 0xD9FFFFFF, true));
+            col.addView(text(getString(SECTIONS[i][0]), 22, sel ? WHITE : VoiceTheme.c(0xD9FFFFFF), true));
             col.addView(text(getString(SECTIONS[i][1]), 15, SUB, false));
             r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
             r.setOnClickListener(v -> { section = idx; build(); });
@@ -323,7 +414,7 @@ public final class HomeActivity extends Activity {
      * spegne l'assistente, poi apre la disinstallazione di Android.
      */
     private void uninstall() {
-        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new com.mg4.voice.i18n.TrDialog(this, VoiceTheme.dialog())
                 .setMessage(R.string.h_uninstall_q)
                 .setPositiveButton(R.string.h_uninstall, (d, w) -> {
                     // 1.0.0-beta.18 (issue #3): prima si rimette a posto (assistente originale riacceso; servizio
@@ -393,7 +484,7 @@ public final class HomeActivity extends Activity {
         t.setPadding(dp(24), dp(12), dp(24), dp(12));
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(t);
-        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new android.app.AlertDialog.Builder(this, VoiceTheme.dialog())
                 .setTitle(R.string.h_licenses)
                 .setView(sv)
                 .setPositiveButton(android.R.string.ok, null)
@@ -401,7 +492,7 @@ public final class HomeActivity extends Activity {
     }
 
     private void uninstallFallback() {
-        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        new com.mg4.voice.i18n.TrDialog(this, VoiceTheme.dialog())
                 .setTitle(R.string.h_uninstall)
                 .setMessage(R.string.h_uninstall_fallback)
                 .setPositiveButton(R.string.s_ok, (d, w) -> {
@@ -425,14 +516,14 @@ public final class HomeActivity extends Activity {
             String p = Packs.check(this, lang);
             if (AssistantService.packRedownloading) {
                 status.setText(getString(R.string.h_pack_redownload, langName(lang)));
-                status.setTextColor(0xFFFFC857);
+                status.setTextColor(VoiceTheme.c(0xFFFFC857));
             } else if (p != null) {
                 status.setText(getString(R.string.h_pack_missing, langName(lang)));
-                status.setTextColor(0xFFFFC857);
+                status.setTextColor(VoiceTheme.c(0xFFFFC857));
                 status.setOnClickListener(v -> startActivity(new Intent(this, SetupActivity.class).putExtra("only", "lang")));
             } else if (com.mg4.voice.audio.Mic.busyRecently(60_000)) {
                 status.setText(getString(R.string.h_mic_busy));
-                status.setTextColor(0xFFFFC857);
+                status.setTextColor(VoiceTheme.c(0xFFFFC857));
             } else status.setTextColor(SUB);
         } catch (Throwable e) {
             com.mg4.voice.svc.Avvio.error("schermata.stato", e);
@@ -455,11 +546,11 @@ public final class HomeActivity extends Activity {
         code.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         code.setTextSize(28);
         code.setGravity(Gravity.CENTER);
-        new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert).setTitle(R.string.h_eng_code).setView(code)
+        new com.mg4.voice.i18n.TrDialog(this, VoiceTheme.dialog()).setTitle(R.string.h_eng_code).setView(code)
                 .setPositiveButton(R.string.s_ok, (d, w) -> {
                     if (ENG_HASH.equals(sha256(code.getText().toString().trim())))
                         startActivity(new Intent(this, SettingsActivity.class));
-                    else new com.mg4.voice.i18n.TrDialog(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    else new com.mg4.voice.i18n.TrDialog(this, VoiceTheme.dialog())
                             .setMessage(R.string.h_eng_wrong).setPositiveButton(R.string.s_ok, null).show();
                 }).setNegativeButton(R.string.s_no, null).show();
     }
@@ -515,6 +606,77 @@ public final class HomeActivity extends Activity {
         r.addView(sw);
         r.setOnClickListener(v -> sw.toggle());
         return r;
+    }
+
+    /** 1.0.0-beta.23: giorni scelti per l'officina comune (1 / 3 / 7). */
+    private static int offDays = 3;
+
+    /**
+     * 1.0.0-beta.23 (Regola Officina comune): «Modalità officina (tutte le app MG4)». Spenta: spiegazione, 1 / 3 / 7 giorni
+     * affiancati e «Attiva» (con conferma). Accesa: «Attiva fino al …» e «Termina». Senza permesso di scrivere la
+     * chiave: solo lo stato e «Apri MG4 Store», mai un errore in rosso. Stesse parole e stessa posizione delle altre app.
+     */
+    private View officinaTile() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(0, dp(10), 0, dp(10));
+        c.addView(text(getString(R.string.of_title), 22, WHITE, true));
+        long k = com.mg4.voice.svc.Officina.until(this);
+        boolean write = com.mg4.voice.svc.Officina.canWrite(this);
+        String d = k > 0 ? com.mg4.voice.svc.Officina.date(k) : "", t = k > 0 ? com.mg4.voice.svc.Officina.time(k) : "";
+        c.addView(text(k > 0 ? getString(R.string.of_until, d, t) : getString(R.string.of_sub), 16, SUB, false));
+        LinearLayout r = new LinearLayout(this);
+        r.setPadding(0, dp(12), 0, 0);
+        if (!write) {
+            if (k == 0 && !officinaLogged) { officinaLogged = true; com.mg4.voice.svc.Diag.put("officina.stato", "chiave non scrivibile da MG4 Voice (permesso WRITE_SECURE_SETTINGS assente): resta «Apri MG4 Store»"); }
+            r.addView(button(getString(R.string.of_store), false, v -> openStore()), new LinearLayout.LayoutParams(-1, -2));
+        } else if (k > 0) {
+            r.addView(button(getString(R.string.of_end), false, v -> new com.mg4.voice.i18n.TrDialog(this, VoiceTheme.dialog())
+                    .setTitle(getString(R.string.of_end_title))
+                    .setMessage(getString(R.string.of_end_text, d, t))
+                    .setPositiveButton(getString(R.string.of_end), (x, w) -> { com.mg4.voice.svc.Officina.stop(this); build(); })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()), new LinearLayout.LayoutParams(-1, -2));
+        } else {
+            int[] days = {1, 3, 7};
+            int[] names = {R.string.of_d1, R.string.of_d3, R.string.of_d7};
+            for (int i = 0; i < 3; i++) {
+                final int dd = days[i];
+                TextView b = button(getString(names[i]), offDays == dd, v -> { offDays = dd; build(); });
+                b.setPadding(dp(12), dp(14), dp(12), dp(14));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
+                lp.setMargins(i == 0 ? 0 : dp(7), 0, dp(7), 0);
+                r.addView(b, lp);
+            }
+            TextView go = button(getString(R.string.of_go), false, v -> {
+                long end = com.mg4.voice.svc.OfficinaStato.scadenza(System.currentTimeMillis(), offDays);
+                new com.mg4.voice.i18n.TrDialog(this, VoiceTheme.dialog())
+                        .setTitle(getString(R.string.of_q_title))
+                        .setMessage(getString(R.string.of_q_text, com.mg4.voice.svc.Officina.date(end), com.mg4.voice.svc.Officina.time(end)))
+                        .setPositiveButton(getString(R.string.of_go), (x, w) -> { com.mg4.voice.svc.Officina.start(this, offDays); build(); })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+            go.setPadding(dp(16), dp(14), dp(16), dp(14));
+            LinearLayout.LayoutParams lg = new LinearLayout.LayoutParams(0, -2, 1.3f);
+            lg.setMargins(dp(7), 0, 0, 0);
+            r.addView(go, lg);
+        }
+        c.addView(r);
+        return c;
+    }
+
+    private static boolean officinaLogged;
+
+    /** «Apri MG4 Store» (com.mg4.store); se non c'è, nessun errore: resta la voce con lo stato. */
+    private void openStore() {
+        try {
+            Intent i = getPackageManager().getLaunchIntentForPackage("com.mg4.store");
+            if (i != null) startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            else com.mg4.voice.svc.Diag.event("officina", "MG4 Store non installato: «Apri MG4 Store» non ha aperto niente");
+        } catch (Throwable e) {
+            com.mg4.voice.svc.Diag.event("officina", "MG4 Store non aperto: " + e.getClass().getSimpleName());
+        }
     }
 
     private interface OnChoice { void set(int i); }
@@ -576,7 +738,7 @@ public final class HomeActivity extends Activity {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(24), dp(10), dp(24), dp(10));
-        c.setBackground(glass(0x14FFFFFF, 0x26FFFFFF));
+        c.setBackground(glass(VoiceTheme.c(0x14FFFFFF), VoiceTheme.c(0x26FFFFFF)));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.bottomMargin = dp(14);
         c.setLayoutParams(lp);
@@ -595,10 +757,10 @@ public final class HomeActivity extends Activity {
     }
 
     private TextView button(String label, boolean primary, View.OnClickListener l) {
-        TextView t = text(label, 21, primary ? 0xFF05070F : WHITE, true);
+        TextView t = text(label, 21, primary ? VoiceTheme.c(0xFF05070F) : WHITE, true);
         t.setGravity(Gravity.CENTER);
         t.setPadding(dp(16), dp(20), dp(16), dp(20));
-        t.setBackground(primary ? glass(WHITE, WHITE) : glass(0x1AFFFFFF, 0x33FFFFFF));
+        t.setBackground(primary ? glass(WHITE, WHITE) : glass(VoiceTheme.c(0x1AFFFFFF), VoiceTheme.c(0x33FFFFFF)));
         t.setOnClickListener(l);
         return t;
     }
