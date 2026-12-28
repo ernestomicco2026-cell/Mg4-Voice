@@ -56,6 +56,7 @@ GPL-3.0. So the whole app is distributed under GPL-3.0, with its source code.
 | 1.0.0-beta.20 | [`2c0a36d`](https://github.com/ernestomicco2026-cell/Mg4-Voice/tree/2c0a36d61328047e2f57536aa9c4cf4177a786b1/sorgenti) |
 | 1.0.0-beta.21 | [`e715176`](https://github.com/ernestomicco2026-cell/Mg4-Voice/tree/e715176a1c7874c36fabc62ee78a87ad404f9ea4/sorgenti) |
 | 1.0.0-beta.22 | [`beb629a`](https://github.com/ernestomicco2026-cell/Mg4-Voice/tree/beb629a1e7db14a9fb3803da45d8f7f34b64c897/sorgenti) |
+| 1.0.0-beta.23 | [`2359fc7`](https://github.com/ernestomicco2026-cell/Mg4-Voice/tree/2359fc735d0e012171e18150078ca01190a81e9f/sorgenti) |
 
 Le beta.4-8 non sono più distribuite: i loro sorgenti non sono stati conservati. / Betas 4-8 are no longer distributed: their source was not kept.
 
